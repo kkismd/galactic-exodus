@@ -6,6 +6,10 @@ Follow-up: #1263, #1264, #1350, #1351, #1344
 
 この文書は、Galactic Exodus Phase 2 SRS map generation の正本仕様と、現行prototypeで未実装として残す範囲を記録する。
 
+## 完成版profileの採用方針
+
+#24 のユーザー承認Aにより、完成版の地形・天体profileは [srs_generation_profile.md](srs_generation_profile.md) を参照する。従来のminimal生成は #9/#5 接続段階の実装記録であり、本格profileを永久に延期する決定ではない。価値objectの種類・個数は当面維持する。
+
 ## 目的
 
 SRS map generation は、actual な LRS sector state から構築された `SectorDescriptor` を入力にして、9x9 の SRS local map、terrain、objects、warp flags、persistent generation metadata を作る。
