@@ -243,6 +243,8 @@ Phase 2 baselineでは、表示・debug・将来評価に使う補助状態で�
 
 ### persistent_state
 
+統合完成版の再訪・動的object・船状態の引継ぎは #28 の [sector_persistence.md](sector_persistence.md) を正本とする。以下は既存SRS単体契約の記録である。
+
 `persistent_state` は、SRS sector再訪時に維持される状態である。
 
 維持対象:
