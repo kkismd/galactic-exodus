@@ -233,6 +233,8 @@ object配置候補は次を満たすcellである。
 
 ## resource cache metadata
 
+Python完成版の通常生成値は #14 により +5 とする（[ship_state.md](ship_state.md)）。fixture の明示metadataを優先する。以下の +3 は #15 実装前の現行prototype挙動の記録であり、完成版の規則ではない。
+
 RESOURCE_CACHE は、現行prototypeではcache数ぶん一律で fuel restore 3 を持つ。
 
 ```text
