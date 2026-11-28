@@ -10,6 +10,10 @@ Follow-up: #1268, #1279, #1281
 #1279 では non-EXIT command surface を補完し、SRS移動入力を `MOVE <route>` に一本化する方針を正本化する。
 #1281 では、敵エンカウンター後の SRS combat phase を含む command-response loop を正本化する。
 
+## 統合燃料の仕様境界
+
+#14 で承認された完成版の燃料・補給・EXIT消費は [ship_state.md](ship_state.md) を正本とする。本書の minimal prototype に関する deferred / implemented 記述は実装時点の記録であり、完成版の燃料仕様を延期・上書きするものではない。実装は #5 / #15 で行う。
+
 ## CLIの基本方針
 
 integrated CLI は、単一の command-response loop として動作する。
