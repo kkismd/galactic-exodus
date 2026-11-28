@@ -125,6 +125,25 @@ class SrsEngineWarpTests(unittest.TestCase):
         self.assertEqual(result.events[0].event_type, WARP_EXIT_REJECTED)
         self.assertEqual(result.events[0].payload["outcome"], "REJECTED_BLOCKED_EDGE")
 
+    def test_mixed_profile_exit_and_forged_rift_flag(self) -> None:
+        for sector_type in (SectorType.NORMAL, SectorType.BASE, SectorType.RESOURCE):
+            with self.subTest(sector_type=sector_type):
+                state = make_state(sector_type=sector_type, blocked_edges=frozenset({Direction.N}))
+                accepted = apply_srs_command(
+                    state, SrsCommand(command_type="WARP_EXIT", exit_direction=Direction.S),
+                    contracts=self.contracts,
+                )
+                self.assertEqual(accepted.events[0].event_type, WARP_EXIT_ACCEPTED)
+                self.assertEqual(accepted.events[0].payload["rift_blocked_edges"], ["N"])
+                forged = replace_cell(state, state.player_position, warp_flags=frozenset({Direction.N}))
+                rejected = apply_srs_command(
+                    forged, SrsCommand(command_type="WARP_EXIT", exit_direction=Direction.N),
+                    contracts=self.contracts,
+                )
+                self.assertEqual(rejected.state, forged)
+                self.assertEqual(rejected.events[0].payload["outcome"], "REJECTED_BLOCKED_EDGE")
+                self.assertEqual(rejected.events[0].payload["rift_blocked_edges"], ["N"])
+
     def test_warp_exit_rejects_wrong_direction_on_other_edge(self) -> None:
         state = make_state(entry_edge=Direction.S)
 

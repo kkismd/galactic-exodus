@@ -79,7 +79,7 @@ class SrsModelTests(unittest.TestCase):
         with self.assertRaisesRegex(SrsModelError, "requires at least one rift_blocked_edge"):
             validate_sector_descriptor(descriptor)
 
-    def test_sector_descriptor_non_rift_rejects_blocked_edges(self) -> None:
+    def test_sector_descriptor_non_rift_accepts_blocked_edges(self) -> None:
         descriptor = SectorDescriptor(
             sector_id="N-1",
             sector_type=SectorType.NORMAL,
@@ -89,8 +89,7 @@ class SrsModelTests(unittest.TestCase):
             board_edge_directions=frozenset(),
             rift_blocked_edges=frozenset({Direction.E}),
         )
-        with self.assertRaisesRegex(SrsModelError, "only RIFT sector may have rift_blocked_edges"):
-            validate_sector_descriptor(descriptor)
+        validate_sector_descriptor(descriptor)
 
     def test_sector_descriptor_spawn_on_rift_is_rejected(self) -> None:
         descriptor = SectorDescriptor(

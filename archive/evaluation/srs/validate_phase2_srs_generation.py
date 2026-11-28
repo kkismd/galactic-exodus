@@ -553,10 +553,17 @@ def validate_required_optional_forbidden(profile: dict[str, Any], sector_type: s
     required_set = set(required)
     optional_set = set(optional)
     forbidden_set = set(forbidden)
-    require(required_set | optional_set | forbidden_set == EXPECTED_TERRAIN_TYPES, f"{sector_type} terrain classes must cover all terrain types")
+    require(
+        required_set | optional_set | forbidden_set == EXPECTED_TERRAIN_TYPES - {"RIFT_BARRIER"},
+        f"{sector_type} terrain classes must cover profile terrain types and exclude boundary terrain RIFT_BARRIER",
+    )
     require(required_set.isdisjoint(optional_set), f"{sector_type}: required and optional terrain must not overlap")
     require(required_set.isdisjoint(forbidden_set), f"{sector_type}: required and forbidden terrain must not overlap")
     require(optional_set.isdisjoint(forbidden_set), f"{sector_type}: optional and forbidden terrain must not overlap")
+    require(
+        ("RIFT_DISTORTION" in required_set if sector_type == "RIFT" else "RIFT_DISTORTION" in forbidden_set),
+        f"{sector_type}: RIFT_DISTORTION must be required only in RIFT and forbidden elsewhere",
+    )
 
     range_tables = profile["terrain_count_ranges"]
     for size_key in SIZE_KEYS:
@@ -565,12 +572,6 @@ def validate_required_optional_forbidden(profile: dict[str, Any], sector_type: s
             if terrain_name == "FLOOR":
                 continue
             range_obj = table.get(terrain_name)
-            if terrain_name == "RIFT_BARRIER":
-                require(
-                    sector_type == "RIFT",
-                    f"{sector_type}.{size_key}: RIFT_BARRIER may only be required in RIFT",
-                )
-                continue
             require(
                 isinstance(range_obj, dict),
                 f"{sector_type}.{size_key}: required terrain {terrain_name} range is missing",
@@ -703,6 +704,16 @@ def validate_global_contract(contract: dict[str, Any]) -> None:
         terrain_role == {"required_terrain_min_count": 1, "optional_terrain_min_count": 0},
         "terrain_role_contract must require required>=1 and optional>=0",
     )
+    require(
+        contract.get("boundary_terrain_contract") == {
+            "terrain": "RIFT_BARRIER",
+            "source": "ACTUAL_RIFT_BLOCKED_EDGES",
+            "placement": "ENTIRE_BLOCKED_OUTER_EDGE_ONLY",
+            "shared_corner_priority": "RIFT_BARRIER",
+            "independent_of_sector_profile": True,
+        },
+        "boundary_terrain_contract must derive RIFT_BARRIER only from actual blocked edges",
+    )
 
     celestial = contract.get("celestial_objects", {})
     require(celestial.get("STAR") == {"count": 1}, "STAR must be exactly 1")
@@ -725,8 +736,7 @@ def validate_global_contract(contract: dict[str, Any]) -> None:
     flag_generation = warp.get("flag_generation", {})
     require(
         flag_generation == {
-            "non_rift": "ALLOW_AND_REQUIRE_ON_EACH_EDGE_WITH_ADJACENT_SECTOR",
-            "rift_open_edge": "ALLOW_AND_REQUIRE",
+            "allowed_exit_edge": "ALLOW_AND_REQUIRE",
             "rift_blocked_edge": "FORBID_AND_FILL_WITH_RIFT_BARRIER",
             "galaxy_outer_edge": "FORBID",
         },

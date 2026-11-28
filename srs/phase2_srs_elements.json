@@ -140,36 +140,43 @@
     "allows_object": false,
     "forbidden_on_rift_blocked_edge": true
   },
+  "boundary_terrain_contract": {
+    "terrain": "RIFT_BARRIER",
+    "source": "ACTUAL_RIFT_BLOCKED_EDGES",
+    "placement": "ENTIRE_BLOCKED_OUTER_EDGE_ONLY",
+    "shared_corner_priority": "RIFT_BARRIER",
+    "independent_of_sector_profile": true
+  },
   "sector_terrain_matrix": {
     "NORMAL": {
       "required": ["FLOOR"],
       "optional": ["DEBRIS"],
-      "forbidden": ["NEBULA", "ASTEROID_FIELD", "ASTEROID", "GRAVITY_FIELD_VERTICAL", "GRAVITY_FIELD_HORIZONTAL", "RIFT_DISTORTION", "RIFT_BARRIER"]
+      "forbidden": ["NEBULA", "ASTEROID_FIELD", "ASTEROID", "GRAVITY_FIELD_VERTICAL", "GRAVITY_FIELD_HORIZONTAL", "RIFT_DISTORTION"]
     },
     "BASE": {
       "required": ["FLOOR"],
       "optional": ["DEBRIS"],
-      "forbidden": ["NEBULA", "ASTEROID_FIELD", "ASTEROID", "GRAVITY_FIELD_VERTICAL", "GRAVITY_FIELD_HORIZONTAL", "RIFT_DISTORTION", "RIFT_BARRIER"]
+      "forbidden": ["NEBULA", "ASTEROID_FIELD", "ASTEROID", "GRAVITY_FIELD_VERTICAL", "GRAVITY_FIELD_HORIZONTAL", "RIFT_DISTORTION"]
     },
     "RESOURCE": {
       "required": ["FLOOR", "DEBRIS"],
       "optional": ["ASTEROID_FIELD", "ASTEROID"],
-      "forbidden": ["NEBULA", "GRAVITY_FIELD_VERTICAL", "GRAVITY_FIELD_HORIZONTAL", "RIFT_DISTORTION", "RIFT_BARRIER"]
+      "forbidden": ["NEBULA", "GRAVITY_FIELD_VERTICAL", "GRAVITY_FIELD_HORIZONTAL", "RIFT_DISTORTION"]
     },
     "NEBULA": {
       "required": ["FLOOR", "NEBULA"],
       "optional": ["DEBRIS"],
-      "forbidden": ["ASTEROID_FIELD", "ASTEROID", "GRAVITY_FIELD_VERTICAL", "GRAVITY_FIELD_HORIZONTAL", "RIFT_DISTORTION", "RIFT_BARRIER"]
+      "forbidden": ["ASTEROID_FIELD", "ASTEROID", "GRAVITY_FIELD_VERTICAL", "GRAVITY_FIELD_HORIZONTAL", "RIFT_DISTORTION"]
     },
     "ASTEROID": {
       "required": ["FLOOR", "ASTEROID_FIELD", "ASTEROID"],
       "optional": ["DEBRIS"],
-      "forbidden": ["NEBULA", "GRAVITY_FIELD_VERTICAL", "GRAVITY_FIELD_HORIZONTAL", "RIFT_DISTORTION", "RIFT_BARRIER"]
+      "forbidden": ["NEBULA", "GRAVITY_FIELD_VERTICAL", "GRAVITY_FIELD_HORIZONTAL", "RIFT_DISTORTION"]
     },
     "GRAVITY": {
       "required": ["FLOOR"],
       "optional": ["GRAVITY_FIELD_VERTICAL", "GRAVITY_FIELD_HORIZONTAL"],
-      "forbidden": ["DEBRIS", "NEBULA", "ASTEROID_FIELD", "ASTEROID", "RIFT_DISTORTION", "RIFT_BARRIER"],
+      "forbidden": ["DEBRIS", "NEBULA", "ASTEROID_FIELD", "ASTEROID", "RIFT_DISTORTION"],
       "invariants": {
         "gravity_field_total_min": 1,
         "orientation_mix": "RANDOM"
@@ -178,8 +185,7 @@
     "RIFT": {
       "required": ["FLOOR", "RIFT_DISTORTION"],
       "optional": ["DEBRIS", "ASTEROID_FIELD", "ASTEROID", "GRAVITY_FIELD_VERTICAL", "GRAVITY_FIELD_HORIZONTAL"],
-      "forbidden": ["NEBULA"],
-      "edge_required": ["RIFT_BARRIER"]
+      "forbidden": ["NEBULA"]
     }
   },
   "terrain_object_matrix": {

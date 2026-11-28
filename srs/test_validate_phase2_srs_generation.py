@@ -129,6 +129,37 @@ class Phase2SrsGenerationValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(validator.ValidationError, "blocked-edge / outer-edge contract mismatch"):
             validator.validate(self.path)
 
+    def test_boundary_terrain_cannot_be_classified_by_profile(self) -> None:
+        for sector in self.payload["sector_types"]:
+            for role in ("required_terrain", "optional_terrain", "forbidden_terrain"):
+                with self.subTest(sector=sector, role=role):
+                    values = self.payload["sector_profiles"][sector][role]
+                    values.append("RIFT_BARRIER")
+                    self.write()
+                    with self.assertRaisesRegex(validator.ValidationError, "exclude boundary terrain"):
+                        validator.validate(self.path)
+                    values.pop()
+
+    def test_unconditional_barrier_is_rejected(self) -> None:
+        self.payload["global_generation_contract"]["boundary_terrain_contract"]["placement"] = "ALL_OUTER_EDGES"
+        self.write()
+        with self.assertRaisesRegex(validator.ValidationError, "boundary_terrain_contract"):
+            validator.validate(self.path)
+
+    def test_rift_distortion_on_other_profile_is_rejected(self) -> None:
+        normal = self.payload["sector_profiles"]["NORMAL"]
+        normal["forbidden_terrain"].remove("RIFT_DISTORTION")
+        normal["optional_terrain"].append("RIFT_DISTORTION")
+        self.write()
+        with self.assertRaisesRegex(validator.ValidationError, "RIFT_DISTORTION must be required only"):
+            validator.validate(self.path)
+
+    def test_board_edge_warp_permission_is_rejected(self) -> None:
+        self.payload["global_generation_contract"]["warp"]["flag_generation"]["galaxy_outer_edge"] = "ALLOW_AND_REQUIRE"
+        self.write()
+        with self.assertRaisesRegex(validator.ValidationError, "blocked-edge / outer-edge contract mismatch"):
+            validator.validate(self.path)
+
     def test_arrival_position_mismatch_is_rejected(self) -> None:
         self.payload["global_generation_contract"]["warp"]["arrival_selection"]["ingress_positions"]["N"] = [3, 8]
         self.write()

@@ -100,6 +100,8 @@ def validate(path: Path) -> dict[str, Any]:
         raise ValidationError("RIFT_DISTORTION cost must be 2")
     if terrains["RIFT_DISTORTION"].get("placement") != "RANDOM_INNER_ADJACENT_TO_RIFT_BARRIER":
         raise ValidationError("RIFT_DISTORTION placement mismatch")
+    if terrains["RIFT_BARRIER"].get("placement") != "BLOCKED_EDGE_BOUNDARY":
+        raise ValidationError("RIFT_BARRIER placement mismatch")
 
     vertical = terrains["GRAVITY_FIELD_VERTICAL"]
     horizontal = terrains["GRAVITY_FIELD_HORIZONTAL"]
@@ -142,6 +144,26 @@ def validate(path: Path) -> dict[str, Any]:
     sector_matrix = data.get("sector_terrain_matrix")
     if not isinstance(sector_matrix, dict) or set(sector_matrix) != EXPECTED_SECTORS:
         raise ValidationError("sector_terrain_matrix must define every sector")
+    if data.get("boundary_terrain_contract") != {
+        "terrain": "RIFT_BARRIER",
+        "source": "ACTUAL_RIFT_BLOCKED_EDGES",
+        "placement": "ENTIRE_BLOCKED_OUTER_EDGE_ONLY",
+        "shared_corner_priority": "RIFT_BARRIER",
+        "independent_of_sector_profile": True,
+    }:
+        raise ValidationError("boundary_terrain_contract mismatch")
+    for sector, profile in sector_matrix.items():
+        if set(profile) - {"required", "optional", "forbidden", "invariants"}:
+            raise ValidationError(f"{sector}: unexpected profile terrain classification")
+        roles = [profile.get(role) for role in ("required", "optional", "forbidden")]
+        if any(not isinstance(role, list) for role in roles):
+            raise ValidationError(f"{sector}: terrain roles must be lists")
+        required, optional, forbidden = map(set, roles)
+        if (required | optional | forbidden != EXPECTED_TERRAINS - {"RIFT_BARRIER"}
+                or required & optional or required & forbidden or optional & forbidden):
+            raise ValidationError(f"{sector}: profile terrain classes must partition terrain excluding RIFT_BARRIER")
+        if ("RIFT_DISTORTION" not in required if sector == "RIFT" else "RIFT_DISTORTION" not in forbidden):
+            raise ValidationError(f"{sector}: RIFT_DISTORTION must be required only in RIFT")
     gravity_invariants = sector_matrix["GRAVITY"].get("invariants", {})
     if gravity_invariants.get("gravity_field_total_min") != 1:
         raise ValidationError("GRAVITY must contain at least one gravity field cell")

@@ -115,6 +115,19 @@ class SrsFixtureTests(unittest.TestCase):
         self.assertEqual(state.actual_map.cell_at(Position(0, 0)).warp_flags, frozenset())
         self.assertEqual(state.actual_map.cell_at(Position(4, 8)).warp_flags, frozenset({Direction.N}))
 
+    def test_fixture_accepts_explicit_non_rift_profile_with_rift_boundary(self) -> None:
+        payload = dict(load_fixture(FIXTURES_DIR / "move_route_basic_9x9.json"))
+        payload["sector"] = dict(payload["sector"], sector_type="BASE", spawn_position=[4, 0],
+                                 allowed_exit_edges=["E", "S"], board_edge_directions=["W"],
+                                 rift_blocked_edges=["N"])
+        payload["commands"] = []
+        payload.pop("expect", None)
+        state = run_fixture_data(payload, contracts=self.contracts).initial_state
+        self.assertEqual(state.actual_map.cell_at(Position(4, 8)).terrain.value, "RIFT_BARRIER")
+        self.assertEqual(state.persistent_state.rift_blocked_edges, frozenset({Direction.N}))
+        self.assertEqual(state.objects["station-1"].object_type.value, "STATION")
+        self.assertIsNone(state.known_state.known_cells.get(Position(4, 8)))
+
     def test_fixture_rejects_legacy_sector_fields_even_if_new_fields_exist(self) -> None:
         for field, value in (("entry_edge", "S"), ("spawn_edge", "S"),
                              ("blocked_edges", []), ("blocked_exit_edges", [])):

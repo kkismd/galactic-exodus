@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import json
 import unittest
+from dataclasses import replace
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
 from srs.contracts import load_default_contracts
 from srs.engine import is_impassable_cell
+from srs.encounter import is_base_docked
 from srs.generate import (
     EDGE_POSITIONS,
     SrsGenerationError,
@@ -211,7 +213,7 @@ class SrsGenerateTests(unittest.TestCase):
         with self.assertRaises(SrsModelError):
             create_sector(descriptor, contracts=self.contracts)
 
-    def test_non_rift_rejects_blocked_edges(self) -> None:
+    def test_non_rift_accepts_blocked_edges(self) -> None:
         descriptor = SectorDescriptor(
             "normal-1",
             SectorType.NORMAL,
@@ -221,8 +223,41 @@ class SrsGenerateTests(unittest.TestCase):
             board_edge_directions=frozenset(),
             rift_blocked_edges=frozenset({Direction.N}),
         )
-        with self.assertRaises(SrsModelError):
-            create_sector(descriptor, contracts=self.contracts)
+        state = create_sector(descriptor, contracts=self.contracts)
+        self.assertEqual(state.actual_map.cell_at(Position(4, 8)).terrain.value, "RIFT_BARRIER")
+
+    def test_all_profiles_preserve_objects_with_mixed_boundaries(self) -> None:
+        for sector_type in SectorType:
+            with self.subTest(sector_type=sector_type):
+                descriptor = SectorDescriptor(
+                    "mixed", sector_type, 1001, Position(4, 0),
+                    frozenset({Direction.E}), frozenset({Direction.S}),
+                    frozenset({Direction.N, Direction.W}),
+                )
+                state = create_sector(descriptor, contracts=self.contracts)
+                for direction in descriptor.rift_blocked_edges:
+                    for position in _edge_positions(state, direction):
+                        self.assertEqual(state.actual_map.cell_at(position).terrain.value, "RIFT_BARRIER")
+                self.assertEqual(state.actual_map.cell_at(Position(0, 0)).terrain.value, "RIFT_BARRIER")
+                for position in _edge_positions(state, Direction.S)[1:]:
+                    self.assertFalse(is_impassable_cell(state, position))
+                flags = set().union(*(cell.warp_flags for _, cell in _iter_cells(state)))
+                self.assertEqual(flags, set(descriptor.allowed_exit_edges))
+                self.assertEqual(state.player_position, descriptor.spawn_position)
+                self.assertIsNone(state.actual_map.cell_at(state.player_position).object_id)
+                counts = Counter(obj.object_type.value for obj in state.objects.values())
+                self.assertEqual(counts["STAR"], 1)
+                if sector_type is SectorType.BASE:
+                    self.assertEqual(counts["STATION"], 1)
+                    station = state.objects["station-1"].position
+                    self.assertTrue(is_base_docked(replace(state, player_position=Position(station.x + 1, station.y))))
+                if sector_type is SectorType.RESOURCE:
+                    self.assertEqual(counts["RESOURCE_CACHE"], 1)
+                    self.assertEqual(state.objects["resource-cache-1"].metadata["fuel_restore"], 3)
+                if sector_type in (SectorType.NORMAL, SectorType.RIFT):
+                    self.assertEqual(counts["SALVAGE"], 1)
+                if sector_type is not SectorType.RIFT:
+                    self.assertFalse(any(cell.terrain.value == "RIFT_DISTORTION" for _, cell in _iter_cells(state)))
 
     def test_entry_edge_blocked_is_rejected(self) -> None:
         descriptor = SectorDescriptor(

@@ -69,6 +69,7 @@ rift_blocked_edges
 ```
 
 3集合は相互排他的であり、和集合は全方向と一致しなければならない。
+`sector_type` は生成profileであり、actual RIFT方向は全profileで `rift_blocked_edges` が決める。RIFT profileだけは遮断辺を1方向以上必要とする。LRS symbolからprofileへの選択規則は [srs_map_generation.md](srs_map_generation.md) を参照する。
 
 ## 基本ルール
 
@@ -153,7 +154,7 @@ ENTRYは、destination側の対応進入方向もallowedの場合のみ許可す
 - EXIT <dir> は成立しない
 ```
 
-board edgeは壁ではなく、外周cellの先に退出先が存在しない状態である。
+board edgeは壁ではなく、外周cellの先に退出先が存在しない状態である。RIFT辺との共有角ではRIFT_BARRIERを優先する。
 そのため、playerはboard edge側の外周cellへ移動できるが、その方向へWARP_EXITしない。
 
 ### `rift_blocked_edges`
@@ -192,6 +193,7 @@ integrated transition validation は少なくとも次を確認する。
 
 board edge方向は `warp_flags` を持たないため失敗する。
 RIFT blocked edge方向も `warp_flags` を持たず、外周一列が `RIFT_BARRIER` であるため失敗する。
+仮にcellに偽のflagがあっても、allowed集合に含まれない方向へのEXITは拒否する。
 
 ## known_routesとの関係
 

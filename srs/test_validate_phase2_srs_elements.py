@@ -25,6 +25,26 @@ class Phase2SrsElementsValidationTests(unittest.TestCase):
     def test_valid_contract_is_accepted(self) -> None:
         validator.validate(self.path)
 
+    def test_barrier_is_not_a_profile_terrain(self) -> None:
+        self.payload["sector_terrain_matrix"]["BASE"]["forbidden"].append("RIFT_BARRIER")
+        self.write()
+        with self.assertRaisesRegex(validator.ValidationError, "excluding RIFT_BARRIER"):
+            validator.validate(self.path)
+
+    def test_barrier_is_conditional_on_actual_blocked_edges(self) -> None:
+        self.payload["boundary_terrain_contract"]["placement"] = "ALL_OUTER_EDGES"
+        self.write()
+        with self.assertRaisesRegex(validator.ValidationError, "boundary_terrain_contract"):
+            validator.validate(self.path)
+
+    def test_distortion_is_rift_only(self) -> None:
+        profile = self.payload["sector_terrain_matrix"]["BASE"]
+        profile["forbidden"].remove("RIFT_DISTORTION")
+        profile["optional"].append("RIFT_DISTORTION")
+        self.write()
+        with self.assertRaisesRegex(validator.ValidationError, "RIFT_DISTORTION"):
+            validator.validate(self.path)
+
     def test_7x7_is_rejected(self) -> None:
         self.payload["map_sizes"] = [[7, 7], [9, 9]]
         self.write()
