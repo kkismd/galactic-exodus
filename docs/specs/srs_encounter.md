@@ -10,8 +10,48 @@ Base branch: `integration/882-galactic-exodus`
 
 - issue comment、legacy spec、fixtures、実装は根拠または regression surface として扱う
 - それらが矛盾した場合は、この文書を起点に同期する
-- 新しい encounter rule や balance 値は追加しない
+- #20 の完成版決定仕様を次節に記録する。従来のfixed encounter実装記述は回帰契約として維持する
 - `encounter.py` の current implementation は、一般ゲームプレイ中の自動 RNG encounter engine ではなく、固定入力を使う `FixedEncounterRoll` と fixture handoff を含む契約として読む
+
+## Python完成版の通常遭遇契約（#20）
+
+2026-11-28 ユーザー承認 A。以下は完成版の決定仕様であり、後続節の既存fixed encounter実装・fixture契約と区別する。通常プレイへの接続は後続実装issueで行う。
+
+### 進行度と追跡圧
+
+現在のLRS座標は1-origin。x+yが4以下なら progress_level=0、5〜8なら1、9〜11なら2、12以上なら3。過去最大値ではなく現在位置から導出する。
+
+chase_pressure は新規runで0、成功EXITのN/Eで0.05減少、S/Wで0.10増加する。0〜0.50にclampする。拒否EXITやSRS移動、WAIT、戦闘、補給では直接変化しない。セクター移動・再訪・保存復元で保持する。閾値の丸め誤差を避けるため整数百分位等で正確に扱う。
+
+| chase_pressure | chase_level |
+|---|---:|
+| 0〜0.24 | 0 |
+| 0.25〜0.49 | 1 |
+| 0.50 | 2 |
+
+`danger_score = min(4, progress_level + chase_level)`
+
+### 通常遭遇率
+
+```text
+p_turn = clamp((0.18 + chase_pressure / 4) * terrain_modifier, 0, 1)
+```
+
+NEBULAは0.7、その他は1.0。command解決後のplayer cell terrainを使う。圧0の通常18%、NEBULA12.6%、圧0.50の通常30.5%、NEBULA21.35%。0.75/4から基礎率を再計算しない。SRS内寄り道による追加補正は行わない。
+
+### 自動抽選と固定入力
+
+既存§3–5の判定対象と抑止条件を通常プレイにも適用する。対象はturnを進めた MOVE_ROUTE / MOVE_TO / WAIT。enemy presence、BASEでのdocked、no-turn、対象外command、終了済みrunでは抽選しない。INTERACT、EXIT、COMBAT_STEPを新たな対象にしない。
+
+必要時のみ一様乱数0以上1未満を1回抽選し、roll < p_turn で成功とする。失敗時に編成抽選は行わない。成功時に現行§9のdanger別compositionをweight_percentで直接抽選する。group budgetは結果の制約であり、別途budget抽選を重ねない。既存spawn位置・cap・enemy order・SALVAGE drop契約を維持する。
+
+fixtureで明示されたFixedEncounterRoll（結果、danger、composition等）は通常抽選より優先し、置き換えた乱数抽選を消費しない。既存の明示drop指定・drop RNG契約も維持する。
+
+### 再現性・イベント・保存
+
+run専用RNGまたは等価の決定的状態を使い、同じseed・同じ操作で同じ結果、再訪・保存復元後も同じ続きとなることを保証する。具体的なRNG所有者・シリアライズは実装で設計する。通常抽選イベントには適用確率、roll、結果、追跡圧・危険度、成功時の選択編成等を記録する。固定入力経路は既存payloadとの互換性を保ち、通常表示に未発見情報を漏らさない。
+
+既存tier・編成weight・spawn位置・drop seedは変更しない。初期採用値の最終バランスは通しプレイで検証する。
 
 ## 1. 文書の位置付けと正本性
 
@@ -554,9 +594,7 @@ fixtures:
 
 deferred:
 
-- live RNG による encounter success / failure 判定の一般ゲームプレイ接続
-- `danger_score` 自動導出
-- budget / composition の RNG 自動選択
+- #20で決定済み、実装待ち: live RNGによる通常遭遇、danger_score自動導出、weightによるcomposition選択（独立budget抽選なし）
 - spawn position seed token を明示的に仕様化するかどうかの再検討: #1301
 - final encounter balance 調整: #1257
 - final balance rationale の独立文書化
