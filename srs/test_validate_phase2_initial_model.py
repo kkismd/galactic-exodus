@@ -163,9 +163,9 @@ class Phase2InitialModelValidationTests(unittest.TestCase):
 
     def test_values_generation_schema_version_must_match_generation(self) -> None:
         payload = self.read_json(self.values)
-        payload["generation_schema_version"] = 2
+        payload["generation_schema_version"] = 1
         self.write_json(self.values, payload)
-        self.assert_invalid("generation_schema_version must be 1")
+        self.assert_invalid("generation_schema_version must be 2")
 
     def test_elements_schema_version_must_be_one(self) -> None:
         payload = self.read_json(self.elements)

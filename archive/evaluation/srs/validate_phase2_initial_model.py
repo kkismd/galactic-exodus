@@ -85,7 +85,10 @@ REQUIRED_PERSISTENT_FIELDS = {
     "generation_schema_version",
     "generation_seed",
     "sector_type",
-    "blocked_edges",
+    "spawn_position",
+    "allowed_exit_edges",
+    "board_edge_directions",
+    "rift_blocked_edges",
     "warp_flags",
     "celestial_body_positions",
     "consumed_object_ids",
@@ -260,8 +263,8 @@ def validate_values(path: Path) -> dict[str, Any]:
     data = load_json(path)
     if data.get("schema_version") != 3:
         raise ValidationError(f"{path}: schema_version must be 3")
-    if data.get("generation_schema_version") != 1:
-        raise ValidationError(f"{path}: generation_schema_version must be 1")
+    if data.get("generation_schema_version") != 2:
+        raise ValidationError(f"{path}: generation_schema_version must be 2")
     if data.get("contract_references") != EXPECTED_CONTRACT_REFERENCES:
         raise ValidationError(f"{path}: contract_references must match the schema 3 contract")
     for field in sorted(FORBIDDEN_ROOT_FIELDS):
@@ -290,8 +293,8 @@ def validate_values(path: Path) -> dict[str, Any]:
         raise ValidationError(f"{path}: baseline must be 9x9")
     if baseline.get("generation_profile") != "phase2_srs_generation.json":
         raise ValidationError(f"{path}: baseline generation_profile must be phase2_srs_generation.json")
-    if baseline.get("generation_schema_version") != 1:
-        raise ValidationError(f"{path}: baseline generation_schema_version must be 1")
+    if baseline.get("generation_schema_version") != 2:
+        raise ValidationError(f"{path}: baseline generation_schema_version must be 2")
     if baseline.get("observation_mode") != "LOCAL_MOVEMENT":
         raise ValidationError(f"{path}: baseline observation_mode must be LOCAL_MOVEMENT")
     if baseline.get("movement_rule") not in EXPECTED_MOVEMENT_RULES:

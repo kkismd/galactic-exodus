@@ -5,8 +5,10 @@
     "sector_id": "rift-4001",
     "sector_type": "RIFT",
     "sector_seed": 4001,
-    "entry_edge": "S",
-    "blocked_edges": ["N"]
+    "spawn_position": [4, 0],
+    "allowed_exit_edges": ["E", "S", "W"],
+    "board_edge_directions": [],
+    "rift_blocked_edges": ["N"]
   },
   "initial": {
     "player_position": [4, 0],

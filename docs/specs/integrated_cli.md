@@ -590,7 +590,7 @@ SRS外周の `warp_flags` と LRS側の移動可能性を両方確認する。
 | `<dir>` が `N/E/S/W` のいずれか | implemented | `_execute_exit_command()` で不正方向をrejectする。 |
 | 現在SRS cellがmap内にある | implemented in SRS engine | `WARP_EXIT` 側が out-of-bounds をrejectする。 |
 | 現在cellにmatching `warp_flags` がある | implemented | `srs_engine.apply_srs_command(... WARP_EXIT ...)` が確認する。 |
-| SRS descriptor上のblocked edgeではない | implemented in SRS engine | `WARP_EXIT` 側が `descriptor.blocked_edges` をrejectする。 |
+| SRS descriptor上の許可されたexitである | implemented in SRS engine | `WARP_EXIT` 側が `descriptor.allowed_exit_edges` にない方向をrejectする。 |
 | LRS destinationがboard内にある | implemented | `_exit_destination()` 後に `lrs_engine.is_inside_board()` を確認する。 |
 | known RIFT edgeではない | implemented | `known_routes[edge] == ROUTE_RIFT` をrejectする。 |
 | accepted時にLRS positionを更新する | implemented | `_apply_lrs_exit_move()` がplayer_position, visited_cells, known_routes, turn_count, path, reveal, game_statusを更新する。 |

@@ -18,7 +18,6 @@ from srs.model import (
     SrsCommand,
     SrsGameState,
     SrsTerrainType,
-    derive_lrs_blocked_routes,
 )
 
 
@@ -38,8 +37,10 @@ def make_state(
         sector_id=f"{sector_type.value.lower()}-{sector_seed}",
         sector_type=sector_type,
         sector_seed=sector_seed,
-        entry_edge=entry_edge,
-        blocked_edges=blocked_edges,
+        spawn_position=EDGE_POSITIONS[entry_edge],
+        allowed_exit_edges=frozenset(Direction) - blocked_edges,
+        board_edge_directions=frozenset(),
+        rift_blocked_edges=blocked_edges,
     )
     state = create_sector(descriptor, contracts=contracts)
     if player_position is None:
@@ -188,6 +189,9 @@ class SrsEngineWarpTests(unittest.TestCase):
                 "warp_position": [4, 8],
                 "sector_id": state.descriptor.sector_id,
                 "generated_map_id": state.persistent_state.generated_map_id,
+                "allowed_exit_edges": ["N", "E", "S", "W"],
+                "board_edge_directions": [],
+                "rift_blocked_edges": [],
                 "outcome": "ACCEPTED",
             },
         )
@@ -228,34 +232,21 @@ class SrsEngineWarpTests(unittest.TestCase):
 
         self.assertEqual(result.events[0].payload["outcome"], "REJECTED_BLOCKED_EDGE")
 
-    def test_rift_blocked_edge_derived_to_lrs(self) -> None:
+    def test_board_edge_rejected_even_if_cell_has_a_forged_flag(self) -> None:
         descriptor = SectorDescriptor(
-            sector_id="rift-1",
-            sector_type=SectorType.RIFT,
-            sector_seed=9001,
-            entry_edge=Direction.S,
-            blocked_edges=frozenset({Direction.N, Direction.E}),
+            sector_id="board-1", sector_type=SectorType.NORMAL, sector_seed=1001,
+            spawn_position=Position(0, 0),
+            allowed_exit_edges=frozenset({Direction.N, Direction.E}),
+            board_edge_directions=frozenset({Direction.S, Direction.W}),
+            rift_blocked_edges=frozenset(),
         )
+        state = create_sector(descriptor, contracts=self.contracts)
+        state = replace_cell(state, Position(0, 0), warp_flags=frozenset({Direction.S}))
+        result = apply_srs_command(state, SrsCommand(command_type="WARP_EXIT", exit_direction=Direction.S), contracts=self.contracts)
+        self.assertEqual(result.state, state)
+        self.assertEqual(result.events[0].payload["outcome"], "REJECTED_BLOCKED_EDGE")
 
-        self.assertEqual(
-            derive_lrs_blocked_routes(descriptor),
-            frozenset(
-                {
-                    ("rift-1", Direction.N),
-                    ("rift-1", Direction.E),
-                }
-            ),
-        )
 
-    def test_non_rift_has_no_lrs_blocked_routes(self) -> None:
-        descriptor = SectorDescriptor(
-            sector_id="normal-1",
-            sector_type=SectorType.NORMAL,
-            sector_seed=9002,
-            entry_edge=Direction.S,
-        )
-
-        self.assertEqual(derive_lrs_blocked_routes(descriptor), frozenset())
 
 
 if __name__ == "__main__":

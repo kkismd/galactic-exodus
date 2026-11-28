@@ -204,7 +204,7 @@ def _visible_blocked_direction(state: srs_model.SrsGameState) -> str | None:
     for direction in _DIRECTION_ORDER:
         neighbor = _step_position(player, direction)
         if not state.actual_map.contains(neighbor):
-            if direction in state.descriptor.blocked_edges:
+            if direction in state.descriptor.rift_blocked_edges:
                 return direction.value
             continue
         if neighbor not in state.known_state.discovered_cells:

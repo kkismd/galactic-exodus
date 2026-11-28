@@ -193,6 +193,7 @@ def fixture_command_plan_from_json(data: Mapping[str, Any]) -> FixtureCommandPla
 def state_from_fixture(data: Mapping[str, Any], *, contracts: SrsContracts) -> SrsGameState:
     descriptor = _sector_descriptor(data.get("sector"))
     state = create_sector(descriptor, contracts=contracts)
+    generated_state = state
 
     initial = data.get("initial", {})
     if initial is None:
@@ -218,6 +219,7 @@ def state_from_fixture(data: Mapping[str, Any], *, contracts: SrsContracts) -> S
     if persistent is not None:
         state = _apply_persistent_overrides(
             state,
+            generated_state=generated_state,
             persistent=persistent,
             player_position=player_position,
         )
@@ -364,12 +366,17 @@ def _fixture_cost_mode(data: Mapping[str, Any], *, contracts: SrsContracts) -> C
 def _sector_descriptor(data: Any) -> SectorDescriptor:
     if not isinstance(data, Mapping):
         raise SrsFixtureError("sector must be an object")
+    legacy = {"entry_edge", "spawn_edge", "blocked_edges", "blocked_exit_edges"} & data.keys()
+    if legacy:
+        raise SrsFixtureError(f"legacy sector field is unsupported: {sorted(legacy)[0]}")
     return SectorDescriptor(
         sector_id=_required_str(data, "sector_id"),
         sector_type=_sector_type(data.get("sector_type")),
         sector_seed=_required_int(data, "sector_seed"),
-        entry_edge=_direction(data.get("entry_edge")),
-        blocked_edges=frozenset(_direction(value) for value in _required_list(data, "blocked_edges")),
+        spawn_position=_position(data.get("spawn_position"), field_name="spawn_position"),
+        allowed_exit_edges=frozenset(_direction(value) for value in _required_list(data, "allowed_exit_edges")),
+        board_edge_directions=frozenset(_direction(value) for value in _required_list(data, "board_edge_directions")),
+        rift_blocked_edges=frozenset(_direction(value) for value in _required_list(data, "rift_blocked_edges")),
     )
 
 
@@ -428,6 +435,7 @@ def _apply_cell_overrides(state: SrsGameState, *, overrides: Any) -> SrsGameStat
 def _apply_persistent_overrides(
     state: SrsGameState,
     *,
+    generated_state: SrsGameState,
     persistent: Any,
     player_position: Position,
 ) -> SrsGameState:
@@ -452,7 +460,7 @@ def _apply_persistent_overrides(
 
     restored = restore_srs_state(
         descriptor=state.descriptor,
-        actual_map=state.actual_map,
+        actual_map=generated_state.actual_map,
         persistent=replace(
             state.persistent_state,
             consumed_object_ids=frozenset(consumed_object_ids),
@@ -460,10 +468,21 @@ def _apply_persistent_overrides(
             discovered_cells=frozenset(discovered_positions),
         ),
         player_position=player_position,
-        objects=state.objects,
+        objects=generated_state.objects,
     )
+    # Fixture cell overrides are injected after validating the generated map.
+    # Preserve those explicit changes while applying the restored object flags
+    # and rebuilding the known-cell snapshots against the injected map.
     return replace(
         restored,
+        actual_map=state.actual_map,
+        objects={object_id: replace(obj, consumed=restored.objects[object_id].consumed,
+                                   activated=restored.objects[object_id].activated)
+                 for object_id, obj in state.objects.items()},
+        known_state=replace(restored.known_state, known_cells={
+            position: state.actual_map.cell_at(position)
+            for position in restored.known_state.discovered_cells
+        }),
         fuel=state.fuel,
         max_fuel=state.max_fuel,
         srs_turn=state.srs_turn,

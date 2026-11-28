@@ -435,7 +435,9 @@ EXPECTED_SEED_ENCODING = {
     "sector_descriptor_encoding": {
         "serialization": "CANONICAL_JSON_OBJECT",
         "object_key_order": "LEXICOGRAPHIC_ASCENDING",
-        "blocked_edges_encoding": {"container": "ARRAY", "order": ["N", "E", "S", "W"]},
+        "allowed_exit_edges_encoding": {"container": "ARRAY", "order": ["N", "E", "S", "W"]},
+        "board_edge_directions_encoding": {"container": "ARRAY", "order": ["N", "E", "S", "W"]},
+        "rift_blocked_edges_encoding": {"container": "ARRAY", "order": ["N", "E", "S", "W"]},
         "future_fields_rule": "APPLY_SAME_CANONICAL_JSON_RULES",
     },
     "digest_to_integer": {
@@ -738,22 +740,13 @@ def validate_global_contract(contract: dict[str, Any]) -> None:
     )
     arrival = warp.get("arrival_selection", {})
     require(
-        arrival.get("candidate_rule") == "OPPOSITE_EDGE_WITH_RETURN_FLAG",
-        "arrival selection must use opposite-edge return-flag candidates",
-    )
-    require(
-        arrival.get("north_south", {}).get("primary") == "MIN_ABS_DEST_X_MINUS_SOURCE_X"
-        and arrival.get("north_south", {}).get("tie_break") == ["LOWER_X", "LOWER_Y"],
-        "north/south arrival tie-break contract mismatch",
-    )
-    require(
-        arrival.get("east_west", {}).get("primary") == "MIN_ABS_DEST_Y_MINUS_SOURCE_Y"
-        and arrival.get("east_west", {}).get("tie_break") == ["LOWER_Y", "LOWER_X"],
-        "east/west arrival tie-break contract mismatch",
-    )
-    require(
-        arrival.get("no_candidate_behavior") == "INVALID_MAP_RETRY",
-        "maps without arrival candidates must retry without fallback",
+        arrival == {
+            "candidate_rule": "FIXED_INGRESS_POSITION",
+            "map_size": [9, 9],
+            "ingress_positions": {"N": [4, 8], "E": [8, 4], "S": [4, 0], "W": [0, 4]},
+            "transition_validation": "REQUIRE_SOURCE_EXIT_AND_DESTINATION_INGRESS_ALLOWED",
+        },
+        "arrival selection must use fixed ingress positions",
     )
 
     require_exact_list(
@@ -873,7 +866,7 @@ def validate(path: Path) -> dict[str, Any]:
     data = load(path)
     validate_no_forbidden_terms(data)
 
-    require(data.get("generation_schema_version") == 1, "generation_schema_version must be 1")
+    require(data.get("generation_schema_version") == 2, "generation_schema_version must be 2")
     require(data.get("map_sizes") == EXPECTED_MAP_SIZES, "map_sizes must be 9x9 and 11x11")
     require_exact_set(data.get("sector_types"), EXPECTED_SECTOR_TYPES, "sector_types must define all seven sectors")
     require_exact_set(data.get("terrain_types"), EXPECTED_TERRAIN_TYPES, "terrain_types must match the Phase 2 terrain contract")

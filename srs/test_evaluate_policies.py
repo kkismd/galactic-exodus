@@ -195,8 +195,10 @@ class EvaluationCaseTests(unittest.TestCase):
                 sector_id="normal-1001",
                 sector_type=SectorType.NORMAL,
                 sector_seed=1001,
-                entry_edge=Direction.S,
-                blocked_edges=frozenset(),
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
             ),
         )
 

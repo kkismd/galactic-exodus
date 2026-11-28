@@ -5,8 +5,10 @@
     "sector_id": "normal-9110",
     "sector_type": "NORMAL",
     "sector_seed": 9110,
-    "entry_edge": "S",
-    "blocked_edges": []
+    "spawn_position": [4, 0],
+    "allowed_exit_edges": ["N", "E", "S", "W"],
+    "board_edge_directions": [],
+    "rift_blocked_edges": []
   },
   "initial": {
     "reveal": {"mode": "FULL"},

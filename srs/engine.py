@@ -7,6 +7,7 @@ from math import ceil
 from typing import Any, Mapping, Sequence
 
 from srs.contracts import SrsContracts
+from srs.generate import _has_floor_square
 from srs.log import (
     COMBAT_REJECTED,
     COMBAT_TRANSITIONED,
@@ -49,6 +50,8 @@ from srs.model import (
     SrsTerrainType,
     SrsWeaponType,
     default_weapon_profiles,
+    validate_sector_descriptor,
+    SrsModelError,
 )
 
 
@@ -273,6 +276,54 @@ def restore_srs_state(
     player_position: Position,
     objects: Mapping[str, SrsObjectState],
 ) -> SrsGameState:
+    if persistent.generation_schema_version != 2:
+        raise SrsModelError("unsupported generation schema version")
+    validate_sector_descriptor(descriptor)
+    for name in ("sector_type", "spawn_position", "allowed_exit_edges", "board_edge_directions", "rift_blocked_edges"):
+        if getattr(persistent, name) != getattr(descriptor, name):
+            raise SrsModelError(f"persistent {name} does not match descriptor")
+    if persistent.generation_seed != descriptor.sector_seed:
+        raise SrsModelError("persistent generation_seed does not match descriptor")
+    if actual_map.width != 9 or actual_map.height != 9:
+        raise SrsModelError("restore requires a 9x9 actual_map")
+    actual_flags = {}
+    for position in _iter_positions(actual_map):
+        cell = actual_map.cell_at(position)
+        touching = {
+            direction for direction, on_edge in (
+                (Direction.N, position.y == actual_map.height - 1),
+                (Direction.E, position.x == actual_map.width - 1),
+                (Direction.S, position.y == 0),
+                (Direction.W, position.x == 0),
+            ) if on_edge
+        }
+        on_rift = bool(touching & descriptor.rift_blocked_edges)
+        if on_rift != (cell.terrain is SrsTerrainType.RIFT_BARRIER):
+            raise SrsModelError("actual_map RIFT_BARRIER does not match descriptor")
+        if touching & descriptor.board_edge_directions and not on_rift:
+            obj = objects.get(cell.object_id) if cell.object_id is not None else None
+            if (cell.terrain is SrsTerrainType.ASTEROID
+                or (cell.object_id is not None and obj is None)
+                or (obj is not None and obj.object_type in {
+                    SrsObjectType.STAR, SrsObjectType.PLANET, SrsObjectType.STATION,
+                })):
+                raise SrsModelError("actual_map board edge must be passable")
+        if not cell.warp_flags <= touching & descriptor.allowed_exit_edges:
+            raise SrsModelError("actual_map warp flags do not match descriptor")
+        if cell.warp_flags:
+            if cell.terrain is not SrsTerrainType.FLOOR:
+                raise SrsModelError("actual_map warp flags require FLOOR terrain")
+            if cell.object_id is not None or not _has_floor_square(actual_map.cells, position):
+                raise SrsModelError("actual_map warp flags require an unoccupied 2x2 FLOOR cluster")
+            actual_flags[position] = cell.warp_flags
+    if actual_flags != dict(persistent.warp_flags):
+        raise SrsModelError("persistent warp_flags do not match actual_map")
+    flag_directions = frozenset(direction for flags in actual_flags.values() for direction in flags)
+    if flag_directions != descriptor.allowed_exit_edges:
+        raise SrsModelError("actual_map must have warp flags for every allowed exit")
+    spawn_cell = actual_map.cell_at(descriptor.spawn_position)
+    if spawn_cell.terrain in {SrsTerrainType.ASTEROID, SrsTerrainType.RIFT_BARRIER} or spawn_cell.object_id is not None:
+        raise SrsModelError("actual_map spawn_position must be passable and unoccupied")
     discovered_cells = frozenset(persistent.discovered_cells)
     _validate_positions_within_map(discovered_cells, actual_map=actual_map, context="persistent discovered cell")
     known_cells = {
@@ -906,7 +957,7 @@ def _apply_warp_exit(
             ),
         )
 
-    if exit_direction in state.descriptor.blocked_edges:
+    if exit_direction not in state.descriptor.allowed_exit_edges:
         return SrsCommandResult(
             state=state,
             events=(
@@ -2001,6 +2052,9 @@ def _warp_exit_event(
             "warp_position": _position_to_list(start_position),
             "sector_id": state.descriptor.sector_id,
             "generated_map_id": state.persistent_state.generated_map_id,
+            "allowed_exit_edges": [d.value for d in Direction if d in state.descriptor.allowed_exit_edges],
+            "board_edge_directions": [d.value for d in Direction if d in state.descriptor.board_edge_directions],
+            "rift_blocked_edges": [d.value for d in Direction if d in state.descriptor.rift_blocked_edges],
             "outcome": outcome,
         },
     )

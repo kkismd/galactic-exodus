@@ -1,5 +1,5 @@
 {
-  "generation_schema_version": 1,
+  "generation_schema_version": 2,
   "map_sizes": [[9, 9], [11, 11]],
   "sector_types": [
     "NORMAL",
@@ -170,16 +170,10 @@
         "allow_objects_on_inner_reserved_floor_cells": true
       },
       "arrival_selection": {
-        "candidate_rule": "OPPOSITE_EDGE_WITH_RETURN_FLAG",
-        "north_south": {
-          "primary": "MIN_ABS_DEST_X_MINUS_SOURCE_X",
-          "tie_break": ["LOWER_X", "LOWER_Y"]
-        },
-        "east_west": {
-          "primary": "MIN_ABS_DEST_Y_MINUS_SOURCE_Y",
-          "tie_break": ["LOWER_Y", "LOWER_X"]
-        },
-        "no_candidate_behavior": "INVALID_MAP_RETRY"
+        "candidate_rule": "FIXED_INGRESS_POSITION",
+        "map_size": [9, 9],
+        "ingress_positions": {"N": [4, 8], "E": [8, 4], "S": [4, 0], "W": [0, 4]},
+        "transition_validation": "REQUIRE_SOURCE_EXIT_AND_DESTINATION_INGRESS_ALLOWED"
       }
     },
     "generation_order": [
@@ -295,7 +289,15 @@
         "sector_descriptor_encoding": {
           "serialization": "CANONICAL_JSON_OBJECT",
           "object_key_order": "LEXICOGRAPHIC_ASCENDING",
-          "blocked_edges_encoding": {
+          "allowed_exit_edges_encoding": {
+            "container": "ARRAY",
+            "order": ["N", "E", "S", "W"]
+          },
+          "board_edge_directions_encoding": {
+            "container": "ARRAY",
+            "order": ["N", "E", "S", "W"]
+          },
+          "rift_blocked_edges_encoding": {
             "container": "ARRAY",
             "order": ["N", "E", "S", "W"]
           },

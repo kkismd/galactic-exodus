@@ -129,12 +129,10 @@ class Phase2SrsGenerationValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(validator.ValidationError, "blocked-edge / outer-edge contract mismatch"):
             validator.validate(self.path)
 
-    def test_arrival_tie_break_missing_is_rejected(self) -> None:
-        del self.payload["global_generation_contract"]["warp"]["arrival_selection"]["north_south"][
-            "tie_break"
-        ]
+    def test_arrival_position_mismatch_is_rejected(self) -> None:
+        self.payload["global_generation_contract"]["warp"]["arrival_selection"]["ingress_positions"]["N"] = [3, 8]
         self.write()
-        with self.assertRaisesRegex(validator.ValidationError, "north/south arrival tie-break"):
+        with self.assertRaisesRegex(validator.ValidationError, "fixed ingress positions"):
             validator.validate(self.path)
 
     def test_retry_count_not_64_is_rejected(self) -> None:
@@ -206,7 +204,7 @@ class Phase2SrsGenerationValidationTests(unittest.TestCase):
             validator.validate(self.path)
 
     def test_cli_returns_nonzero_and_error_for_invalid_contract(self) -> None:
-        self.payload["generation_schema_version"] = 2
+        self.payload["generation_schema_version"] = 1
         self.write()
         result = subprocess.run(
             [

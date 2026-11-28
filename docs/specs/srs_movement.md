@@ -254,7 +254,10 @@ Phase 2 baselineでは、表示・debug・将来評価に使う補助状態で�
 - generation_schema_version
 - generation_seed
 - sector_type
-- blocked_edges
+- spawn_position
+- allowed_exit_edges
+- board_edge_directions
+- rift_blocked_edges
 - warp_flags
 - celestial_body_positions
 - consumed_object_ids
@@ -352,7 +355,7 @@ SRS engine上の `WARP_EXIT` は、少なくとも次を確認する。
 - exit_directionが指定されている
 - combat_state.enemy_presenceがある場合はreject
 - player positionがmap内である
-- exit_directionがdescriptor.blocked_edgesに含まれない
+- exit_directionがdescriptor.allowed_exit_edgesに含まれる
 - current cellのwarp_flagsにexit_directionが含まれる
 ```
 

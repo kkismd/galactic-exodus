@@ -29,8 +29,8 @@ from srs.model import (
     SrsWeaponType,
     create_enemy_combat_state,
     default_weapon_profiles,
-    derive_lrs_blocked_routes,
     validate_sector_descriptor,
+    validate_sector_spawn_geometry,
 )
 
 
@@ -71,9 +71,12 @@ class SrsModelTests(unittest.TestCase):
             sector_id="R-1",
             sector_type=SectorType.RIFT,
             sector_seed=1,
-            entry_edge=Direction.N,
+            spawn_position=Position(4, 8),
+            allowed_exit_edges=frozenset(Direction),
+            board_edge_directions=frozenset(),
+            rift_blocked_edges=frozenset(),
         )
-        with self.assertRaisesRegex(SrsModelError, "requires at least one blocked edge"):
+        with self.assertRaisesRegex(SrsModelError, "requires at least one rift_blocked_edge"):
             validate_sector_descriptor(descriptor)
 
     def test_sector_descriptor_non_rift_rejects_blocked_edges(self) -> None:
@@ -81,22 +84,26 @@ class SrsModelTests(unittest.TestCase):
             sector_id="N-1",
             sector_type=SectorType.NORMAL,
             sector_seed=1,
-            entry_edge=Direction.N,
-            blocked_edges=frozenset({Direction.E}),
+            spawn_position=Position(0, 0),
+            allowed_exit_edges=frozenset(Direction) - frozenset({Direction.E}),
+            board_edge_directions=frozenset(),
+            rift_blocked_edges=frozenset({Direction.E}),
         )
-        with self.assertRaisesRegex(SrsModelError, "only RIFT sector may have blocked edges"):
+        with self.assertRaisesRegex(SrsModelError, "only RIFT sector may have rift_blocked_edges"):
             validate_sector_descriptor(descriptor)
 
-    def test_sector_descriptor_entry_edge_must_not_be_blocked(self) -> None:
+    def test_sector_descriptor_spawn_on_rift_is_rejected(self) -> None:
         descriptor = SectorDescriptor(
             sector_id="R-2",
             sector_type=SectorType.RIFT,
             sector_seed=1,
-            entry_edge=Direction.W,
-            blocked_edges=frozenset({Direction.W}),
+            spawn_position=Position(0, 4),
+            allowed_exit_edges=frozenset(Direction) - frozenset({Direction.W}),
+            board_edge_directions=frozenset(),
+            rift_blocked_edges=frozenset({Direction.W}),
         )
-        with self.assertRaisesRegex(SrsModelError, "entry_edge must not be blocked"):
-            validate_sector_descriptor(descriptor)
+        with self.assertRaisesRegex(SrsModelError, "spawn_position must not be on a RIFT_BARRIER"):
+            validate_sector_spawn_geometry(spawn_position=descriptor.spawn_position, width=9, height=9, rift_blocked_edges=descriptor.rift_blocked_edges)
 
     def test_game_state_freezes_objects_mapping(self) -> None:
         position = Position(0, 0)
@@ -105,7 +112,10 @@ class SrsModelTests(unittest.TestCase):
                 sector_id="N-1",
                 sector_type=SectorType.NORMAL,
                 sector_seed=1,
-                entry_edge=Direction.N,
+                spawn_position=Position(0, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
             ),
             actual_map=SrsActualMap(
                 width=1,
@@ -115,10 +125,13 @@ class SrsModelTests(unittest.TestCase):
             known_state=SrsKnownState(),
             persistent_state=SrsPersistentState(
                 generated_map_id="N-1:1",
-                generation_schema_version=1,
+                generation_schema_version=2,
                 generation_seed=1,
                 sector_type=SectorType.NORMAL,
-                blocked_edges=frozenset(),
+                spawn_position=Position(0, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
             ),
             player_position=position,
             objects={
@@ -144,7 +157,10 @@ class SrsModelTests(unittest.TestCase):
                     sector_id="N-1",
                     sector_type=SectorType.NORMAL,
                     sector_seed=1,
-                    entry_edge=Direction.N,
+                    spawn_position=Position(0, 0),
+                    allowed_exit_edges=frozenset(Direction),
+                    board_edge_directions=frozenset(),
+                    rift_blocked_edges=frozenset(),
                 ),
                 actual_map=SrsActualMap(
                     width=1,
@@ -154,10 +170,13 @@ class SrsModelTests(unittest.TestCase):
                 known_state=SrsKnownState(),
                 persistent_state=SrsPersistentState(
                     generated_map_id="N-1:1",
-                    generation_schema_version=1,
+                    generation_schema_version=2,
                     generation_seed=1,
                     sector_type=SectorType.NORMAL,
-                    blocked_edges=frozenset(),
+                    spawn_position=Position(0, 0),
+                    allowed_exit_edges=frozenset(Direction),
+                    board_edge_directions=frozenset(),
+                    rift_blocked_edges=frozenset(),
                 ),
                 player_position=Position(0, 0),
                 objects={
@@ -176,7 +195,10 @@ class SrsModelTests(unittest.TestCase):
                     sector_id="N-1",
                     sector_type=SectorType.NORMAL,
                     sector_seed=1,
-                    entry_edge=Direction.N,
+                    spawn_position=Position(0, 0),
+                    allowed_exit_edges=frozenset(Direction),
+                    board_edge_directions=frozenset(),
+                    rift_blocked_edges=frozenset(),
                 ),
                 actual_map=SrsActualMap(
                     width=1,
@@ -186,10 +208,13 @@ class SrsModelTests(unittest.TestCase):
                 known_state=SrsKnownState(),
                 persistent_state=SrsPersistentState(
                     generated_map_id="N-1:1",
-                    generation_schema_version=1,
+                    generation_schema_version=2,
                     generation_seed=1,
                     sector_type=SectorType.NORMAL,
-                    blocked_edges=frozenset(),
+                    spawn_position=Position(0, 0),
+                    allowed_exit_edges=frozenset(Direction),
+                    board_edge_directions=frozenset(),
+                    rift_blocked_edges=frozenset(),
                 ),
                 player_position=Position(0, 0),
                 objects={},
@@ -267,7 +292,10 @@ class SrsModelTests(unittest.TestCase):
                     sector_id="N-1",
                     sector_type=SectorType.NORMAL,
                     sector_seed=1,
-                    entry_edge=Direction.N,
+                    spawn_position=Position(0, 0),
+                    allowed_exit_edges=frozenset(Direction),
+                    board_edge_directions=frozenset(),
+                    rift_blocked_edges=frozenset(),
                 ),
                 actual_map=SrsActualMap(
                     width=1,
@@ -277,10 +305,13 @@ class SrsModelTests(unittest.TestCase):
                 known_state=SrsKnownState(),
                 persistent_state=SrsPersistentState(
                     generated_map_id="N-1:1",
-                    generation_schema_version=1,
+                    generation_schema_version=2,
                     generation_seed=1,
                     sector_type=SectorType.NORMAL,
-                    blocked_edges=frozenset(),
+                    spawn_position=Position(0, 0),
+                    allowed_exit_edges=frozenset(Direction),
+                    board_edge_directions=frozenset(),
+                    rift_blocked_edges=frozenset(),
                 ),
                 player_position=Position(0, 0),
                 combat_state=SrsCombatState(
@@ -397,29 +428,7 @@ class SrsModelTests(unittest.TestCase):
         with self.assertRaisesRegex(SrsModelError, "exit_direction must be a Direction value"):
             SrsCommand(command_type="WARP_EXIT", exit_direction="X")
 
-    def test_derive_lrs_blocked_routes_returns_rift_edges(self) -> None:
-        descriptor = SectorDescriptor(
-            sector_id="rift-1",
-            sector_type=SectorType.RIFT,
-            sector_seed=1,
-            entry_edge=Direction.S,
-            blocked_edges=frozenset({Direction.N, Direction.E}),
-        )
 
-        self.assertEqual(
-            derive_lrs_blocked_routes(descriptor),
-            frozenset({("rift-1", Direction.N), ("rift-1", Direction.E)}),
-        )
-
-    def test_derive_lrs_blocked_routes_ignores_non_rift_sectors(self) -> None:
-        descriptor = SectorDescriptor(
-            sector_id="normal-1",
-            sector_type=SectorType.NORMAL,
-            sector_seed=1,
-            entry_edge=Direction.S,
-        )
-
-        self.assertEqual(derive_lrs_blocked_routes(descriptor), frozenset())
 
     def test_srs_command_result_freezes_events(self) -> None:
         state = SrsGameState(
@@ -427,16 +436,22 @@ class SrsModelTests(unittest.TestCase):
                 sector_id="N-1",
                 sector_type=SectorType.NORMAL,
                 sector_seed=1,
-                entry_edge=Direction.N,
+                spawn_position=Position(0, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
             ),
             actual_map=SrsActualMap(width=1, height=1, cells=((SrsCell(SrsTerrainType.FLOOR),),)),
             known_state=SrsKnownState(),
             persistent_state=SrsPersistentState(
                 generated_map_id="N-1:1",
-                generation_schema_version=1,
+                generation_schema_version=2,
                 generation_seed=1,
                 sector_type=SectorType.NORMAL,
-                blocked_edges=frozenset(),
+                spawn_position=Position(0, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
             ),
             player_position=Position(0, 0),
             objects={},

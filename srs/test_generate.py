@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from srs.contracts import load_default_contracts
+from srs.engine import is_impassable_cell
 from srs.generate import (
     EDGE_POSITIONS,
     SrsGenerationError,
@@ -64,7 +65,7 @@ def summarize_state(state: SrsGameState) -> dict[str, Any]:
         "blocked_warp_positions": [
             f"{position.x},{position.y}"
             for direction, position in sorted(
-                ((direction, EDGE_POSITIONS[direction]) for direction in state.descriptor.blocked_edges),
+                ((direction, EDGE_POSITIONS[direction]) for direction in state.descriptor.rift_blocked_edges),
                 key=lambda item: item[0].value,
             )
         ],
@@ -95,6 +96,51 @@ class SrsGenerateTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.contracts = load_default_contracts(REPO_ROOT)
 
+    def test_spawn_and_board_edge_are_independent_of_exit_permission(self) -> None:
+        descriptor = SectorDescriptor(
+            "boundary", SectorType.RIFT, 1, Position(0, 0),
+            frozenset({Direction.E}), frozenset({Direction.S, Direction.W}),
+            frozenset({Direction.N}),
+        )
+        state = create_sector(descriptor, contracts=self.contracts)
+        self.assertEqual(state.player_position, Position(0, 0))
+        self.assertEqual(state.actual_map.cell_at(Position(0, 0)).terrain.value, "FLOOR")
+        self.assertIsNone(state.actual_map.cell_at(Position(0, 0)).object_id)
+        for position, cell in _iter_cells(state):
+            self.assertFalse(cell.warp_flags & descriptor.board_edge_directions)
+            self.assertFalse(cell.warp_flags & descriptor.rift_blocked_edges)
+        self.assertEqual(state.actual_map.cell_at(Position(4, 8)).terrain.value, "RIFT_BARRIER")
+        self.assertEqual(state.actual_map.cell_at(Position(4, 0)).terrain.value, "FLOOR")
+        self.assertEqual(state.persistent_state.spawn_position, descriptor.spawn_position)
+        self.assertEqual(state.persistent_state.allowed_exit_edges, descriptor.allowed_exit_edges)
+        self.assertEqual(state.persistent_state.board_edge_directions, descriptor.board_edge_directions)
+        self.assertEqual(state.persistent_state.rift_blocked_edges, descriptor.rift_blocked_edges)
+
+    def test_board_edges_remain_passable_for_multiple_seeds_and_rift_corners(self) -> None:
+        for board in Direction:
+            for seed in range(30):
+                for rift in (None, next(d for d in Direction if d is not board)):
+                    rifts = frozenset() if rift is None else frozenset({rift})
+                    descriptor = SectorDescriptor(
+                        "boundary", SectorType.NORMAL if rift is None else SectorType.RIFT,
+                        seed, Position(4, 4), frozenset(Direction) - {board} - rifts,
+                        frozenset({board}), rifts,
+                    )
+                    state = create_sector(descriptor, contracts=self.contracts)
+                    for position in _edge_positions(state, board):
+                        cell = state.actual_map.cell_at(position)
+                        if cell.terrain.value == "RIFT_BARRIER":
+                            self.assertTrue(rifts)
+                        else:
+                            self.assertFalse(is_impassable_cell(state, position), (board, seed, rift, position))
+
+    def test_seed_zero_southwest_board_edge_is_passable(self) -> None:
+        state = create_sector(SectorDescriptor(
+            "boundary", SectorType.NORMAL, 0, Position(0, 0),
+            frozenset({Direction.N, Direction.E}), frozenset({Direction.S, Direction.W}), frozenset(),
+        ), contracts=self.contracts)
+        self.assertFalse(is_impassable_cell(state, Position(4, 0)))
+
     def test_internal_edge_positions_are_lower_left_origin(self) -> None:
         self.assertEqual(
             EDGE_POSITIONS,
@@ -107,7 +153,15 @@ class SrsGenerateTests(unittest.TestCase):
         )
 
     def test_same_seed_same_map(self) -> None:
-        descriptor = SectorDescriptor("normal-1", SectorType.NORMAL, 1001, Direction.S)
+        descriptor = SectorDescriptor(
+            "normal-1",
+            SectorType.NORMAL,
+            1001,
+            spawn_position=Position(4, 0),
+            allowed_exit_edges=frozenset(Direction),
+            board_edge_directions=frozenset(),
+            rift_blocked_edges=frozenset(),
+        )
         first = create_sector(descriptor, contracts=self.contracts)
         second = create_sector(descriptor, contracts=self.contracts)
 
@@ -115,11 +169,27 @@ class SrsGenerateTests(unittest.TestCase):
 
     def test_different_seed_changes_summary(self) -> None:
         first = create_sector(
-            SectorDescriptor("normal-1", SectorType.NORMAL, 1001, Direction.S),
+            SectorDescriptor(
+                "normal-1",
+                SectorType.NORMAL,
+                1001,
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
+            ),
             contracts=self.contracts,
         )
         second = create_sector(
-            SectorDescriptor("normal-1", SectorType.NORMAL, 1002, Direction.S),
+            SectorDescriptor(
+                "normal-1",
+                SectorType.NORMAL,
+                1002,
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
+            ),
             contracts=self.contracts,
         )
 
@@ -129,7 +199,15 @@ class SrsGenerateTests(unittest.TestCase):
         )
 
     def test_rift_requires_blocked_edges(self) -> None:
-        descriptor = SectorDescriptor("rift-1", SectorType.RIFT, 4001, Direction.S)
+        descriptor = SectorDescriptor(
+            "rift-1",
+            SectorType.RIFT,
+            4001,
+            spawn_position=Position(4, 0),
+            allowed_exit_edges=frozenset(Direction),
+            board_edge_directions=frozenset(),
+            rift_blocked_edges=frozenset(),
+        )
         with self.assertRaises(SrsModelError):
             create_sector(descriptor, contracts=self.contracts)
 
@@ -138,8 +216,10 @@ class SrsGenerateTests(unittest.TestCase):
             "normal-1",
             SectorType.NORMAL,
             1001,
-            Direction.S,
-            blocked_edges=frozenset({Direction.N}),
+            spawn_position=Position(4, 0),
+            allowed_exit_edges=frozenset(Direction) - frozenset({Direction.N}),
+            board_edge_directions=frozenset(),
+            rift_blocked_edges=frozenset({Direction.N}),
         )
         with self.assertRaises(SrsModelError):
             create_sector(descriptor, contracts=self.contracts)
@@ -149,14 +229,24 @@ class SrsGenerateTests(unittest.TestCase):
             "rift-1",
             SectorType.RIFT,
             4001,
-            Direction.N,
-            blocked_edges=frozenset({Direction.N}),
+            spawn_position=Position(4, 8),
+            allowed_exit_edges=frozenset(Direction) - frozenset({Direction.N}),
+            board_edge_directions=frozenset(),
+            rift_blocked_edges=frozenset({Direction.N}),
         )
         with self.assertRaises(SrsModelError):
             create_sector(descriptor, contracts=self.contracts)
 
     def test_rejects_non_9x9_size(self) -> None:
-        descriptor = SectorDescriptor("normal-1", SectorType.NORMAL, 1001, Direction.S)
+        descriptor = SectorDescriptor(
+            "normal-1",
+            SectorType.NORMAL,
+            1001,
+            spawn_position=Position(4, 0),
+            allowed_exit_edges=frozenset(Direction),
+            board_edge_directions=frozenset(),
+            rift_blocked_edges=frozenset(),
+        )
         with self.assertRaisesRegex(SrsGenerationError, "only 9x9"):
             create_sector(descriptor, width=11, contracts=self.contracts)
 
@@ -166,8 +256,10 @@ class SrsGenerateTests(unittest.TestCase):
                 "rift-1",
                 SectorType.RIFT,
                 4001,
-                Direction.S,
-                blocked_edges=frozenset({Direction.N}),
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction) - frozenset({Direction.N}),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset({Direction.N}),
             ),
             contracts=self.contracts,
         )
@@ -182,8 +274,10 @@ class SrsGenerateTests(unittest.TestCase):
                 "rift-1",
                 SectorType.RIFT,
                 4001,
-                Direction.S,
-                blocked_edges=frozenset({Direction.N}),
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction) - frozenset({Direction.N}),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset({Direction.N}),
             ),
             contracts=self.contracts,
         )
@@ -198,8 +292,10 @@ class SrsGenerateTests(unittest.TestCase):
                 "rift-1",
                 SectorType.RIFT,
                 4001,
-                Direction.N,
-                blocked_edges=frozenset({Direction.S}),
+                spawn_position=Position(4, 8),
+                allowed_exit_edges=frozenset(Direction) - frozenset({Direction.S}),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset({Direction.S}),
             ),
             contracts=self.contracts,
         )
@@ -210,7 +306,15 @@ class SrsGenerateTests(unittest.TestCase):
 
     def test_all_floor_open_edges_have_multiple_warp_flags(self) -> None:
         state = create_sector(
-            SectorDescriptor("normal-1", SectorType.NORMAL, 1001, Direction.S),
+            SectorDescriptor(
+                "normal-1",
+                SectorType.NORMAL,
+                1001,
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
+            ),
             contracts=self.contracts,
         )
 
@@ -225,7 +329,15 @@ class SrsGenerateTests(unittest.TestCase):
 
     def test_all_floor_corners_can_have_two_warp_flags(self) -> None:
         state = create_sector(
-            SectorDescriptor("normal-1", SectorType.NORMAL, 1001, Direction.S),
+            SectorDescriptor(
+                "normal-1",
+                SectorType.NORMAL,
+                1001,
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
+            ),
             contracts=self.contracts,
         )
 
@@ -252,8 +364,10 @@ class SrsGenerateTests(unittest.TestCase):
                 "rift-1",
                 SectorType.RIFT,
                 4001,
-                Direction.S,
-                blocked_edges=frozenset({Direction.N}),
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction) - frozenset({Direction.N}),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset({Direction.N}),
             ),
             contracts=self.contracts,
         )
@@ -269,7 +383,15 @@ class SrsGenerateTests(unittest.TestCase):
 
     def test_warp_flag_cells_are_floor_and_object_free(self) -> None:
         state = create_sector(
-            SectorDescriptor("normal-1", SectorType.NORMAL, 1001, Direction.S),
+            SectorDescriptor(
+                "normal-1",
+                SectorType.NORMAL,
+                1001,
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
+            ),
             contracts=self.contracts,
         )
 
@@ -282,7 +404,15 @@ class SrsGenerateTests(unittest.TestCase):
 
     def test_star_exactly_one(self) -> None:
         state = create_sector(
-            SectorDescriptor("normal-1", SectorType.NORMAL, 1001, Direction.S),
+            SectorDescriptor(
+                "normal-1",
+                SectorType.NORMAL,
+                1001,
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
+            ),
             contracts=self.contracts,
         )
 
@@ -290,7 +420,15 @@ class SrsGenerateTests(unittest.TestCase):
 
     def test_planet_count_for_9x9_is_two(self) -> None:
         state = create_sector(
-            SectorDescriptor("normal-1", SectorType.NORMAL, 1001, Direction.S),
+            SectorDescriptor(
+                "normal-1",
+                SectorType.NORMAL,
+                1001,
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
+            ),
             contracts=self.contracts,
         )
 
@@ -298,7 +436,15 @@ class SrsGenerateTests(unittest.TestCase):
 
     def test_normal_has_one_salvage(self) -> None:
         state = create_sector(
-            SectorDescriptor("normal-1", SectorType.NORMAL, 1001, Direction.S),
+            SectorDescriptor(
+                "normal-1",
+                SectorType.NORMAL,
+                1001,
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
+            ),
             contracts=self.contracts,
         )
 
@@ -306,7 +452,15 @@ class SrsGenerateTests(unittest.TestCase):
 
     def test_base_has_one_station(self) -> None:
         state = create_sector(
-            SectorDescriptor("base-1", SectorType.BASE, 2001, Direction.S),
+            SectorDescriptor(
+                "base-1",
+                SectorType.BASE,
+                2001,
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
+            ),
             contracts=self.contracts,
         )
 
@@ -314,7 +468,15 @@ class SrsGenerateTests(unittest.TestCase):
 
     def test_resource_has_one_resource_cache(self) -> None:
         state = create_sector(
-            SectorDescriptor("resource-1", SectorType.RESOURCE, 3001, Direction.S),
+            SectorDescriptor(
+                "resource-1",
+                SectorType.RESOURCE,
+                3001,
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
+            ),
             contracts=self.contracts,
         )
 
@@ -322,7 +484,15 @@ class SrsGenerateTests(unittest.TestCase):
 
     def test_resource_cache_has_fuel_restore_metadata(self) -> None:
         state = create_sector(
-            SectorDescriptor("resource-1", SectorType.RESOURCE, 3001, Direction.S),
+            SectorDescriptor(
+                "resource-1",
+                SectorType.RESOURCE,
+                3001,
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
+            ),
             contracts=self.contracts,
         )
 
@@ -340,7 +510,15 @@ class SrsGenerateTests(unittest.TestCase):
 
     def test_resource_cache_restore_metadata_is_positive_int(self) -> None:
         state = create_sector(
-            SectorDescriptor("resource-1", SectorType.RESOURCE, 3001, Direction.S),
+            SectorDescriptor(
+                "resource-1",
+                SectorType.RESOURCE,
+                3001,
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
+            ),
             contracts=self.contracts,
         )
 
@@ -360,8 +538,10 @@ class SrsGenerateTests(unittest.TestCase):
                 "rift-1",
                 SectorType.RIFT,
                 4001,
-                Direction.S,
-                blocked_edges=frozenset({Direction.N}),
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction) - frozenset({Direction.N}),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset({Direction.N}),
             ),
             contracts=self.contracts,
         )
@@ -370,7 +550,15 @@ class SrsGenerateTests(unittest.TestCase):
 
     def test_actual_map_and_known_state_are_separated(self) -> None:
         state = create_sector(
-            SectorDescriptor("normal-1", SectorType.NORMAL, 1001, Direction.S),
+            SectorDescriptor(
+                "normal-1",
+                SectorType.NORMAL,
+                1001,
+                spawn_position=Position(4, 0),
+                allowed_exit_edges=frozenset(Direction),
+                board_edge_directions=frozenset(),
+                rift_blocked_edges=frozenset(),
+            ),
             contracts=self.contracts,
         )
 
@@ -382,14 +570,16 @@ class SrsGenerateTests(unittest.TestCase):
             "rift-1",
             SectorType.RIFT,
             4001,
-            Direction.S,
-            blocked_edges=frozenset({Direction.N}),
+            spawn_position=Position(4, 0),
+            allowed_exit_edges=frozenset(Direction) - frozenset({Direction.N}),
+            board_edge_directions=frozenset(),
+            rift_blocked_edges=frozenset({Direction.N}),
         )
         state = create_sector(descriptor, contracts=self.contracts)
 
         self.assertEqual(state.persistent_state.generated_map_id, "rift-1:4001")
         self.assertEqual(state.persistent_state.generation_seed, 4001)
-        self.assertEqual(state.persistent_state.blocked_edges, frozenset({Direction.N}))
+        self.assertEqual(state.persistent_state.rift_blocked_edges, frozenset({Direction.N}))
         self.assertEqual(state.persistent_state.warp_flags[Position(8, 4)], frozenset({Direction.E}))
         self.assertEqual(
             state.persistent_state.warp_flags[Position(0, 0)],
@@ -419,8 +609,10 @@ class SrsGenerateTests(unittest.TestCase):
             sector_id=descriptor_json["sector_id"],
             sector_type=SectorType(descriptor_json["sector_type"]),
             sector_seed=descriptor_json["sector_seed"],
-            entry_edge=Direction(descriptor_json["entry_edge"]),
-            blocked_edges=frozenset(Direction(edge) for edge in descriptor_json["blocked_edges"]),
+            spawn_position=Position(*descriptor_json['spawn_position']),
+            allowed_exit_edges=frozenset(Direction(edge) for edge in descriptor_json['allowed_exit_edges']),
+            board_edge_directions=frozenset(Direction(edge) for edge in descriptor_json['board_edge_directions']),
+            rift_blocked_edges=frozenset(Direction(edge) for edge in descriptor_json['rift_blocked_edges']),
         )
         state = create_sector(descriptor, contracts=self.contracts)
         summary = summarize_state(state)

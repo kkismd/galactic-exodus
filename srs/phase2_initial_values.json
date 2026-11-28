@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "generation_schema_version": 1,
+  "generation_schema_version": 2,
   "contract_references": {
     "elements": "phase2_srs_elements.json",
     "generation": "phase2_srs_generation.json",
@@ -35,7 +35,7 @@
     "width": 9,
     "height": 9,
     "generation_profile": "phase2_srs_generation.json",
-    "generation_schema_version": 1,
+    "generation_schema_version": 2,
     "observation_mode": "LOCAL_MOVEMENT",
     "cost_mode": "TURN_ONLY",
     "interaction_mode": "EXPLICIT_INTERACT",
@@ -79,7 +79,10 @@
     "generation_schema_version",
     "generation_seed",
     "sector_type",
-    "blocked_edges",
+    "spawn_position",
+    "allowed_exit_edges",
+    "board_edge_directions",
+    "rift_blocked_edges",
     "warp_flags",
     "celestial_body_positions",
     "consumed_object_ids",

@@ -5,8 +5,10 @@
     "sector_id": "rift-9202",
     "sector_type": "RIFT",
     "sector_seed": 9202,
-    "entry_edge": "S",
-    "blocked_edges": ["N", "W"]
+    "spawn_position": [4, 0],
+    "allowed_exit_edges": ["E", "S"],
+    "board_edge_directions": [],
+    "rift_blocked_edges": ["N", "W"]
   },
   "initial": {
     "reveal": {"mode": "FULL"},

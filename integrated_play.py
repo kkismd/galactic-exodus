@@ -642,15 +642,20 @@ def _create_minimal_srs_for_sector(
         sector_id=f"lrs-{lrs_position[0]}-{lrs_position[1]}",
         sector_type=sector_type,
         sector_seed=seed,
-        entry_edge=_DIRECTION_ENUM.get(entry_direction or "S", srs_model.Direction.S),
-        blocked_edges=frozenset(),
+        spawn_position=player_position,
+        allowed_exit_edges=frozenset(srs_model.Direction),
+        board_edge_directions=frozenset(),
+        rift_blocked_edges=frozenset(),
     )
     persistent_state = srs_model.SrsPersistentState(
         generated_map_id=f"{descriptor.sector_id}:{seed}",
-        generation_schema_version=1,
+        generation_schema_version=2,
         generation_seed=seed,
         sector_type=sector_type,
-        blocked_edges=frozenset(),
+        spawn_position=descriptor.spawn_position,
+        allowed_exit_edges=descriptor.allowed_exit_edges,
+        board_edge_directions=descriptor.board_edge_directions,
+        rift_blocked_edges=descriptor.rift_blocked_edges,
         warp_flags={
             position: cell.warp_flags
             for position, cell in known_cells.items()
