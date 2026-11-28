@@ -669,3 +669,8 @@ REJECTED_ENEMY_PRESENCE
 | `srs_movement.md` | `MOVE_ROUTE`, movement points, terrain movement cost, interaction lifecycleのSRS側正本。 |
 | `srs_warp.md` | `warp_flags` と RIFT_BARRIER / blocked edgeのSRS側正本。 |
 | `srs_map_generation.md` | minimal SRS generation と full terrain-count profile deferred範囲。 |
+
+
+## 完成版のセーブ・ロード
+
+#33 の承認済み契約は [run_save.md](run_save.md) を参照する。探索・戦闘のcommand-response境界での手動保存、起動時ロードは完成版の仕様であり、現行prototypeの実装済み機能とは区別する。
