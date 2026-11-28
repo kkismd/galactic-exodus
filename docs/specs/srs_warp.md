@@ -219,7 +219,7 @@ experiments/galactic_exodus/integrated_play.py
 experiments/galactic_exodus/test_integrated_play.py
 ```
 
-#1351 では Python model / validation / generation / fixture / test を新しい3方向集合 contract へ同期する。
+#9 で Python model / validation / generation / fixture / test を新しい3方向集合 contract へ同期する。
 #1344 では integrated adapter と `integrated_play.py` を同じ contract へ接続する。
 
 ## 表示との関係

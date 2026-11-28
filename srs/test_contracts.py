@@ -67,6 +67,17 @@ class SrsContractTests(unittest.TestCase):
     def test_load_srs_generation_reads_map_sizes(self) -> None:
         contract = load_srs_generation(SRS_DIR / "phase2_srs_generation.json")
         self.assertEqual(contract.map_sizes, ((9, 9), (11, 11)))
+        self.assertEqual(contract.generation_schema_version, 2)
+
+    def test_generation_v1_and_mismatched_baseline_are_rejected(self) -> None:
+        generation = json.loads((SRS_DIR / "phase2_srs_generation.json").read_text(encoding="utf-8"))
+        generation["generation_schema_version"] = 1
+        with self.assertRaisesRegex(SrsContractError, "generation_schema_version"):
+            load_srs_generation(self.write_json("old-generation.json", generation))
+        initial = json.loads((SRS_DIR / "phase2_initial_values.json").read_text(encoding="utf-8"))
+        initial["baseline"]["generation_schema_version"] = 1
+        with self.assertRaisesRegex(SrsContractError, "baseline.generation_schema_version"):
+            load_initial_values(self.write_json("old-baseline.json", initial))
 
     def test_missing_contract_file_raises_contract_error(self) -> None:
         with self.assertRaisesRegex(SrsContractError, "missing contract file"):

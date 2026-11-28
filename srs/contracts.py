@@ -122,7 +122,8 @@ def load_initial_values(path: Path) -> InitialValuesContract:
     observation_mode = baseline.get("observation_mode")
     _reject_legacy_observation_mode(observation_mode)
     _require_equal(payload.get("schema_version"), 3, field_name="schema_version")
-    _require_equal(payload.get("generation_schema_version"), 1, field_name="generation_schema_version")
+    _require_equal(payload.get("generation_schema_version"), 2, field_name="generation_schema_version")
+    _require_equal(baseline.get("generation_schema_version"), 2, field_name="baseline.generation_schema_version")
     _require_equal(observation_mode, "LOCAL_MOVEMENT", field_name="baseline.observation_mode")
     _require_equal(baseline.get("cost_mode"), "TURN_ONLY", field_name="baseline.cost_mode")
     _require_equal(baseline.get("movement_rule"), "MOVEMENT_POINTS", field_name="baseline.movement_rule")
@@ -156,7 +157,7 @@ def load_srs_elements(path: Path) -> SrsElementsContract:
 
 def load_srs_generation(path: Path) -> SrsGenerationContract:
     payload = _load_json(path)
-    _require_equal(payload.get("generation_schema_version"), 1, field_name="generation_schema_version")
+    _require_equal(payload.get("generation_schema_version"), 2, field_name="generation_schema_version")
     _require_equal(payload.get("map_sizes"), [[9, 9], [11, 11]], field_name="map_sizes")
     return SrsGenerationContract(
         generation_schema_version=payload["generation_schema_version"],

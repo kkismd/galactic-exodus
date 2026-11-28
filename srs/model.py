@@ -354,11 +354,14 @@ class SectorDescriptor:
     sector_id: str
     sector_type: SectorType
     sector_seed: int
-    entry_edge: Direction
-    blocked_edges: frozenset[Direction] = frozenset()
+    spawn_position: Position
+    allowed_exit_edges: frozenset[Direction]
+    board_edge_directions: frozenset[Direction]
+    rift_blocked_edges: frozenset[Direction]
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "blocked_edges", frozenset(self.blocked_edges))
+        for name in ("allowed_exit_edges", "board_edge_directions", "rift_blocked_edges"):
+            object.__setattr__(self, name, frozenset(getattr(self, name)))
 
 
 @dataclass(frozen=True, slots=True)
@@ -433,7 +436,10 @@ class SrsPersistentState:
     generation_schema_version: int
     generation_seed: int
     sector_type: SectorType
-    blocked_edges: frozenset[Direction]
+    spawn_position: Position
+    allowed_exit_edges: frozenset[Direction]
+    board_edge_directions: frozenset[Direction]
+    rift_blocked_edges: frozenset[Direction]
     warp_flags: Mapping[Position, frozenset[Direction]] = field(default_factory=dict)
     celestial_body_positions: Mapping[str, Position] = field(default_factory=dict)
     consumed_object_ids: frozenset[str] = frozenset()
@@ -441,7 +447,8 @@ class SrsPersistentState:
     discovered_cells: frozenset[Position] = frozenset()
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "blocked_edges", frozenset(self.blocked_edges))
+        for name in ("allowed_exit_edges", "board_edge_directions", "rift_blocked_edges"):
+            object.__setattr__(self, name, frozenset(getattr(self, name)))
         object.__setattr__(
             self,
             "warp_flags",
@@ -697,22 +704,13 @@ def validate_sector_spawn_geometry(
 
 
 def validate_sector_descriptor(descriptor: SectorDescriptor) -> None:
-    if descriptor.sector_type is SectorType.RIFT:
-        if not descriptor.blocked_edges:
-            raise SrsModelError("RIFT sector requires at least one blocked edge")
-    elif descriptor.blocked_edges:
-        raise SrsModelError("only RIFT sector may have blocked edges")
-
-    if descriptor.entry_edge in descriptor.blocked_edges:
-        raise SrsModelError("entry_edge must not be blocked")
-
-
-def derive_lrs_blocked_routes(
-    descriptor: SectorDescriptor,
-) -> frozenset[tuple[str, Direction]]:
-    if descriptor.sector_type is not SectorType.RIFT:
-        return frozenset()
-    return frozenset(
-        (descriptor.sector_id, direction)
-        for direction in descriptor.blocked_edges
+    validate_sector_exit_directions(
+        sector_type=descriptor.sector_type,
+        allowed_exit_edges=descriptor.allowed_exit_edges,
+        board_edge_directions=descriptor.board_edge_directions,
+        rift_blocked_edges=descriptor.rift_blocked_edges,
+    )
+    validate_sector_spawn_geometry(
+        spawn_position=descriptor.spawn_position, width=9, height=9,
+        rift_blocked_edges=descriptor.rift_blocked_edges,
     )

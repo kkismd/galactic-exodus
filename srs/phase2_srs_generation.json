@@ -1,5 +1,5 @@
 {
-  "generation_schema_version": 1,
+  "generation_schema_version": 2,
   "map_sizes": [[9, 9], [11, 11]],
   "sector_types": [
     "NORMAL",
@@ -295,7 +295,15 @@
         "sector_descriptor_encoding": {
           "serialization": "CANONICAL_JSON_OBJECT",
           "object_key_order": "LEXICOGRAPHIC_ASCENDING",
-          "blocked_edges_encoding": {
+          "allowed_exit_edges_encoding": {
+            "container": "ARRAY",
+            "order": ["N", "E", "S", "W"]
+          },
+          "board_edge_directions_encoding": {
+            "container": "ARRAY",
+            "order": ["N", "E", "S", "W"]
+          },
+          "rift_blocked_edges_encoding": {
             "container": "ARRAY",
             "order": ["N", "E", "S", "W"]
           },

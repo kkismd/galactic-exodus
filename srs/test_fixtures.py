@@ -103,6 +103,27 @@ class SrsFixtureTests(unittest.TestCase):
 
             run_fixture_data(payload, contracts=self.contracts)
 
+    def test_fixture_exit_classification_and_spawn_are_explicit(self) -> None:
+        payload = dict(load_fixture(FIXTURES_DIR / "move_route_basic_9x9.json"))
+        payload["sector"] = dict(payload["sector"], spawn_position=[0, 0],
+                                 allowed_exit_edges=["N", "E"], board_edge_directions=["S", "W"])
+        payload["commands"] = []
+        payload.pop("expect", None)
+        state = run_fixture_data(payload, contracts=self.contracts).initial_state
+        self.assertEqual(state.descriptor.spawn_position, Position(0, 0))
+        self.assertEqual(state.player_position, Position(0, 0))
+        self.assertEqual(state.actual_map.cell_at(Position(0, 0)).warp_flags, frozenset())
+        self.assertEqual(state.actual_map.cell_at(Position(4, 8)).warp_flags, frozenset({Direction.N}))
+
+    def test_fixture_rejects_legacy_sector_fields_even_if_new_fields_exist(self) -> None:
+        for field, value in (("entry_edge", "S"), ("spawn_edge", "S"),
+                             ("blocked_edges", []), ("blocked_exit_edges", [])):
+            with self.subTest(field=field):
+                payload = dict(load_fixture(FIXTURES_DIR / "move_route_basic_9x9.json"))
+                payload["sector"] = dict(payload["sector"], **{field: value})
+                with self.assertRaisesRegex(SrsFixtureError, "legacy sector field"):
+                    run_fixture_data(payload, contracts=self.contracts)
+
     def test_fixture_runner_outputs_jsonable_result(self) -> None:
         result = run_fixture(FIXTURES_DIR / "resource_cache_single_9x9.json", contracts=self.contracts)
         payload = fixture_result_to_jsonable(result)
@@ -118,8 +139,10 @@ class SrsFixtureTests(unittest.TestCase):
                 "sector_id": "normal-override",
                 "sector_type": "NORMAL",
                 "sector_seed": 9101,
-                "entry_edge": "S",
-                "blocked_edges": [],
+                "spawn_position": [4, 0],
+                "allowed_exit_edges": ["N", "E", "S", "W"],
+                "board_edge_directions": [],
+                "rift_blocked_edges": [],
             },
             "initial": {
                 "combat": {

@@ -94,14 +94,16 @@ class SrsEncounterBalanceTests(unittest.TestCase):
             sector_id="rift-9201",
             sector_type=SectorType.RIFT,
             sector_seed=9201,
-            entry_edge=Direction.S,
-            blocked_edges=frozenset({Direction.N, Direction.W}),
+            spawn_position=Position(4, 0),
+            allowed_exit_edges=frozenset(Direction) - frozenset({Direction.N, Direction.W}),
+            board_edge_directions=frozenset(),
+            rift_blocked_edges=frozenset({Direction.N, Direction.W}),
         )
         state = make_state(
             sector_type=descriptor.sector_type,
             sector_seed=descriptor.sector_seed,
-            entry_edge=descriptor.entry_edge,
-            blocked_edges=descriptor.blocked_edges,
+            entry_edge=Direction.S,
+            blocked_edges=descriptor.rift_blocked_edges,
         )
         state = replace(state, descriptor=descriptor, player_position=Position(4, 4))
 

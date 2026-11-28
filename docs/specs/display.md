@@ -275,7 +275,7 @@ SRS:
 
 - `cell.warp_flags` は `^`, `>`, `v`, `<`, `+` の導出元である
 - `RIFT_BARRIER` terrain は `#` の導出元である
-- HUD の blocked summary は `descriptor.blocked_edges` と観測済み `RIFT_BARRIER` から導出する
+- HUD の blocked summary は `descriptor.rift_blocked_edges` と観測済み `RIFT_BARRIER` から導出する
 
 LRS:
 
@@ -283,7 +283,7 @@ LRS:
 
 この文書では次を再定義しない:
 
-- `blocked_edges` の生成条件
+- `rift_blocked_edges` の生成条件
 - warp exit 可能条件
 - unknown edge と blocked edge の game rule
 

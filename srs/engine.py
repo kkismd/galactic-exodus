@@ -49,6 +49,8 @@ from srs.model import (
     SrsTerrainType,
     SrsWeaponType,
     default_weapon_profiles,
+    validate_sector_descriptor,
+    SrsModelError,
 )
 
 
@@ -273,6 +275,14 @@ def restore_srs_state(
     player_position: Position,
     objects: Mapping[str, SrsObjectState],
 ) -> SrsGameState:
+    if persistent.generation_schema_version != 2:
+        raise SrsModelError("unsupported generation schema version")
+    validate_sector_descriptor(descriptor)
+    for name in ("sector_type", "spawn_position", "allowed_exit_edges", "board_edge_directions", "rift_blocked_edges"):
+        if getattr(persistent, name) != getattr(descriptor, name):
+            raise SrsModelError(f"persistent {name} does not match descriptor")
+    if persistent.generation_seed != descriptor.sector_seed:
+        raise SrsModelError("persistent generation_seed does not match descriptor")
     discovered_cells = frozenset(persistent.discovered_cells)
     _validate_positions_within_map(discovered_cells, actual_map=actual_map, context="persistent discovered cell")
     known_cells = {
@@ -906,7 +916,7 @@ def _apply_warp_exit(
             ),
         )
 
-    if exit_direction in state.descriptor.blocked_edges:
+    if exit_direction not in state.descriptor.allowed_exit_edges:
         return SrsCommandResult(
             state=state,
             events=(
@@ -2001,6 +2011,9 @@ def _warp_exit_event(
             "warp_position": _position_to_list(start_position),
             "sector_id": state.descriptor.sector_id,
             "generated_map_id": state.persistent_state.generated_map_id,
+            "allowed_exit_edges": [d.value for d in Direction if d in state.descriptor.allowed_exit_edges],
+            "board_edge_directions": [d.value for d in Direction if d in state.descriptor.board_edge_directions],
+            "rift_blocked_edges": [d.value for d in Direction if d in state.descriptor.rift_blocked_edges],
             "outcome": outcome,
         },
     )

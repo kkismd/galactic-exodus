@@ -14,7 +14,7 @@ from srs.engine import (
     reveal_full_observation,
     run_srs_commands,
 )
-from srs.generate import create_sector
+from srs.generate import EDGE_POSITIONS, create_sector
 from srs.log import (
     INTERACT_REJECTED,
     MOVE_ACCEPTED,
@@ -56,8 +56,10 @@ def make_state(
         sector_id=f"{sector_type.value.lower()}-{sector_seed}",
         sector_type=sector_type,
         sector_seed=sector_seed,
-        entry_edge=entry_edge,
-        blocked_edges=blocked_edges,
+        spawn_position=EDGE_POSITIONS[entry_edge],
+        allowed_exit_edges=frozenset(Direction) - blocked_edges,
+        board_edge_directions=frozenset(),
+        rift_blocked_edges=blocked_edges,
     )
     state = create_sector(descriptor, contracts=contracts)
     return replace(

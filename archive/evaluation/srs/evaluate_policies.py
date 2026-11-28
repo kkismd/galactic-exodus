@@ -20,7 +20,7 @@ from srs.engine import (
     reveal_full_observation,
     reveal_observation,
 )
-from srs.generate import create_sector
+from srs.generate import EDGE_POSITIONS, create_sector
 from srs.log import (
     INTERACT_REJECTED,
     MOVE_REJECTED,
@@ -616,8 +616,10 @@ class EvaluationCase:
             sector_id=self.sector_id,
             sector_type=self.sector_type,
             sector_seed=self.sector_seed,
-            entry_edge=self.entry_edge,
-            blocked_edges=self.blocked_edges,
+            spawn_position=EDGE_POSITIONS[self.entry_edge],
+            allowed_exit_edges=frozenset(Direction) - self.blocked_edges,
+            board_edge_directions=frozenset(),
+            rift_blocked_edges=self.blocked_edges,
         )
 
     def build_initial_state(self, *, contracts: SrsContracts) -> SrsGameState:

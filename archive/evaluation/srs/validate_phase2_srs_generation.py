@@ -435,7 +435,9 @@ EXPECTED_SEED_ENCODING = {
     "sector_descriptor_encoding": {
         "serialization": "CANONICAL_JSON_OBJECT",
         "object_key_order": "LEXICOGRAPHIC_ASCENDING",
-        "blocked_edges_encoding": {"container": "ARRAY", "order": ["N", "E", "S", "W"]},
+        "allowed_exit_edges_encoding": {"container": "ARRAY", "order": ["N", "E", "S", "W"]},
+        "board_edge_directions_encoding": {"container": "ARRAY", "order": ["N", "E", "S", "W"]},
+        "rift_blocked_edges_encoding": {"container": "ARRAY", "order": ["N", "E", "S", "W"]},
         "future_fields_rule": "APPLY_SAME_CANONICAL_JSON_RULES",
     },
     "digest_to_integer": {
@@ -873,7 +875,7 @@ def validate(path: Path) -> dict[str, Any]:
     data = load(path)
     validate_no_forbidden_terms(data)
 
-    require(data.get("generation_schema_version") == 1, "generation_schema_version must be 1")
+    require(data.get("generation_schema_version") == 2, "generation_schema_version must be 2")
     require(data.get("map_sizes") == EXPECTED_MAP_SIZES, "map_sizes must be 9x9 and 11x11")
     require_exact_set(data.get("sector_types"), EXPECTED_SECTOR_TYPES, "sector_types must define all seven sectors")
     require_exact_set(data.get("terrain_types"), EXPECTED_TERRAIN_TYPES, "terrain_types must match the Phase 2 terrain contract")

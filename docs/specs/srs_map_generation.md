@@ -14,8 +14,7 @@ Follow-up: #1263, #1264, #1350, #1351, #1344
 
 SRS map generation は、actual な LRS sector state から構築された `SectorDescriptor` を入力にして、9x9 の SRS local map、terrain、objects、warp flags、persistent generation metadata を作る。
 
-現行prototypeでは、WARP / RIFT edge 表現とobject配置の一部は旧contractで実装済みである。
-`spawn_position` と3方向集合contractへの同期は #1351 で実装する。
+現行prototypeは `spawn_position` と3方向集合contractを使って WARP / RIFT edge とobject配置を生成する。
 一方、#1088 で検討された SectorType別 terrain-count generation profile は、現行prototypeではまだ full implementation にしない。
 
 ## mapと座標
@@ -205,10 +204,10 @@ rift_blocked_edges
 
 restore時にも、metadataとdescriptorの一致、3集合の排他性・網羅性、`SectorType.RIFT` と `rift_blocked_edges` の整合性を検証する。
 
-generation schema versionは #1351 で更新する。
-旧generation schemaのrestoreは明示的にrejectする。
+generation schema versionは `2` とする。
+旧generation schema version `1` のrestoreは明示的にrejectする。
 旧形式を推測変換する互換readerは追加しない。
-既存fixtureは #1351 で新schemaへ一括migrationする。
+旧 `entry_edge`、`spawn_edge`、`blocked_edges`、`blocked_exit_edges` からの暗黙変換は行わない。
 
 ## object placement
 
@@ -274,9 +273,7 @@ Future implementation:
 
 ## 実装反映先と後続issue
 
-この文書更新では、Pythonコード、fixture、runtime test、snapshot、balance値を変更しない。
-
-#1351 では次を同時に扱う。
+#9 では次を同時に扱う。
 
 ```text
 - Python model / validation / generation の更新

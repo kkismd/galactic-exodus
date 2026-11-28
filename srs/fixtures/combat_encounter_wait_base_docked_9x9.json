@@ -5,8 +5,10 @@
     "sector_id": "base-9204",
     "sector_type": "BASE",
     "sector_seed": 9204,
-    "entry_edge": "S",
-    "blocked_edges": []
+    "spawn_position": [4, 0],
+    "allowed_exit_edges": ["N", "E", "S", "W"],
+    "board_edge_directions": [],
+    "rift_blocked_edges": []
   },
   "initial": {
     "reveal": {"mode": "FULL"},

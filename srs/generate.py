@@ -64,10 +64,10 @@ def create_sector(
         raise SrsGenerationError("only 9x9 sector generation is supported")
 
     cells = _make_floor_cells(width=width, height=height)
-    _apply_rift_barriers(cells, descriptor.blocked_edges)
+    _apply_rift_barriers(cells, descriptor.rift_blocked_edges)
     _apply_warp_flags(cells, descriptor)
 
-    player_position = EDGE_POSITIONS[descriptor.entry_edge]
+    player_position = descriptor.spawn_position
     objects = _place_objects(cells, descriptor, player_position)
 
     actual_map = SrsActualMap(
@@ -81,7 +81,10 @@ def create_sector(
         generation_schema_version=contracts.generation.generation_schema_version,
         generation_seed=descriptor.sector_seed,
         sector_type=descriptor.sector_type,
-        blocked_edges=descriptor.blocked_edges,
+        spawn_position=descriptor.spawn_position,
+        allowed_exit_edges=descriptor.allowed_exit_edges,
+        board_edge_directions=descriptor.board_edge_directions,
+        rift_blocked_edges=descriptor.rift_blocked_edges,
         warp_flags={
             position: cell.warp_flags
             for position, cell in _iter_cells(actual_map)
@@ -134,7 +137,7 @@ def _apply_rift_barriers(cells: list[list[SrsCell]], blocked_edges: frozenset[Di
 
 def _apply_warp_flags(cells: list[list[SrsCell]], descriptor: SectorDescriptor) -> None:
     for direction in Direction:
-        if direction in descriptor.blocked_edges:
+        if direction not in descriptor.allowed_exit_edges:
             continue
         warp_positions = [
             position

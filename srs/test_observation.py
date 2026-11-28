@@ -15,7 +15,7 @@ from srs.engine import (
     reveal_observation,
     snapshot_srs_state,
 )
-from srs.generate import create_sector
+from srs.generate import EDGE_POSITIONS, create_sector
 from srs.log import INTERACT_ACCEPTED
 from srs.model import (
     Direction,
@@ -26,6 +26,7 @@ from srs.model import (
     SrsCell,
     SrsCommand,
     SrsGameState,
+    SrsModelError,
     SrsObjectType,
     SrsTerrainType,
 )
@@ -46,8 +47,10 @@ def make_state(
         sector_id=f"{sector_type.value.lower()}-{sector_seed}",
         sector_type=sector_type,
         sector_seed=sector_seed,
-        entry_edge=entry_edge,
-        blocked_edges=blocked_edges,
+        spawn_position=EDGE_POSITIONS[entry_edge],
+        allowed_exit_edges=frozenset(Direction) - blocked_edges,
+        board_edge_directions=frozenset(),
+        rift_blocked_edges=blocked_edges,
     )
     return create_sector(descriptor, contracts=contracts)
 
@@ -244,6 +247,25 @@ class SrsObservationTests(unittest.TestCase):
         self.assertEqual(dict(restored.known_state.known_cells), dict(original.known_state.known_cells))
         self.assertEqual(restored.persistent_state, persistent)
 
+    def test_restore_rejects_legacy_schema_and_mismatched_generation_metadata(self) -> None:
+        state = make_state()
+        changes = {
+            "generation_schema_version": 1,
+            "generation_seed": state.descriptor.sector_seed + 1,
+            "sector_type": SectorType.BASE,
+            "spawn_position": Position(1, 1),
+            "allowed_exit_edges": frozenset({Direction.N}),
+            "board_edge_directions": frozenset({Direction.S}),
+            "rift_blocked_edges": frozenset({Direction.N}),
+        }
+        for name, value in changes.items():
+            with self.subTest(field=name), self.assertRaises(SrsModelError):
+                restore_srs_state(
+                    descriptor=state.descriptor, actual_map=state.actual_map,
+                    persistent=replace(state.persistent_state, **{name: value}),
+                    player_position=state.player_position, objects=state.objects,
+                )
+
     def test_restore_srs_state_does_not_restore_visited_cells(self) -> None:
         original = reveal_observation(
             make_state(),
@@ -327,7 +349,7 @@ class SrsObservationTests(unittest.TestCase):
         snapshot = snapshot_srs_state(result.state)
 
         self.assertEqual(snapshot.generated_map_id, state.persistent_state.generated_map_id)
-        self.assertEqual(snapshot.blocked_edges, state.persistent_state.blocked_edges)
+        self.assertEqual(snapshot.rift_blocked_edges, state.persistent_state.rift_blocked_edges)
         self.assertEqual(dict(snapshot.warp_flags), dict(state.persistent_state.warp_flags))
         self.assertEqual(snapshot.celestial_body_positions, state.persistent_state.celestial_body_positions)
         self.assertEqual(snapshot.consumed_object_ids, state.persistent_state.consumed_object_ids)

@@ -206,7 +206,7 @@ class Phase2SrsGenerationValidationTests(unittest.TestCase):
             validator.validate(self.path)
 
     def test_cli_returns_nonzero_and_error_for_invalid_contract(self) -> None:
-        self.payload["generation_schema_version"] = 2
+        self.payload["generation_schema_version"] = 1
         self.write()
         result = subprocess.run(
             [
