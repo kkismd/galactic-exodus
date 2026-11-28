@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from srs.contracts import load_default_contracts
+from srs.engine import is_impassable_cell
 from srs.generate import (
     EDGE_POSITIONS,
     SrsGenerationError,
@@ -114,6 +115,31 @@ class SrsGenerateTests(unittest.TestCase):
         self.assertEqual(state.persistent_state.allowed_exit_edges, descriptor.allowed_exit_edges)
         self.assertEqual(state.persistent_state.board_edge_directions, descriptor.board_edge_directions)
         self.assertEqual(state.persistent_state.rift_blocked_edges, descriptor.rift_blocked_edges)
+
+    def test_board_edges_remain_passable_for_multiple_seeds_and_rift_corners(self) -> None:
+        for board in Direction:
+            for seed in range(30):
+                for rift in (None, next(d for d in Direction if d is not board)):
+                    rifts = frozenset() if rift is None else frozenset({rift})
+                    descriptor = SectorDescriptor(
+                        "boundary", SectorType.NORMAL if rift is None else SectorType.RIFT,
+                        seed, Position(4, 4), frozenset(Direction) - {board} - rifts,
+                        frozenset({board}), rifts,
+                    )
+                    state = create_sector(descriptor, contracts=self.contracts)
+                    for position in _edge_positions(state, board):
+                        cell = state.actual_map.cell_at(position)
+                        if cell.terrain.value == "RIFT_BARRIER":
+                            self.assertTrue(rifts)
+                        else:
+                            self.assertFalse(is_impassable_cell(state, position), (board, seed, rift, position))
+
+    def test_seed_zero_southwest_board_edge_is_passable(self) -> None:
+        state = create_sector(SectorDescriptor(
+            "boundary", SectorType.NORMAL, 0, Position(0, 0),
+            frozenset({Direction.N, Direction.E}), frozenset({Direction.S, Direction.W}), frozenset(),
+        ), contracts=self.contracts)
+        self.assertFalse(is_impassable_cell(state, Position(4, 0)))
 
     def test_internal_edge_positions_are_lower_left_origin(self) -> None:
         self.assertEqual(

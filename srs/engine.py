@@ -283,6 +283,33 @@ def restore_srs_state(
             raise SrsModelError(f"persistent {name} does not match descriptor")
     if persistent.generation_seed != descriptor.sector_seed:
         raise SrsModelError("persistent generation_seed does not match descriptor")
+    if actual_map.width != 9 or actual_map.height != 9:
+        raise SrsModelError("restore requires a 9x9 actual_map")
+    actual_flags = {}
+    for position in _iter_positions(actual_map):
+        cell = actual_map.cell_at(position)
+        touching = {
+            direction for direction, on_edge in (
+                (Direction.N, position.y == actual_map.height - 1),
+                (Direction.E, position.x == actual_map.width - 1),
+                (Direction.S, position.y == 0),
+                (Direction.W, position.x == 0),
+            ) if on_edge
+        }
+        on_rift = bool(touching & descriptor.rift_blocked_edges)
+        if on_rift != (cell.terrain is SrsTerrainType.RIFT_BARRIER):
+            raise SrsModelError("actual_map RIFT_BARRIER does not match descriptor")
+        if not cell.warp_flags <= touching & descriptor.allowed_exit_edges:
+            raise SrsModelError("actual_map warp flags do not match descriptor")
+        if cell.warp_flags:
+            if cell.terrain is not SrsTerrainType.FLOOR:
+                raise SrsModelError("actual_map warp flags require FLOOR terrain")
+            actual_flags[position] = cell.warp_flags
+    if actual_flags != dict(persistent.warp_flags):
+        raise SrsModelError("persistent warp_flags do not match actual_map")
+    spawn_cell = actual_map.cell_at(descriptor.spawn_position)
+    if spawn_cell.terrain in {SrsTerrainType.ASTEROID, SrsTerrainType.RIFT_BARRIER} or spawn_cell.object_id is not None:
+        raise SrsModelError("actual_map spawn_position must be passable and unoccupied")
     discovered_cells = frozenset(persistent.discovered_cells)
     _validate_positions_within_map(discovered_cells, actual_map=actual_map, context="persistent discovered cell")
     known_cells = {

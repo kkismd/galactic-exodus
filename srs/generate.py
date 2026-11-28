@@ -210,7 +210,15 @@ def _place_objects(
     rng.shuffle(shuffled)
 
     objects: dict[str, SrsObjectState] = {}
-    for (object_type, object_id), position in zip(object_specs, shuffled[: len(object_specs)], strict=True):
+    for object_type, object_id in object_specs:
+        impassable = object_type in {SrsObjectType.STAR, SrsObjectType.PLANET, SrsObjectType.STATION}
+        position = next((p for p in shuffled if not impassable or not any(
+            p in _edge_cells(width=len(cells[0]), height=len(cells), direction=d)
+            for d in descriptor.board_edge_directions
+        )), None)
+        if position is None:
+            raise SrsGenerationError("not enough placement candidates for requested objects")
+        shuffled.remove(position)
         cells[position.y][position.x] = SrsCell(
             terrain=cells[position.y][position.x].terrain,
             object_id=object_id,

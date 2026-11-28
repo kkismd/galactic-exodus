@@ -266,6 +266,33 @@ class SrsObservationTests(unittest.TestCase):
                     player_position=state.player_position, objects=state.objects,
                 )
 
+    def test_restore_rejects_actual_map_and_warp_metadata_mismatches(self) -> None:
+        descriptor = SectorDescriptor(
+            "boundary", SectorType.RIFT, 0, Position(0, 0),
+            frozenset({Direction.E}), frozenset({Direction.S, Direction.W}), frozenset({Direction.N}),
+        )
+        state = create_sector(descriptor, contracts=self.contracts)
+
+        def with_cell(position, **changes):
+            rows = [list(row) for row in state.actual_map.cells]
+            rows[position.y][position.x] = replace(rows[position.y][position.x], **changes)
+            return replace(state.actual_map, cells=tuple(tuple(row) for row in rows))
+
+        cases = [
+            (with_cell(Position(0, 4), warp_flags=frozenset({Direction.W})), state.persistent_state),
+            (with_cell(Position(0, 4), warp_flags=frozenset({Direction.W})),
+             replace(state.persistent_state, warp_flags={**state.persistent_state.warp_flags,
+                                                        Position(0, 4): frozenset({Direction.W})})),
+            (with_cell(Position(4, 8), terrain=SrsTerrainType.FLOOR), state.persistent_state),
+            (with_cell(Position(4, 4), terrain=SrsTerrainType.RIFT_BARRIER), state.persistent_state),
+            (with_cell(Position(0, 0), terrain=SrsTerrainType.ASTEROID), state.persistent_state),
+            (state.actual_map, replace(state.persistent_state, warp_flags={})),
+        ]
+        for actual_map, persistent in cases:
+            with self.subTest(actual_map=actual_map, persistent=persistent), self.assertRaises(SrsModelError):
+                restore_srs_state(descriptor=descriptor, actual_map=actual_map, persistent=persistent,
+                                  player_position=state.player_position, objects=state.objects)
+
     def test_restore_srs_state_does_not_restore_visited_cells(self) -> None:
         original = reveal_observation(
             make_state(),

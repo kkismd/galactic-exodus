@@ -203,6 +203,7 @@ rift_blocked_edges
 ```
 
 restore時にも、metadataとdescriptorの一致、3集合の排他性・網羅性、`SectorType.RIFT` と `rift_blocked_edges` の整合性を検証する。
+通常restoreでは実mapのwarp flagsとmetadataの一致、方向分類、RIFT外周全体と他cellのterrain、spawn cellの通行可能・object非重複も検証する。fixtureの明示上書きは生成後のテスト入力として扱う。動的objectを含む完全な再訪状態の復元は #30 の対象とする。
 
 generation schema versionは `2` とする。
 旧generation schema version `1` のrestoreは明示的にrejectする。
@@ -232,7 +233,10 @@ object配置候補は次を満たすcellである。
 - terrain が FLOOR
 - warp_flags が空
 - object_id が未設定
+- STAR / PLANET / STATION は board edge 側外周に置かない。RIFT外周と交わる角は RIFT_BARRIER を優先する（#26 の地形生成もこの境界を維持する）。
 ```
+
+board edgeがあるdescriptorでは非通行objectの候補制約により、旧v2実装と同じseedでもobject位置が変わり得る。同じ新契約とseedでの再現性は維持する。
 
 ## resource cache metadata
 

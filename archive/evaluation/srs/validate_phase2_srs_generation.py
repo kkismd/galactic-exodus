@@ -740,22 +740,13 @@ def validate_global_contract(contract: dict[str, Any]) -> None:
     )
     arrival = warp.get("arrival_selection", {})
     require(
-        arrival.get("candidate_rule") == "OPPOSITE_EDGE_WITH_RETURN_FLAG",
-        "arrival selection must use opposite-edge return-flag candidates",
-    )
-    require(
-        arrival.get("north_south", {}).get("primary") == "MIN_ABS_DEST_X_MINUS_SOURCE_X"
-        and arrival.get("north_south", {}).get("tie_break") == ["LOWER_X", "LOWER_Y"],
-        "north/south arrival tie-break contract mismatch",
-    )
-    require(
-        arrival.get("east_west", {}).get("primary") == "MIN_ABS_DEST_Y_MINUS_SOURCE_Y"
-        and arrival.get("east_west", {}).get("tie_break") == ["LOWER_Y", "LOWER_X"],
-        "east/west arrival tie-break contract mismatch",
-    )
-    require(
-        arrival.get("no_candidate_behavior") == "INVALID_MAP_RETRY",
-        "maps without arrival candidates must retry without fallback",
+        arrival == {
+            "candidate_rule": "FIXED_INGRESS_POSITION",
+            "map_size": [9, 9],
+            "ingress_positions": {"N": [4, 8], "E": [8, 4], "S": [4, 0], "W": [0, 4]},
+            "transition_validation": "REQUIRE_SOURCE_EXIT_AND_DESTINATION_INGRESS_ALLOWED",
+        },
+        "arrival selection must use fixed ingress positions",
     )
 
     require_exact_list(

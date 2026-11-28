@@ -124,6 +124,16 @@ class SrsFixtureTests(unittest.TestCase):
                 with self.assertRaisesRegex(SrsFixtureError, "legacy sector field"):
                     run_fixture_data(payload, contracts=self.contracts)
 
+    def test_fixture_terrain_override_is_applied_after_restore_validation(self) -> None:
+        payload = dict(load_fixture(FIXTURES_DIR / "discovered_cells_restore_9x9.json"))
+        payload["initial"] = dict(payload["initial"], cell_overrides=[
+            {"position": [4, 0], "terrain": "ASTEROID"},
+        ])
+        payload["commands"] = []
+        payload.pop("expect", None)
+        state = run_fixture_data(payload, contracts=self.contracts).initial_state
+        self.assertEqual(state.actual_map.cell_at(Position(4, 0)).terrain.value, "ASTEROID")
+
     def test_fixture_runner_outputs_jsonable_result(self) -> None:
         result = run_fixture(FIXTURES_DIR / "resource_cache_single_9x9.json", contracts=self.contracts)
         payload = fixture_result_to_jsonable(result)

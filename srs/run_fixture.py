@@ -193,6 +193,7 @@ def fixture_command_plan_from_json(data: Mapping[str, Any]) -> FixtureCommandPla
 def state_from_fixture(data: Mapping[str, Any], *, contracts: SrsContracts) -> SrsGameState:
     descriptor = _sector_descriptor(data.get("sector"))
     state = create_sector(descriptor, contracts=contracts)
+    generated_state = state
 
     initial = data.get("initial", {})
     if initial is None:
@@ -218,6 +219,7 @@ def state_from_fixture(data: Mapping[str, Any], *, contracts: SrsContracts) -> S
     if persistent is not None:
         state = _apply_persistent_overrides(
             state,
+            generated_state=generated_state,
             persistent=persistent,
             player_position=player_position,
         )
@@ -433,6 +435,7 @@ def _apply_cell_overrides(state: SrsGameState, *, overrides: Any) -> SrsGameStat
 def _apply_persistent_overrides(
     state: SrsGameState,
     *,
+    generated_state: SrsGameState,
     persistent: Any,
     player_position: Position,
 ) -> SrsGameState:
@@ -457,7 +460,7 @@ def _apply_persistent_overrides(
 
     restored = restore_srs_state(
         descriptor=state.descriptor,
-        actual_map=state.actual_map,
+        actual_map=generated_state.actual_map,
         persistent=replace(
             state.persistent_state,
             consumed_object_ids=frozenset(consumed_object_ids),
@@ -465,10 +468,21 @@ def _apply_persistent_overrides(
             discovered_cells=frozenset(discovered_positions),
         ),
         player_position=player_position,
-        objects=state.objects,
+        objects=generated_state.objects,
     )
+    # Fixture cell overrides are injected after validating the generated map.
+    # Preserve those explicit changes while applying the restored object flags
+    # and rebuilding the known-cell snapshots against the injected map.
     return replace(
         restored,
+        actual_map=state.actual_map,
+        objects={object_id: replace(obj, consumed=restored.objects[object_id].consumed,
+                                   activated=restored.objects[object_id].activated)
+                 for object_id, obj in state.objects.items()},
+        known_state=replace(restored.known_state, known_cells={
+            position: state.actual_map.cell_at(position)
+            for position in restored.known_state.discovered_cells
+        }),
         fuel=state.fuel,
         max_fuel=state.max_fuel,
         srs_turn=state.srs_turn,
