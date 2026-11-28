@@ -10,8 +10,61 @@ Base branch: `integration/882-galactic-exodus`
 
 - issue comment、legacy spec、fixture、実装は参照根拠または regression 面として扱う
 - それらと差分がある場合は、競合する正本として扱うのではなく、この文書に合わせて更新する
-- 高度な命中率、回避率、最終的なバランス調整は deferred のままとする
-- この文書は、現行実装と既存 regression がすでに固定している範囲を超えて、新しい戦闘ルールを追加しない
+- #10 の完成版advanced ruleを次節に記録する。runtime実装と最終バランス評価は後続。
+- 既存実装と回帰契約は後続節に維持し、完成版の決定と区別する。
+
+## Python完成版の高度な戦闘・装備強化（#10）
+
+2026-11-28 ユーザー承認 A。完成版の通常戦闘に適用する。後続節は従来の必中・DEFEND 50%軽減を含む既存実装/回帰契約であり、旧単体fixtureを無断変更しない。advanced rule の runtime実装は後続issue。
+
+### 命中率
+
+| 武装 | 基本命中率 |
+|---|---:|
+| PHASER（反撃も含む） | 0.90 |
+| PHOTON_TORPEDO | 0.80 |
+| ENEMY_WEAPON | 0.85 |
+
+```text
+p_hit = clamp(base_accuracy - 0.05 * target_evasion - defend_penalty, 0.50, 1.00)
+defend_penalty = 0.20 if incoming enemy attack against DEFEND else 0
+```
+
+attacker accuracy・地形・距離の追加補正は初期導入では0。既存射程・LOS・target/resource validationを維持する。敵evasion/defenseは現在statなしのため0。critical/grazeなし。通常抽選は0以上1未満のrollがp_hit未満なら命中する。
+
+### ダメージ・リソース
+
+```text
+raw_damage = base_damage + weapon_power
+multiplier = 0.75 if incoming enemy attack against DEFEND else 1
+damage_on_hit = max(1, ceil(raw_damage * multiplier) - target_defense)
+damage_on_miss = 0
+```
+
+player武装は既存phaser_power/photon_torpedo_powerを加算し、反撃もphaser_powerを使う。敵はtier別基礎damageを維持しpower=0。DEFENSE 1点で命中時damageを1減らす。EVASION 1点で被命中率を5 percentage points減らす。
+
+有効な攻撃はhit/missに関わらず既存ammo/energy costを消費する。reject/SKIPは消費・抽選なし。COUNTERATTACKは敵の命中結果と独立したPHASER攻撃であり、敵攻撃を無効化しない。既存reaction順序とDEFEND fallbackを維持する。船体破壊時は #19 の即時終了契約を優先し、以後の敵行動・回復を行わない。具体的な抽選順・境界は後続実装設計で明示する。
+
+### STATION強化
+
+[srs_objects.md](srs_objects.md) の既存費用と各+1効果を維持する。
+
+| 強化 | SALVAGE費用 |
+|---|---:|
+| PHASER_POWER | 4 |
+| PHOTON_TORPEDO_POWER | 5 |
+| ENERGY_CAPACITY | 3 |
+| PHOTON_TORPEDO_AMMO_CAPACITY | 3 |
+| DEFENSE | 4 |
+| EVASION | 4 |
+
+既存のcapacity増分と回復・消費順を維持する。新規の成長上限は導入せず最終balanceで評価。CLI強化選択は別issue。
+
+### RNG・ログ・互換性
+
+fixtureの明示hit/miss結果またはrollを通常乱数より優先し、置き換える抽選を消費しない。通常runは同じseedと操作で再現し、保存復元後も同じ続きを保証する。イベントに基礎率、補正、最終命中率、roll（明示結果の場合はその根拠）、hit/miss、基礎/最終damage、resource消費を記録する。表示用の丸め値で判定しない。具体的な内部数値表現、RNG所有、payload/schemaは実装で設計する。既存単体必中fixture/回帰モードは維持する。
+
+上記は承認済み初期値であり、最終バランスを実測・評価してから変更を判断する。
 
 ## 1. 文書の位置付けと正本性
 
@@ -521,9 +574,7 @@ traceability 用の issue / PR 履歴:
 
 後続へ委譲する項目:
 
-- 命中率
-- 回避率
+- #10で決定済みの命中率・回避・防御・武装power・DEFENDのruntime実装
 - `defense` / `evasion` の最終調整
-- 高度な戦闘確率と調整: #1195
 - 最終的な enemy AI 調整
 - 最終的な武装バランス
