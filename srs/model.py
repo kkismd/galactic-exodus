@@ -668,8 +668,6 @@ def validate_sector_exit_directions(
     if sector_type is SectorType.RIFT:
         if not rift_blocked_edges:
             raise SrsModelError("RIFT sector requires at least one rift_blocked_edge")
-    elif rift_blocked_edges:
-        raise SrsModelError("only RIFT sector may have rift_blocked_edges")
 
 
 def validate_sector_spawn_geometry(

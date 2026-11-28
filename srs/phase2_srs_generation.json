@@ -123,6 +123,13 @@
       "required_terrain_min_count": 1,
       "optional_terrain_min_count": 0
     },
+    "boundary_terrain_contract": {
+      "terrain": "RIFT_BARRIER",
+      "source": "ACTUAL_RIFT_BLOCKED_EDGES",
+      "placement": "ENTIRE_BLOCKED_OUTER_EDGE_ONLY",
+      "shared_corner_priority": "RIFT_BARRIER",
+      "independent_of_sector_profile": true
+    },
     "celestial_objects": {
       "STAR": {
         "count": 1
@@ -156,8 +163,7 @@
         "protect_all_qualifying_cluster_cells_from_terrain_overwrite": true
       },
       "flag_generation": {
-        "non_rift": "ALLOW_AND_REQUIRE_ON_EACH_EDGE_WITH_ADJACENT_SECTOR",
-        "rift_open_edge": "ALLOW_AND_REQUIRE",
+        "allowed_exit_edge": "ALLOW_AND_REQUIRE",
         "rift_blocked_edge": "FORBID_AND_FILL_WITH_RIFT_BARRIER",
         "galaxy_outer_edge": "FORBID"
       },
@@ -360,8 +366,7 @@
         "ASTEROID",
         "GRAVITY_FIELD_VERTICAL",
         "GRAVITY_FIELD_HORIZONTAL",
-        "RIFT_DISTORTION",
-        "RIFT_BARRIER"
+        "RIFT_DISTORTION"
       ],
       "terrain_count_ranges": {
         "9x9": {
@@ -447,8 +452,7 @@
         "ASTEROID",
         "GRAVITY_FIELD_VERTICAL",
         "GRAVITY_FIELD_HORIZONTAL",
-        "RIFT_DISTORTION",
-        "RIFT_BARRIER"
+        "RIFT_DISTORTION"
       ],
       "terrain_count_ranges": {
         "9x9": {
@@ -531,8 +535,7 @@
         "NEBULA",
         "GRAVITY_FIELD_VERTICAL",
         "GRAVITY_FIELD_HORIZONTAL",
-        "RIFT_DISTORTION",
-        "RIFT_BARRIER"
+        "RIFT_DISTORTION"
       ],
       "terrain_count_ranges": {
         "9x9": {
@@ -642,8 +645,7 @@
         "ASTEROID",
         "GRAVITY_FIELD_VERTICAL",
         "GRAVITY_FIELD_HORIZONTAL",
-        "RIFT_DISTORTION",
-        "RIFT_BARRIER"
+        "RIFT_DISTORTION"
       ],
       "terrain_count_ranges": {
         "9x9": {
@@ -735,8 +737,7 @@
         "NEBULA",
         "GRAVITY_FIELD_VERTICAL",
         "GRAVITY_FIELD_HORIZONTAL",
-        "RIFT_DISTORTION",
-        "RIFT_BARRIER"
+        "RIFT_DISTORTION"
       ],
       "terrain_count_ranges": {
         "9x9": {
@@ -849,8 +850,7 @@
         "NEBULA",
         "ASTEROID_FIELD",
         "ASTEROID",
-        "RIFT_DISTORTION",
-        "RIFT_BARRIER"
+        "RIFT_DISTORTION"
       ],
       "terrain_count_ranges": {
         "9x9": {
@@ -928,7 +928,7 @@
       ]
     },
     "RIFT": {
-      "required_terrain": ["FLOOR", "RIFT_DISTORTION", "RIFT_BARRIER"],
+      "required_terrain": ["FLOOR", "RIFT_DISTORTION"],
       "optional_terrain": [
         "DEBRIS",
         "ASTEROID_FIELD",

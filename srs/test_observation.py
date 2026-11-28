@@ -247,6 +247,38 @@ class SrsObservationTests(unittest.TestCase):
         self.assertEqual(dict(restored.known_state.known_cells), dict(original.known_state.known_cells))
         self.assertEqual(restored.persistent_state, persistent)
 
+    def test_mixed_profile_restore_and_unseen_barrier(self) -> None:
+        for sector_type in (SectorType.NORMAL, SectorType.BASE, SectorType.RESOURCE):
+            with self.subTest(sector_type=sector_type):
+                state = reveal_observation(
+                    make_state(sector_type=sector_type, blocked_edges=frozenset({Direction.N})),
+                    center=Position(4, 0), contracts=self.contracts,
+                )
+                self.assertIsNone(known_cell_at(state, Position(4, 8)))
+                persistent = snapshot_srs_state(state)
+                restored = restore_srs_state(
+                    descriptor=state.descriptor, actual_map=state.actual_map,
+                    persistent=persistent, player_position=state.player_position, objects=state.objects,
+                )
+                self.assertEqual(restored.persistent_state, persistent)
+                self.assertEqual(restored.known_state.discovered_cells, state.known_state.discovered_cells)
+                self.assertEqual(dict(restored.known_state.known_cells), dict(state.known_state.known_cells))
+                rows = [list(row) for row in state.actual_map.cells]
+                rows[8][4] = replace(rows[8][4], terrain=SrsTerrainType.FLOOR)
+                invalid_map = replace(state.actual_map, cells=tuple(tuple(row) for row in rows))
+                with self.assertRaises(SrsModelError):
+                    restore_srs_state(descriptor=state.descriptor, actual_map=invalid_map,
+                                      persistent=persistent, player_position=state.player_position,
+                                      objects=state.objects)
+                rows = [list(row) for row in state.actual_map.cells]
+                for position in persistent.warp_flags:
+                    rows[position.y][position.x] = replace(rows[position.y][position.x], warp_flags=frozenset())
+                invalid_map = replace(state.actual_map, cells=tuple(tuple(row) for row in rows))
+                with self.assertRaises(SrsModelError):
+                    restore_srs_state(descriptor=state.descriptor, actual_map=invalid_map,
+                                      persistent=replace(persistent, warp_flags={}),
+                                      player_position=state.player_position, objects=state.objects)
+
     def test_restore_rejects_legacy_schema_and_mismatched_generation_metadata(self) -> None:
         state = make_state()
         changes = {

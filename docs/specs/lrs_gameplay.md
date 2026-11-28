@@ -212,6 +212,7 @@ movement acceptance:
 
 - LRS gameplay は actual edge 状態を決定する
 - integrated adapter は actual edge 状態を `SectorDescriptor` の3方向集合へ写像する
+- integrated adapter は [srs_map_generation.md](srs_map_generation.md) の表に従いLRS symbolとactual RIFTの有無から生成profileを選ぶ（実装は #5）
 - SRS generation / WARP は3方向集合を terrain / `warp_flags` / `RIFT_BARRIER` へ表現する
 
 この文書では LRS 側の actual edge contract を固定する。写像先の SRS contract 自体は [`srs_warp.md`](srs_warp.md) と [`srs_map_generation.md`](srs_map_generation.md) を優先する。

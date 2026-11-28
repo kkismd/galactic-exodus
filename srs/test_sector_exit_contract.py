@@ -29,7 +29,7 @@ class SectorExitContractTests(unittest.TestCase):
                         board_edge_directions=board,
                         rift_blocked_edges=rift,
                     )
-                    if (sector_type is SectorType.RIFT) == bool(rift):
+                    if sector_type is not SectorType.RIFT or rift:
                         validate_sector_exit_directions(**kwargs)
                     else:
                         with self.assertRaises(SrsModelError):

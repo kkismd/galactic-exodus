@@ -113,7 +113,7 @@ rift_blocked_edges
 - WARP_EXITしない
 ```
 
-board edgeは壁ではなく、外周cellの先に退出先が存在しない状態である。
+board edgeは壁ではなく、外周cellの先に退出先が存在しない状態である。RIFT辺との共有角ではRIFT_BARRIERを優先する。
 たとえば新規ゲーム開始位置 `Position(0, 0)` はsouth / west側の外周cell上に置けるが、その方向がboard edgeであればEXITは成立しない。
 
 ### `rift_blocked_edges`
@@ -130,16 +130,30 @@ board edgeは壁ではなく、外周cellの先に退出先が存在しない状
 
 RIFT blocked edgeは双方向通過不能である。
 
-## SectorType.RIFT consistency
+## SectorTypeとactual topology
 
-`sector_type` は具体的な遮断方向を決めない。
+`sector_type` は地形・objectの生成profileを表し、具体的な遮断方向を決めない。
 遮断方向の正本は `rift_blocked_edges` とする。
 
 ```text
 - SectorType.RIFT のsectorは、必ず1方向以上のrift_blocked_edgesを持つ
-- SectorType.RIFT 以外のsectorは、rift_blocked_edgesを持たない
+- SectorType.RIFT 以外のsectorは、rift_blocked_edgesが空でも非空でもよい
 - sector_typeから具体的な遮断方向を推測しない
 ```
+
+LRS symbolからprofileを選択する規則は次の通り。actual RIFTの有無はそのsectorに接する遮断辺の有無を示す。`NORMAL` に遮断辺があるdescriptorも正当である。LRS actual stateからこの表と3方向集合を適用するadapterは #5 の責務とする。
+
+| LRS symbol | actual RIFTなし | actual RIFTあり |
+|---|---|---|
+| `.` | NORMAL | RIFT |
+| `B` | BASE | BASE |
+| `R` | RESOURCE | RESOURCE |
+| `N` | NEBULA | NEBULA |
+| `A` | ASTEROID | ASTEROID |
+| `@` | GRAVITY | GRAVITY |
+| `S` / `H` | NORMAL | NORMAL |
+
+遮断辺は全profileで独立に外周barrierとして表現し、profile固有objectを変更しない。RIFT_DISTORTION等のRIFT専用地形はRIFT profileに限定する。本格地形と遮断辺の組合せの成立性は #26 / #27 で検証する。
 
 ## 生成手順
 
@@ -206,6 +220,7 @@ restore時にも、metadataとdescriptorの一致、3集合の排他性・網羅
 通常restoreでは実mapのwarp flagsとmetadataの一致、各allowed方向に1個以上のflagがあること、flag cellのobject非重複と2x2 FLOOR条件、RIFT外周と共有角を除くboard外周の通行可能性、spawn cellの通行可能・object非重複も検証する。fixtureの明示上書きは生成後のテスト入力として扱う。動的objectを含む完全な再訪状態の復元は #30 の対象とする。
 
 generation schema versionは `2` とする。
+field構造やseed生成規則は変更せず、従来有効だったv2 descriptorの生成mapと保存表現を維持する。新readerは従来のv2を読めるが、旧v2 readerは新たに有効となる非RIFT profileと遮断辺の組合せをrejectするため、前方互換ではない。v2の同一map生成保証は従来有効だったdescriptorに対するものであり、将来のseed/profile変更は #26 / #27 で扱う。
 旧generation schema version `1` のrestoreは明示的にrejectする。
 旧形式を推測変換する互換readerは追加しない。
 旧 `entry_edge`、`spawn_edge`、`blocked_edges`、`blocked_exit_edges` からの暗黙変換は行わない。

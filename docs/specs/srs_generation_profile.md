@@ -15,7 +15,7 @@
 | GRAVITY | 縦横重力場合計10..20 | 20 |
 | RIFT | RIFT_DISTORTION はBarrier内側隣接候補30..60%（最低1）、DEBRIS 0..4, ASTEROID_FIELD 0..4, ASTEROID 0..2, 縦横重力場合計0..5 | 14 |
 
-FLOORは残余。上記以外の特殊terrainを通常配置しない。RIFT_BARRIERは現行のrift_blocked_edgesに従い、地形個数とは別に配置する。内部通行不能セル（ASTEROID、STAR、PLANET、STATION、barrier除く）は最大10。RESOURCEでは ASTEROID_FIELD+ASTEROID <= DEBRIS count、ASTEROID sectorでは ASTEROID count <= ASTEROID_FIELD count/2。
+FLOORは残余。上記以外の特殊terrainを通常配置しない。RIFT_BARRIERはprofile固有の通常terrainではなく、全profileでactual `rift_blocked_edges` に従い条件付きで外周に配置し、地形個数とは別に扱う。RIFT_DISTORTIONはRIFT profileに限定する。内部通行不能セル（ASTEROID、STAR、PLANET、STATION、barrier除く）は最大10。RESOURCEでは ASTEROID_FIELD+ASTEROID <= DEBRIS count、ASTEROID sectorでは ASTEROID count <= ASTEROID_FIELD count/2。LRS symbolからprofileへの選択規則は [srs_map_generation.md](srs_map_generation.md) を参照する。
 
 必須terrainを抽選後、任意terrainを抽選する。上限超過時は固定優先順で任意terrainを減らす。必須条件を満たせない候補は決定的に再試行する。具体的な削減順と整数丸め、候補集合と特殊地形上限が競合する場合の判定は実装前の技術契約で明示する。
 
@@ -54,4 +54,4 @@ FLOORは残余。上記以外の特殊terrainを通常配置しない。RIFT_BAR
 
 ## 未完了の技術契約
 
-現行#9のmetadata、RIFTとboard共有角、固定進入セルの予約、seed/descriptorの安定部分、count/clusterの具体的な抽選・丸め・削減順、fixture移行の具体的なschema versionは実装開始前に専用issueで確定する。このPRはユーザー承認済みの採用方針を記録するもので、これらを暗黙に確定しない。
+現行metadataとRIFT/board共有角は [srs_map_generation.md](srs_map_generation.md) の契約に従う。固定進入セルの予約、seed/descriptorの安定部分、count/clusterの具体的な抽選・丸め・削減順、fixture移行の具体的なschema version、および全profileとactual遮断辺の組合せの成立性は #26 / #27 の実装前に確定する。
