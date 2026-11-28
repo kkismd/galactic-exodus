@@ -284,6 +284,8 @@ current supply result token:
 
 ## 12. win / `LOST_FUEL` / abort
 
+以下は LRS単体の契約である。Python完成版の統合runの勝敗は #16 に基づく [gameplay.md](gameplay.md) を正本とする。LRS単体の既存実装・fixtureは維持する。
+
 win contract:
 
 - successful move により `goal_position` へ到着したら `WON`
