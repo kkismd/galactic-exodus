@@ -7,6 +7,7 @@ from math import ceil
 from typing import Any, Mapping, Sequence
 
 from srs.contracts import SrsContracts
+from srs.generate import _has_floor_square
 from srs.log import (
     COMBAT_REJECTED,
     COMBAT_TRANSITIONED,
@@ -299,14 +300,27 @@ def restore_srs_state(
         on_rift = bool(touching & descriptor.rift_blocked_edges)
         if on_rift != (cell.terrain is SrsTerrainType.RIFT_BARRIER):
             raise SrsModelError("actual_map RIFT_BARRIER does not match descriptor")
+        if touching & descriptor.board_edge_directions and not on_rift:
+            obj = objects.get(cell.object_id) if cell.object_id is not None else None
+            if (cell.terrain is SrsTerrainType.ASTEROID
+                or (cell.object_id is not None and obj is None)
+                or (obj is not None and obj.object_type in {
+                    SrsObjectType.STAR, SrsObjectType.PLANET, SrsObjectType.STATION,
+                })):
+                raise SrsModelError("actual_map board edge must be passable")
         if not cell.warp_flags <= touching & descriptor.allowed_exit_edges:
             raise SrsModelError("actual_map warp flags do not match descriptor")
         if cell.warp_flags:
             if cell.terrain is not SrsTerrainType.FLOOR:
                 raise SrsModelError("actual_map warp flags require FLOOR terrain")
+            if cell.object_id is not None or not _has_floor_square(actual_map.cells, position):
+                raise SrsModelError("actual_map warp flags require an unoccupied 2x2 FLOOR cluster")
             actual_flags[position] = cell.warp_flags
     if actual_flags != dict(persistent.warp_flags):
         raise SrsModelError("persistent warp_flags do not match actual_map")
+    flag_directions = frozenset(direction for flags in actual_flags.values() for direction in flags)
+    if flag_directions != descriptor.allowed_exit_edges:
+        raise SrsModelError("actual_map must have warp flags for every allowed exit")
     spawn_cell = actual_map.cell_at(descriptor.spawn_position)
     if spawn_cell.terrain in {SrsTerrainType.ASTEROID, SrsTerrainType.RIFT_BARRIER} or spawn_cell.object_id is not None:
         raise SrsModelError("actual_map spawn_position must be passable and unoccupied")

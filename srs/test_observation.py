@@ -293,6 +293,35 @@ class SrsObservationTests(unittest.TestCase):
                 restore_srs_state(descriptor=descriptor, actual_map=actual_map, persistent=persistent,
                                   player_position=state.player_position, objects=state.objects)
 
+    def test_restore_requires_allowed_flags_board_passability_and_warp_clusters(self) -> None:
+        descriptor = SectorDescriptor(
+            "boundary", SectorType.RIFT, 0, Position(0, 0),
+            frozenset({Direction.E}), frozenset({Direction.S, Direction.W}), frozenset({Direction.N}),
+        )
+        state = create_sector(descriptor, contracts=self.contracts)
+
+        def changed_map(changes):
+            rows = [list(row) for row in state.actual_map.cells]
+            for position, values in changes.items():
+                rows[position.y][position.x] = replace(rows[position.y][position.x], **values)
+            return replace(state.actual_map, cells=tuple(tuple(row) for row in rows))
+
+        missing_flags = changed_map({pos: {"warp_flags": frozenset()} for pos in state.persistent_state.warp_flags})
+        cases = [
+            (missing_flags, replace(state.persistent_state, warp_flags={}), state.objects, "every allowed exit"),
+            (changed_map({Position(4, 0): {"terrain": SrsTerrainType.ASTEROID}}), state.persistent_state, state.objects, "board edge"),
+            (changed_map({Position(7, 4): {"terrain": SrsTerrainType.ASTEROID}}), state.persistent_state, state.objects, "2x2 FLOOR"),
+        ]
+        star = state.objects["star-1"]
+        for target, error in ((Position(4, 0), "board edge"), (Position(8, 4), "2x2 FLOOR")):
+            moved = changed_map({star.position: {"object_id": None}, target: {"object_id": star.object_id}})
+            objects = dict(state.objects, **{star.object_id: replace(star, position=target)})
+            cases.append((moved, state.persistent_state, objects, error))
+        for actual_map, persistent, objects, error in cases:
+            with self.subTest(error=error), self.assertRaisesRegex(SrsModelError, error):
+                restore_srs_state(descriptor=descriptor, actual_map=actual_map, persistent=persistent,
+                                  player_position=state.player_position, objects=objects)
+
     def test_restore_srs_state_does_not_restore_visited_cells(self) -> None:
         original = reveal_observation(
             make_state(),

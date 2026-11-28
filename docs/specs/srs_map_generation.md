@@ -203,7 +203,7 @@ rift_blocked_edges
 ```
 
 restore時にも、metadataとdescriptorの一致、3集合の排他性・網羅性、`SectorType.RIFT` と `rift_blocked_edges` の整合性を検証する。
-通常restoreでは実mapのwarp flagsとmetadataの一致、方向分類、RIFT外周全体と他cellのterrain、spawn cellの通行可能・object非重複も検証する。fixtureの明示上書きは生成後のテスト入力として扱う。動的objectを含む完全な再訪状態の復元は #30 の対象とする。
+通常restoreでは実mapのwarp flagsとmetadataの一致、各allowed方向に1個以上のflagがあること、flag cellのobject非重複と2x2 FLOOR条件、RIFT外周と共有角を除くboard外周の通行可能性、spawn cellの通行可能・object非重複も検証する。fixtureの明示上書きは生成後のテスト入力として扱う。動的objectを含む完全な再訪状態の復元は #30 の対象とする。
 
 generation schema versionは `2` とする。
 旧generation schema version `1` のrestoreは明示的にrejectする。
