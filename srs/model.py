@@ -634,6 +634,68 @@ class SrsCommandResult:
         object.__setattr__(self, "events", tuple(self.events))
 
 
+def validate_sector_exit_directions(
+    *,
+    sector_type: SectorType,
+    allowed_exit_edges: frozenset[Direction],
+    board_edge_directions: frozenset[Direction],
+    rift_blocked_edges: frozenset[Direction],
+) -> None:
+    """Validate the three-way partition in the sector exit contract (#9)."""
+    if not isinstance(sector_type, SectorType):
+        raise SrsModelError("sector_type must be a SectorType")
+    groups = (allowed_exit_edges, board_edge_directions, rift_blocked_edges)
+    if any(not isinstance(direction, Direction) for group in groups for direction in group):
+        raise SrsModelError("sector exit directions must be Direction values")
+    if any(
+        left & right
+        for left, right in (
+            (allowed_exit_edges, board_edge_directions),
+            (allowed_exit_edges, rift_blocked_edges),
+            (board_edge_directions, rift_blocked_edges),
+        )
+    ):
+        raise SrsModelError("sector exit direction sets must be mutually exclusive")
+    if allowed_exit_edges | board_edge_directions | rift_blocked_edges != frozenset(Direction):
+        raise SrsModelError("sector exit direction sets must cover all directions")
+    if sector_type is SectorType.RIFT:
+        if not rift_blocked_edges:
+            raise SrsModelError("RIFT sector requires at least one rift_blocked_edge")
+    elif rift_blocked_edges:
+        raise SrsModelError("only RIFT sector may have rift_blocked_edges")
+
+
+def validate_sector_spawn_geometry(
+    *,
+    spawn_position: Position,
+    width: int,
+    height: int,
+    rift_blocked_edges: frozenset[Direction],
+) -> None:
+    """Validate bounds and RIFT edge exclusion, independent of exit permission.
+
+    Terrain/object passability must additionally be checked against the actual
+    generated map by the caller.
+    """
+    if not isinstance(spawn_position, Position):
+        raise SrsModelError("spawn_position must be a Position")
+    x, y = spawn_position.x, spawn_position.y
+    if type(x) is not int or type(y) is not int or not (0 <= x < width and 0 <= y < height):
+        raise SrsModelError("spawn_position must be within the map")
+    edges = {
+        direction
+        for direction, touches_edge in (
+            (Direction.N, y == height - 1),
+            (Direction.E, x == width - 1),
+            (Direction.S, y == 0),
+            (Direction.W, x == 0),
+        )
+        if touches_edge
+    }
+    if edges & rift_blocked_edges:
+        raise SrsModelError("spawn_position must not be on a RIFT_BARRIER")
+
+
 def validate_sector_descriptor(descriptor: SectorDescriptor) -> None:
     if descriptor.sector_type is SectorType.RIFT:
         if not descriptor.blocked_edges:
