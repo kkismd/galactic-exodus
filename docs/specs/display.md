@@ -330,7 +330,7 @@ current summary rules:
 - sector type は `srs_state.descriptor.sector_type.value` を優先し、LRS-only では current cell symbol から `NORMAL` / `NEBULA` / `ASTEROID` / `GRAVITY` / `BASE` / `RESOURCE` / `START` / `HOME` / `UNKNOWN` へ変換する
 - sensor range は現在位置の観測済み terrain に基づく観測サイズ（NEBULA terrain なら `3x3`、それ以外は `5x5`）を示す。現在 cell が未観測なら `-` とし、未観測の terrain を参照しない
 - combat summary は `combat_state.enemies` が空なら `COMBAT  none`
-- target enemy は `player_attack_target_id` を優先し、なければ `enemies.values()` の先頭を使う
+- legacy HUDのtarget enemyは `player_attack_target_id` を優先し、なければ `enemies.values()` の先頭を使う。完成版統合CLIの通常HUDでは下記§13の可視集合に限定する。
 - reward summary は player cell 上の reward object を優先し、なければ最短マンハッタン距離の未消費 reward object を使う
 
 ## 13. combat / enemy表示入力
@@ -354,6 +354,13 @@ event formatter:
 - combat damage rule や enemy action rule 自体は `srs_combat.md` に委譲する
 
 `display.md` では曖昧な総称 `salvage_drop` を encounter payload の共通 field 名として使わない。current payload に存在する `drop_salvage`, `salvage_drop_chance`, `salvage_drop_roll` をそのまま参照する。
+
+### 完成版統合CLIの敵情報公開境界（#58 A）
+
+- srs.engine.visible_combat_enemy_idsの可視集合をmap・TARGETS・入力解決・HUD・reactionで共有する。既存tier/insertion順の表示敵だけを連番e1/e2…にし、同一responseの対応を固定。射程外/資源不足も表示対象。非表示敵の欠番を作らない。
+- 通常TARGETS/HUD/RESULT/LAST/encounter/reaction表示で非表示敵のID・位置・個体数・編成・未発見経路を公開しない。内部enemy_idは接尾番号から非表示数を推測できるため通常画面には出さず、表示用IDを使う。可視targetを優先し、なければ最初の可視敵、全員非表示なら個体情報なしの戦闘中表示。全員非表示時の汎用DEFEND以外、非表示敵の入力promptは作らない。
+- raw eventは加工・削除せず完全保持する。通常表示はaction時の可視集合とcommand前後の観測・状態に基づく安全な投影を使用し、非表示時のID/位置/経路を後から発見したことだけで遡及公開しない。可視敵の判明情報、プレイヤーの被害・資源変化・実停止位置等、認識可能な結果は表示可。確実な公開根拠のないeventは汎用summaryに縮退する。debug/fixture評価のraw出力は区別し維持する。
+- #7で最小の非公開境界・連番・phase/promptを実装し、#8で詳細event summaryを整備。#23で通常encounter表示にも適用する。legacy単体render/HUD/formatterの回帰は別契約として維持する。
 
 ## 14. encounter表示入力
 

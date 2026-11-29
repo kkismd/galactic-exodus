@@ -42,7 +42,7 @@ LOG  optional
 詳細LOG panelは必要に応じて後続で追加する。
 
 combat中に target指定commandを受け付ける場合は、SRS map上で visible enemy を `e1`, `e2`, ... のような target id 付き token として直接表示する。
-同じresponse内では、TARGETS panel または combat summary により、その `E1` / `E2` と内部 `enemy_id` の対応も補助表示する。
+同じresponse内では、TARGETS panel または combat summary により、表示用 `E1` / `E2` の位置・tier・HPを補助表示する。内部 `enemy_id` は通常画面に表示しない（#58）。
 
 ```text
 combat SRS map:
@@ -50,8 +50,8 @@ combat SRS map:
   non-enemy cells are padded to the same cell token width
 
 TARGETS optional:
-  E1  enemy_id=<id>  tier=TIER1  position=(display_x,display_y)  hp=<current>/<max>
-  E2  enemy_id=<id>  tier=TIER2  position=(display_x,display_y)  hp=<current>/<max>
+  E1  tier=TIER1  position=(display_x,display_y)  hp=<current>/<max>
+  E2  tier=TIER2  position=(display_x,display_y)  hp=<current>/<max>
 ```
 
 combat display map では複数文字tokenを扱うため、cell幅を固定する。
@@ -380,7 +380,7 @@ combat commandで使う `<target_id>` は、combat中のSRS map上に直接表�
 
 combat中の visible enemy は `e1`, `e2`, ... のような複数文字tokenで描画する。
 これは targetable enemy を map 上で直接識別するための表示契約であり、TARGETS panel はその補助情報を示す。
-そのため、`ATTACK <target_id>` を受け付けるCLIは、同じresponse内で map token、target id、敵の位置、内部enemy_id の対応を表示しなければならない。
+そのため、`ATTACK <target_id>` を受け付けるCLIは、同じresponse内で map token、表示target id、敵の位置の対応を保証する。
 
 表示契約:
 
@@ -390,12 +390,12 @@ SRS:
   non-enemy cells are padded to the same fixed cell token width
 
 TARGETS:
-  E1  enemy_id=<engine_enemy_id>  tier=<tier>  pos=(display_x,display_y)  hp=<current>/<max>
-  E2  enemy_id=<engine_enemy_id>  tier=<tier>  pos=(display_x,display_y)  hp=<current>/<max>
+  E1  tier=<tier>  pos=(display_x,display_y)  hp=<current>/<max>
+  E2  tier=<tier>  pos=(display_x,display_y)  hp=<current>/<max>
 ```
 
 `E1` / `E2` はCLI表示用の短いtarget idであり、engine内部の `enemy_id` と同一である必要はない。
-ただし、同一response内で必ず `e1 -> E1 -> engine_enemy_id` の対応を示す。
+内部対応 `e1 -> E1 -> enemy_id` は表示と入力解決で共有するが、通常画面に内部IDを出さない。#58の可視集合のみを既存tier/insertion順で連番化し、非表示敵による欠番を作らない。射程外・資源不足の表示敵も連番の対象とする。各responseの番号は次の状態変化まで固定し、過去responseの番号を永続IDとして扱わない。
 入力時は case-insensitive に `E1` / `E2` として扱う。
 
 固定幅cell tokenは次で決める。
@@ -414,8 +414,8 @@ SRS:
   6  ?  ?  .  @  .  e2 ?  ?  ?
 
 TARGETS:
-  E1  enemy_id=enemy-0001  tier=TIER1  pos=(5,7)  hp=3/3
-  E2  enemy_id=enemy-0002  tier=TIER2  pos=(6,6)  hp=5/5
+  E1  tier=TIER1  pos=(5,7)  hp=3/3
+  E2  tier=TIER2  pos=(6,6)  hp=5/5
 
 COMMAND> ATTACK PHASER E1
 ```
@@ -425,7 +425,7 @@ TARGETS panel / combat summaryは map 上の `e1` / `e2` を補助説明する�
 
 ## combat phase command loop
 
-敵エンカウンターは、新しい入力modeではなく、SRS commandの結果として戦闘へ遷移するeventとして扱う。遭遇を発生させた探索MOVE/WAITで当該turnの移動は完了しているため、同じturnの移動を繰り返さず表示され攻撃可能な対象の有無に応じて攻撃または敵行動へ進む。
+敵エンカウンターは、新しい入力modeではなく、SRS commandの結果として戦闘へ遷移するeventとして扱う。遭遇を発生させた探索MOVE/WAITで当該turnの移動は完了しているため、同じturnの移動を繰り返さず表示され使用可能な武器で攻撃できる対象の有無に応じて攻撃または敵行動へ進む。
 
 ```text
 EXPLORATION
@@ -433,13 +433,13 @@ EXPLORATION
     -> movement resolved
     -> encounter roll if enemy_presence is false
     -> no encounter: EXPLORATION
-    -> encounter: COMBAT_PLAYER_ACTION if attackable visible target exists, otherwise COMBAT_REACTION
+    -> encounter: COMBAT_PLAYER_ACTION if visible target attackable with an available weapon exists, otherwise COMBAT_REACTION
 
   WAIT
     -> SRS turn advances
     -> encounter roll if enemy_presence is false
     -> no encounter: EXPLORATION
-    -> encounter: COMBAT_PLAYER_ACTION if attackable visible target exists, otherwise COMBAT_REACTION
+    -> encounter: COMBAT_PLAYER_ACTION if visible target attackable with an available weapon exists, otherwise COMBAT_REACTION
 
   INTERACT
     -> interaction resolved
@@ -457,10 +457,10 @@ EXPLORATION
 engineの `PLAYER_MOVEMENT` に対応する入力phase。敵行動の解決後、敵が残りプレイヤーが生存していればこのphaseへ戻る。
 
 - `MOVE <route>` / `WAIT` で移動フェイズを終了する。既存の移動予算・地形・観測・accepted/STOP_BEFOREと1 SRS turn計上・TURN_ONLYを用いる。未使用予算は持ち越さない。rejectはphase・状態・turnを変更しない。
-- 移動後、表示され攻撃可能な対象があれば COMBAT_PLAYER_ACTION、なければ COMBAT_REACTION に進む。射程・LOS・武器資源・敵行動の判定はengineに委譲し、CLIで再計算しない。
+- 移動後、表示敵に対して射程・LOS・武器資源をすべて満たす武器が少なくとも1つあれば COMBAT_PLAYER_ACTION、なければ COMBAT_REACTION に進む（#58 B）。自動射撃はしない。判定はengineに委譲し、CLIで再計算しない。
 - 戦闘中は追加遭遇抽選を行わず、SRS移動で燃料を消費しない。ATTACK / SKIP / COUNTER / DEFEND および移動終了後のphase advanceは SRS turnを加算しない。combat_turnとenergy回復は既存敵行動解決の境界を維持する。
 - 敵が0体ならEXPLORATION、船体破壊ならGAME_OVERを優先する。詳細な終了処理は [gameplay.md](gameplay.md)（#19）。
-- 採用済みのゲーム方針であり、現行統合CLIへの実装は未完了。MOVE/WAITとphase advanceの原子的接続、target選択、敵占有cellの衝突、非表示enemyのreaction/情報境界、初回遭遇handoff、engine/CLI責務は #7 の着手前に具体化・正本反映する。既存単体engine/fixtureの動作はこの文書変更だけでは変更しない。
+- #58で詳細契約を決定済み。engineの統合戦闘入口・遭遇handoff・占有判定は [srs_combat.md](srs_combat.md) と [srs_movement.md](srs_movement.md) に従う。#59でengine実装、#7でCLI接続、#23で通常遭遇handoffを接続する。#7で探索・戦闘共通のWAIT parser/処理を接続し、#37は他のCLI残件を扱う。現行単体engine/fixtureと統合CLIへの実装状況は区別する。
 
 ### COMBAT_PLAYER_ACTION
 
@@ -496,7 +496,7 @@ SKIP:
 
 ### COMBAT_REACTION
 
-`COMBAT_REACTION` では、enemy攻撃ごとにプレイヤーは `COUNTER` または `DEFEND` を選ぶ。
+`COMBAT_REACTION` では、開始時の表示敵について既存enemy行動順で `COUNTER` または `DEFEND` を選ぶ。非表示敵は自動DEFENDとする（#58 A）。全員非表示なら敵ID・個数を出さず汎用DEFENDを1回求める。
 
 ```text
 COUNTER
@@ -532,6 +532,12 @@ COUNTER
 `DEFEND` はincoming damageにdefend軽減を適用する。
 具体的なdamage計算は #1199 または将来の `srs_combat.md` を正本とし、`integrated_cli.md` ではCLI入力契約のみを扱う。
 
+#58の入力収集・状態保証:
+- phase開始時の表示enemy集合・順序と対応する内部IDを固定し、CLIのpending stateに未入力順と選択済みmappingを保持する。個別選択の途中ではengineを呼ばず、ゲーム状態・turn・RNGを変えない。最後の入力で統合戦闘入口を1回呼ぶ。全員非表示時の汎用DEFENDも1回だけ呼ぶ。非表示敵の自動DEFENDはengineが保証する。
+- 表示敵でも実際には移動のみのenemyはreactionを使用しない。COUNTER可否とfallbackはengineが解決する。
+- LOOK/STATUS/HELP、unknown、phase不一致ではpendingを保持し、敵行動を進めない。engine拒否なら元のpendingとゲーム状態を維持し再入力可能とする。成功時はclearし次phaseをengine結果から導出。Q/QUITはsession終了。保存対象の詳細は #35 / #36。
+- 通常画面のmap/TARGETS/HUD/RESULT/LAST/encounter・reaction表示で非表示敵の個体数・ID・位置・編成を公開しない。内部eventは完全保持し表示側で制限する（[display.md](display.md)）。
+
 reaction phaseでは `SKIP` を作らない。
 enemy攻撃への非反撃は `DEFEND` に寄せる。
 
@@ -562,8 +568,8 @@ combat phaseの状態遷移は次を基本とする。
 COMBAT_MOVEMENT
   MOVE <route> / WAIT
     -> movement phase resolved
-    -> attackable visible target exists: COMBAT_PLAYER_ACTION
-    -> no attackable visible target: COMBAT_REACTION
+    -> visible target attackable with an available weapon exists: COMBAT_PLAYER_ACTION
+    -> no visible target attackable with an available weapon: COMBAT_REACTION
 
 COMBAT_PLAYER_ACTION
   ATTACK <target_id>
@@ -689,7 +695,7 @@ REJECTED_ENEMY_PRESENCE
 - integrated CLIに `cli_phase` / `pending_enemy_attack` を追加する実装
 - combat中のSRS mapで `e1` / `e2` を表示する実装
 - combat display mapで固定幅cell token描画を行う実装
-- TARGETS panel / combat summaryでtarget idとengine enemy_idの対応を表示する実装
+- TARGETS panel / combat summaryで表示target idと可視敵の情報を表示し、内部enemy_idへの対応を入力解決と共有する実装
 - target idをengine enemy_idへ解決してSRS combat commandへ渡す実装
 - EXIT時のLRS fuel消費
 - EXIT時のdurability / ship status制約
