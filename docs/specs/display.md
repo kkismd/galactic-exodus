@@ -440,7 +440,7 @@ resource / salvage / station 系で current implementation に存在する追加
 - `salvage_value`
 - `durability_delta`
 - `energy_delta`
-- `torpedo_delta`
+- `photon_torpedo_ammo_delta`（SALVAGE reward payload）
 
 `OBJECT_CONSUMED` current payload は object 種別に応じて次を持つ:
 
@@ -473,6 +473,18 @@ resource / salvage / station 系で current implementation に存在する追加
 - `salvage_spent`
 
 存在しない共通 field を作らず、event ごとに実在 key だけを扱う。
+
+### INTERACT の基本結果表示（#6）
+
+決定根拠: [kkismd/tbx#1345](https://github.com/kkismd/tbx/issues/1345) §3.5–3.8 / §7。CLIの候補選択・拒否・既定choiceは [integrated_cli.md](integrated_cli.md#interact) に従う。
+
+- INTERACT_ACCEPTED / INTERACT_REJECTED の結果は、存在するpayloadの `object_id` / `object_type` / `outcome` に基づいて識別可能にする。位置を表示する場合は表示座標を使用する。CLI側で拒否した候補なし・combat中の操作には、その理由を表示する。
+- RESOURCE_CACHE は OBJECT_CONSUMED の実際の `fuel_delta` / `fuel_after` を使用する。現在のengine payloadに最大燃料が含まれない場合、容量を推測しない。
+- SALVAGE は実際の `salvage_value` / `salvage_before` / `salvage_after` / `selected_salvage_choice` と回復deltaを使用する。inventory加算量を+1に固定せず、敵dropの報酬も正しく表示する。STORE_ONLY の場合は即時回復を表示しない。回復選択を伴う既存engine/fixtureでは実際に適用されたenergyまたはphoton torpedo ammoの回復だけを表示する。SALVAGEによるdurability回復は非対応である（[srs_objects.md](srs_objects.md)）。
+- STATION は STATION_ACTIVATED の回復結果・activated / reusable と、適用された場合のみupgrade結果を既存payloadに従って表示する。
+- 不足payloadからゲーム結果を推測しない。利用できるfieldによる簡潔なfallbackを許容する。表示処理は状態を変更せず、未知のeventで停止しない。
+
+これは正本の表示契約であり、現行formatterの+1固定・旧durability回復表示およびそれを固定する合成テストは #6 で修正する。interaction結果の具体文言は #6、全event sequenceの表示整備は #8 で扱う。event schema・fixtureのゲーム効果をここで変更しない。
 
 ## 16. event formatter入力と出力責任
 
