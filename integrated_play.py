@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import re
 import sys
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Sequence, TextIO
 
@@ -21,6 +22,7 @@ if __package__ in (None, ""):
 import engine as lrs_engine
 from display import render_lrs_border_light_map
 from hud import CompactHudContext, render_compact_hud
+from srs import generate as srs_generate
 from srs import engine as srs_engine
 from srs import event_format as srs_event_format
 from srs.contracts import load_default_contracts
@@ -42,19 +44,9 @@ COMMAND_EXIT = "EXIT"
 COMMAND_UNKNOWN = "UNKNOWN"
 
 _COMMAND_DIRECTIONS = frozenset({"N", "E", "S", "W"})
-_NEBULA_SENSOR_SIZE = 3
-_DEFAULT_SENSOR_SIZE = 5
-_SRS_MAP_WIDTH = 9
-_SRS_MAP_HEIGHT = 9
 _SRS_START_POSITION = srs_model.Position(0, 0)
-_DEFAULT_SRS_FUEL = 3
-_DEFAULT_SRS_MAX_FUEL = 9
-_ENTRY_POSITIONS = {
-    "N": srs_model.Position(4, 8),
-    "E": srs_model.Position(8, 4),
-    "S": srs_model.Position(4, 0),
-    "W": srs_model.Position(0, 4),
-}
+_DEFAULT_SRS_FUEL = 16
+_DEFAULT_SRS_MAX_FUEL = 16
 _DIRECTION_ENUM = {
     "N": srs_model.Direction.N,
     "E": srs_model.Direction.E,
@@ -62,18 +54,6 @@ _DIRECTION_ENUM = {
     "W": srs_model.Direction.W,
 }
 _LRS_DIRECTION_DELTAS = lrs_engine.COMMAND_DELTAS
-_MINIMAL_OBJECT_SPECS = {
-    "R": (
-        "resource-cache-1",
-        srs_model.SrsObjectType.RESOURCE_CACHE,
-        srs_model.Position(4, 5),
-    ),
-    "B": (
-        "station-1",
-        srs_model.SrsObjectType.STATION,
-        srs_model.Position(4, 5),
-    ),
-}
 
 
 class CliArgumentParser(argparse.ArgumentParser):
@@ -156,12 +136,7 @@ def parse_integrated_command(raw: str) -> IntegratedCommand:
 
 def create_integrated_game(seed: int) -> IntegratedGameState:
     lrs_state = lrs_engine.create_game(seed)
-    sector_symbol = lrs_state.known_cells.get(lrs_state.player_position)
-    srs_state = _create_minimal_srs_for_sector(
-        seed=lrs_state.effective_seed,
-        lrs_position=lrs_state.player_position,
-        sector_symbol=sector_symbol,
-    )
+    srs_state = _create_srs_for_sector(lrs_state, lrs_state.player_position)
     return IntegratedGameState(
         lrs_state=lrs_state,
         srs_state=srs_state,
@@ -499,7 +474,7 @@ def _execute_exit_command(
         )
 
     edge = _normalize_lrs_edge(old_lrs_position, new_lrs_position)
-    if lrs_state.known_routes.get(edge) == lrs_engine.ROUTE_RIFT:
+    if edge in lrs_state.actual_map.rift_edges:
         summary = f"EXIT  rejected: {direction} edge is blocked by RIFT"
         state.last_event_summary = summary
         return IntegratedCommandResult(
@@ -510,14 +485,14 @@ def _execute_exit_command(
             changed_srs_position=False,
         )
 
-    old_position, moved_position = _apply_lrs_exit_move(lrs_state, direction)
-    sector_symbol = state.lrs_state.known_cells.get(moved_position)
-    state.srs_state = _create_minimal_srs_for_sector(
-        seed=state.lrs_state.effective_seed,
-        lrs_position=moved_position,
-        sector_symbol=sector_symbol,
-        entry_direction=_opposite_direction(direction),
+    destination_srs = _create_srs_for_sector(
+        lrs_state, new_lrs_position, entry_direction=_opposite_direction(direction),
+        source=state.srs_state,
     )
+    next_lrs = copy.deepcopy(lrs_state)
+    old_position, moved_position = _apply_lrs_exit_move(next_lrs, direction)
+    state.lrs_state = next_lrs
+    state.srs_state = destination_srs
 
     entered_sector_type = state.srs_state.descriptor.sector_type.value
     summary_lines = (
@@ -595,196 +570,55 @@ def _display_srs_position(position: srs_model.Position) -> str:
     return f"({position.x + 1},{position.y + 1})"
 
 
-def _sector_type_for_lrs_symbol(symbol: str | None) -> srs_model.SectorType:
-    mapping = {
-        "N": srs_model.SectorType.NEBULA,
-        "A": srs_model.SectorType.ASTEROID,
-        "B": srs_model.SectorType.BASE,
-        "R": srs_model.SectorType.RESOURCE,
-        "S": srs_model.SectorType.NORMAL,
-        "H": srs_model.SectorType.NORMAL,
-        ".": srs_model.SectorType.NORMAL,
-    }
-    if symbol == "@" and hasattr(srs_model.SectorType, "GRAVITY"):
-        return srs_model.SectorType.GRAVITY
-    return mapping.get(symbol or "", srs_model.SectorType.NORMAL)
-
-
-def _create_minimal_srs_for_sector(
-    *,
-    seed: int,
-    lrs_position: tuple[int, int],
-    sector_symbol: str | None,
+def _sector_descriptor(
+    state: lrs_engine.GameState,
+    position: tuple[int, int],
     entry_direction: str | None = None,
+) -> srs_model.SectorDescriptor:
+    allowed: set[srs_model.Direction] = set()
+    board: set[srs_model.Direction] = set()
+    rifts: set[srs_model.Direction] = set()
+    for name, direction in _DIRECTION_ENUM.items():
+        neighbor = _exit_destination(position, name)
+        if not lrs_engine.is_inside_board(neighbor):
+            board.add(direction)
+        elif _normalize_lrs_edge(position, neighbor) in state.actual_map.rift_edges:
+            rifts.add(direction)
+        else:
+            allowed.add(direction)
+    symbol = state.actual_map.cells[position]
+    mapping = {
+        ".": srs_model.SectorType.RIFT if rifts else srs_model.SectorType.NORMAL,
+        "S": srs_model.SectorType.NORMAL, "H": srs_model.SectorType.NORMAL,
+        "B": srs_model.SectorType.BASE, "R": srs_model.SectorType.RESOURCE,
+        "N": srs_model.SectorType.NEBULA, "A": srs_model.SectorType.ASTEROID,
+        "@": srs_model.SectorType.GRAVITY,
+    }
+    return srs_model.SectorDescriptor(
+        sector_id=f"lrs-{position[0]}-{position[1]}",
+        sector_type=mapping[symbol], sector_seed=state.effective_seed,
+        spawn_position=(_SRS_START_POSITION if entry_direction is None else
+                        srs_generate.EDGE_POSITIONS[_DIRECTION_ENUM[entry_direction]]),
+        allowed_exit_edges=frozenset(allowed), board_edge_directions=frozenset(board),
+        rift_blocked_edges=frozenset(rifts),
+    )
+
+
+def _create_srs_for_sector(
+    state: lrs_engine.GameState,
+    position: tuple[int, int],
+    entry_direction: str | None = None,
+    source: srs_model.SrsGameState | None = None,
 ) -> srs_model.SrsGameState:
-    sector_type = _sector_type_for_lrs_symbol(sector_symbol)
-    player_position = _player_position_for_entry(entry_direction)
-    warp_flags = _warp_flags_for_entry(entry_direction)
-    objects = _minimal_objects_for_sector(sector_symbol)
-    rows = _make_floor_rows(
-        warp_flags,
-        object_positions={
-            object_state.position: object_id
-            for object_id, object_state in objects.items()
-        },
+    descriptor = _sector_descriptor(state, position, entry_direction)
+    generated = srs_generate.create_sector(descriptor, contracts=SRS_CONTRACTS)
+    generated = srs_engine.reveal_observation(
+        generated, center=descriptor.spawn_position, contracts=SRS_CONTRACTS,
     )
-    actual_map = srs_model.SrsActualMap(
-        width=_SRS_MAP_WIDTH,
-        height=_SRS_MAP_HEIGHT,
-        cells=tuple(tuple(row) for row in rows),
-    )
-    discovered_cells = _observed_positions(player_position, sector_type)
-    known_cells = {
-        position: actual_map.cell_at(position)
-        for position in discovered_cells
-    }
-    descriptor = srs_model.SectorDescriptor(
-        sector_id=f"lrs-{lrs_position[0]}-{lrs_position[1]}",
-        sector_type=sector_type,
-        sector_seed=seed,
-        spawn_position=player_position,
-        allowed_exit_edges=frozenset(srs_model.Direction),
-        board_edge_directions=frozenset(),
-        rift_blocked_edges=frozenset(),
-    )
-    persistent_state = srs_model.SrsPersistentState(
-        generated_map_id=f"{descriptor.sector_id}:{seed}",
-        generation_schema_version=2,
-        generation_seed=seed,
-        sector_type=sector_type,
-        spawn_position=descriptor.spawn_position,
-        allowed_exit_edges=descriptor.allowed_exit_edges,
-        board_edge_directions=descriptor.board_edge_directions,
-        rift_blocked_edges=descriptor.rift_blocked_edges,
-        warp_flags={
-            position: cell.warp_flags
-            for position, cell in known_cells.items()
-            if cell.warp_flags
-        },
-        discovered_cells=discovered_cells,
-    )
-    return srs_model.SrsGameState(
-        descriptor=descriptor,
-        actual_map=actual_map,
-        known_state=srs_model.SrsKnownState(
-            discovered_cells=discovered_cells,
-            known_cells=known_cells,
-            visited_cells=frozenset({player_position}),
-        ),
-        persistent_state=persistent_state,
-        player_position=player_position,
-        objects=objects,
-        combat_state=None,
-        srs_turn=0,
-        fuel=_DEFAULT_SRS_FUEL,
-        max_fuel=_DEFAULT_SRS_MAX_FUEL,
-    )
-
-
-def _minimal_objects_for_sector(
-    sector_symbol: str | None,
-) -> dict[str, srs_model.SrsObjectState]:
-    spec = _MINIMAL_OBJECT_SPECS.get(sector_symbol or "")
-    if spec is None:
-        return {}
-    object_id, object_type, position = spec
-    return {
-        object_id: srs_model.SrsObjectState(
-            object_id=object_id,
-            object_type=object_type,
-            position=position,
-        )
-    }
-
-
-def _player_position_for_entry(entry_direction: str | None) -> srs_model.Position:
-    if entry_direction is None:
-        return _SRS_START_POSITION
-    return _ENTRY_POSITIONS[entry_direction]
-
-
-def _warp_flags_for_entry(
-    entry_direction: str | None,
-) -> dict[srs_model.Position, frozenset[srs_model.Direction]]:
-    del entry_direction
-
-    cells = _make_floor_rows({}, object_positions={})
-    warp_flags: dict[srs_model.Position, frozenset[srs_model.Direction]] = {}
-    for direction in srs_model.Direction:
-        for position in _edge_cells(direction):
-            if not _has_floor_square(cells, position):
-                continue
-            current_flags = warp_flags.get(position, frozenset())
-            warp_flags[position] = current_flags | frozenset({direction})
-    return warp_flags
-
-
-def _edge_cells(direction: srs_model.Direction) -> list[srs_model.Position]:
-    if direction is srs_model.Direction.N:
-        return [srs_model.Position(x, _SRS_MAP_HEIGHT - 1) for x in range(_SRS_MAP_WIDTH)]
-    if direction is srs_model.Direction.E:
-        return [srs_model.Position(_SRS_MAP_WIDTH - 1, y) for y in range(_SRS_MAP_HEIGHT)]
-    if direction is srs_model.Direction.S:
-        return [srs_model.Position(x, 0) for x in range(_SRS_MAP_WIDTH)]
-    return [srs_model.Position(0, y) for y in range(_SRS_MAP_HEIGHT)]
-
-
-def _has_floor_square(
-    cells: Sequence[Sequence[srs_model.SrsCell]],
-    position: srs_model.Position,
-) -> bool:
-    for min_x in range(position.x - 1, position.x + 1):
-        for min_y in range(position.y - 1, position.y + 1):
-            if min_x < 0 or min_y < 0:
-                continue
-            if min_x + 1 >= _SRS_MAP_WIDTH or min_y + 1 >= _SRS_MAP_HEIGHT:
-                continue
-            square = (
-                cells[min_y][min_x],
-                cells[min_y][min_x + 1],
-                cells[min_y + 1][min_x],
-                cells[min_y + 1][min_x + 1],
-            )
-            if all(cell.terrain is srs_model.SrsTerrainType.FLOOR for cell in square):
-                return True
-    return False
-
-
-def _make_floor_rows(
-    warp_flags: dict[srs_model.Position, frozenset[srs_model.Direction]],
-    *,
-    object_positions: Mapping[srs_model.Position, str],
-) -> list[list[srs_model.SrsCell]]:
-    rows: list[list[srs_model.SrsCell]] = []
-    for y in range(_SRS_MAP_HEIGHT):
-        row: list[srs_model.SrsCell] = []
-        for x in range(_SRS_MAP_WIDTH):
-            position = srs_model.Position(x, y)
-            row.append(
-                srs_model.SrsCell(
-                    terrain=srs_model.SrsTerrainType.FLOOR,
-                    object_id=object_positions.get(position),
-                    warp_flags=warp_flags.get(position, frozenset()),
-                )
-            )
-        rows.append(row)
-    return rows
-
-
-def _observed_positions(
-    center: srs_model.Position,
-    sector_type: srs_model.SectorType,
-) -> frozenset[srs_model.Position]:
-    size = _NEBULA_SENSOR_SIZE if sector_type is srs_model.SectorType.NEBULA else _DEFAULT_SENSOR_SIZE
-    radius = size // 2
-    positions = set()
-    for dx in range(-radius, radius + 1):
-        for dy in range(-radius, radius + 1):
-            x = center.x + dx
-            y = center.y + dy
-            if 0 <= x < _SRS_MAP_WIDTH and 0 <= y < _SRS_MAP_HEIGHT:
-                positions.add(srs_model.Position(x, y))
-    return frozenset(positions)
+    if source is None:
+        return replace(generated, fuel=_DEFAULT_SRS_FUEL, max_fuel=_DEFAULT_SRS_MAX_FUEL)
+    return replace(generated, fuel=source.fuel, max_fuel=source.max_fuel,
+                   player_state=source.player_state)
 
 
 if __name__ == "__main__":

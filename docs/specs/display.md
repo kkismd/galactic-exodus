@@ -328,7 +328,7 @@ fallback contract:
 current summary rules:
 
 - sector type は `srs_state.descriptor.sector_type.value` を優先し、LRS-only では current cell symbol から `NORMAL` / `NEBULA` / `ASTEROID` / `GRAVITY` / `BASE` / `RESOURCE` / `START` / `HOME` / `UNKNOWN` へ変換する
-- sensor range は `SectorType.NEBULA` のとき `3x3`、それ以外は `5x5`
+- sensor range は現在位置の観測済み terrain に基づく観測サイズ（NEBULA terrain なら `3x3`、それ以外は `5x5`）を示す。現在 cell が未観測なら `-` とし、未観測の terrain を参照しない
 - combat summary は `combat_state.enemies` が空なら `COMBAT  none`
 - target enemy は `player_attack_target_id` を優先し、なければ `enemies.values()` の先頭を使う
 - reward summary は player cell 上の reward object を優先し、なければ最短マンハッタン距離の未消費 reward object を使う
