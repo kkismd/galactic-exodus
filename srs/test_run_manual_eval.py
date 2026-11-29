@@ -122,7 +122,7 @@ class SrsRunManualEvalTests(unittest.TestCase):
             lines[-2:],
             [
                 "turn 1: INTERACT accepted: STATION station-1 at SRS=(6,4)",
-                "turn 1: BASE station activated: full recovery complete",
+                "turn 1: BASE station activated reusable: fuel 2 -> 9, durability 91 -> 100, energy 2 -> 6, ammo 1 -> 6",
             ],
         )
 

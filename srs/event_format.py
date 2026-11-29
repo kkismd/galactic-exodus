@@ -141,7 +141,9 @@ def _format_object_consumed(payload: Mapping[str, Any]) -> str:
         choice = payload.get("selected_salvage_choice")
         if all(value is not None for value in (salvage_value, salvage_before, salvage_after, choice)):
             parts = [f"SALVAGE acquired: +{salvage_value} inventory, {salvage_before} -> {salvage_after}, choice={choice}"]
-            for key, label in (("durability", "durability"), ("energy", "energy"), ("photon_torpedo_ammo", "ammo")):
+            recovery = {"RECOVER_ENERGY": ("energy", "energy"), "RECOVER_PHOTON_TORPEDO_AMMO": ("photon_torpedo_ammo", "ammo")}.get(choice)
+            if recovery is not None:
+                key, label = recovery
                 delta = payload.get(f"{key}_delta")
                 after = payload.get(f"{key}_after")
                 if isinstance(delta, (int, float)) and delta > 0 and after is not None:
@@ -155,7 +157,17 @@ def _format_object_consumed(payload: Mapping[str, Any]) -> str:
 
 
 def _format_station_activated(payload: Mapping[str, Any]) -> list[str]:
-    lines = ["BASE station activated: full recovery complete"]
+    parts = ["BASE station"]
+    if payload.get("activated") is True:
+        parts.append("activated")
+    if payload.get("reusable") is True:
+        parts.append("reusable")
+    changes = []
+    for key, label in (("fuel", "fuel"), ("player_durability", "durability"), ("player_energy", "energy"), ("player_torpedo_ammo", "ammo")):
+        before, after = payload.get(f"{key}_before"), payload.get(f"{key}_after")
+        if before is not None and after is not None:
+            changes.append(f"{label} {before} -> {after}")
+    lines = [" ".join(parts) + (": " + ", ".join(changes) if changes else "")]
     applied_upgrade = payload.get("applied_upgrade")
     salvage_before = payload.get("salvage_before")
     salvage_after = payload.get("salvage_after")

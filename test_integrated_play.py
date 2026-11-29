@@ -523,9 +523,13 @@ class IntegratedPlayCliTests(unittest.TestCase):
             with self.subTest(object_type=object_type):
                 state = self._topology_fixture(position)
                 obj = next(o for o in state.srs_state.objects.values() if o.object_type == object_type)
-                player_pos = obj.position if object_type != srs_model.SrsObjectType.STATION else srs_model.Position(obj.position.x - 1, obj.position.y)
+                if object_type == srs_model.SrsObjectType.STATION:
+                    player_pos = next(p for p in (srs_model.Position(obj.position.x + dx, obj.position.y + dy) for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1))) if state.srs_state.actual_map.contains(p) and state.srs_state.actual_map.cell_at(p).terrain == srs_model.SrsTerrainType.FLOOR and state.srs_state.actual_map.cell_at(p).object_id is None)
+                else:
+                    player_pos = obj.position
                 player = replace(state.srs_state.player_state, durability=30, energy=2, photon_torpedo_ammo=1, salvage=4)
                 state.srs_state = replace(state.srs_state, player_position=player_pos, player_state=player, fuel=8, max_fuel=10, combat_state=srs_model.SrsCombatState(player=player))
+                state.srs_state = self._replace_srs_visibility(state.srs_state, obj.position)
                 before_lrs = copy.deepcopy(state.lrs_state)
                 with patch.object(srs_engine, "apply_srs_command", wraps=srs_engine.apply_srs_command) as apply:
                     result = integrated_play.execute_integrated_command(state, integrated_play.parse_integrated_command("INTERACT"))
@@ -537,6 +541,7 @@ class IntegratedPlayCliTests(unittest.TestCase):
                 self.assertEqual(state.lrs_state, before_lrs)
                 self.assertEqual(state.srs_state.player_position, player_pos)
                 self.assertEqual(state.srs_state.srs_turn, 1)
+                self.assertEqual(state.srs_state.combat_state.player, state.srs_state.player_state)
                 self.assertIn(obj.object_id, result.summary_lines[0])
                 if object_type == srs_model.SrsObjectType.STATION:
                     self.assertEqual(state.srs_state.fuel, 10)
@@ -544,17 +549,44 @@ class IntegratedPlayCliTests(unittest.TestCase):
                     self.assertEqual(state.srs_state.player_state.energy, 6)
                     self.assertEqual(state.srs_state.player_state.photon_torpedo_ammo, 6)
                     self.assertEqual(state.srs_state.player_state.salvage, 4)
+                    self.assertEqual(state.srs_state.player_state, replace(player, durability=100, energy=6, photon_torpedo_ammo=6))
                     self.assertIn(obj.object_id, state.srs_state.persistent_state.activated_object_ids)
+                    self.assertTrue(state.srs_state.objects[obj.object_id].activated)
+                    self.assertIn("activated reusable", result.summary_lines[-1])
                 else:
                     self.assertIn(obj.object_id, state.srs_state.persistent_state.consumed_object_ids)
+                    self.assertTrue(state.srs_state.objects[obj.object_id].consumed)
                     if object_type == srs_model.SrsObjectType.SALVAGE:
                         self.assertEqual(state.srs_state.player_state.salvage, 5)
                         self.assertEqual(state.srs_state.player_state.energy, 2)
+                        self.assertEqual(state.srs_state.player_state.durability, 30)
+                        self.assertEqual(state.srs_state.player_state.photon_torpedo_ammo, 1)
                         self.assertIn("+1 inventory, 4 -> 5, choice=STORE_ONLY", result.summary_lines[-1])
+                        rendered = integrated_play.render_integrated_response(state, result)
+                        self.assertIn("LAST    SALVAGE acquired", rendered)
+                        self.assertIn("SALVAGE=5", rendered)
+                        moved = next(p for p in (srs_model.Position(obj.position.x + dx, obj.position.y + dy) for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1))) if state.srs_state.actual_map.contains(p) and state.srs_state.actual_map.cell_at(p).terrain == srs_model.SrsTerrainType.FLOOR and state.srs_state.actual_map.cell_at(p).object_id is None)
+                        shown = render_display_map(replace(state.srs_state, player_position=moved)).splitlines()[8 - obj.position.y].split()
+                        self.assertEqual(shown[obj.position.x + 1], "s")
                     else:
                         self.assertIn("fuel +2 -> 10", result.summary_lines[-1])
+                if object_type == srs_model.SrsObjectType.STATION:
+                    damaged = replace(state.srs_state.player_state, durability=40, energy=1, photon_torpedo_ammo=2)
+                    state.srs_state = replace(state.srs_state, fuel=3, player_state=damaged, combat_state=replace(state.srs_state.combat_state, player=damaged))
+                before_again = state.srs_state
                 again = integrated_play.execute_integrated_command(state, integrated_play.parse_integrated_command("INTERACT"))
                 self.assertEqual(again.accepted, object_type == srs_model.SrsObjectType.STATION)
+                if object_type == srs_model.SrsObjectType.STATION:
+                    self.assertEqual(state.srs_state.srs_turn, 2)
+                    self.assertEqual((state.srs_state.fuel, state.srs_state.player_state.durability, state.srs_state.player_state.energy, state.srs_state.player_state.photon_torpedo_ammo, state.srs_state.player_state.salvage), (10, 100, 6, 6, 4))
+                    self.assertEqual(state.srs_state.player_state, state.srs_state.combat_state.player)
+                    self.assertEqual(state.srs_state.player_state, replace(player, durability=100, energy=6, photon_torpedo_ammo=6))
+                    self.assertTrue(state.srs_state.objects[obj.object_id].activated)
+                    self.assertIn(obj.object_id, state.srs_state.persistent_state.activated_object_ids)
+                    self.assertIn("activated reusable", again.summary_lines[-1])
+                else:
+                    self.assertEqual(state.srs_state, before_again)
+                    self.assertIn("already consumed", again.summary_lines[0])
 
     def test_interact_candidate_order_and_consumed_no_fallback(self) -> None:
         state = self._topology_fixture((3, 4))
@@ -595,6 +627,19 @@ class IntegratedPlayCliTests(unittest.TestCase):
         apply.assert_not_called()
         self.assertFalse(result.accepted)
         self.assertIn("SRS=(5,5)", result.summary_lines[0])
+
+    def test_non_targets_and_distant_pickups_are_excluded(self) -> None:
+        center = srs_model.Position(4, 4)
+        for object_type, position in ((srs_model.SrsObjectType.STAR, srs_model.Position(3, 4)), (srs_model.SrsObjectType.PLANET, srs_model.Position(3, 4)), (srs_model.SrsObjectType.RESOURCE_CACHE, srs_model.Position(5, 4)), (srs_model.SrsObjectType.SALVAGE, srs_model.Position(4, 5)), (srs_model.SrsObjectType.STATION, srs_model.Position(5, 5))):
+            with self.subTest(object_type=object_type):
+                state = self._topology_fixture((3, 4))
+                obj = srs_model.SrsObjectState("target", object_type, position)
+                state.srs_state = self._with_test_objects(state.srs_state, [obj], center)
+                self.assertIsNone(integrated_play._find_interaction_target_object_id(state.srs_state))
+                with patch.object(srs_engine, "apply_srs_command") as apply:
+                    result = integrated_play.execute_integrated_command(state, integrated_play.parse_integrated_command("INTERACT"))
+                self.assertFalse(result.accepted)
+                apply.assert_not_called()
 
     def test_enemy_drop_salvage_uses_payload_value(self) -> None:
         for tier, value in (("TIER3", 2), ("TIER4", 3)):
@@ -935,4 +980,8 @@ class IntegratedPlayCliTests(unittest.TestCase):
             cells[obj.position.y][obj.position.x] = replace(cells[obj.position.y][obj.position.x], terrain=srs_model.SrsTerrainType.FLOOR, object_id=obj.object_id)
         actual_map = replace(sector.actual_map, cells=tuple(tuple(row) for row in cells))
         known = replace(sector.known_state, known_cells={p: actual_map.cell_at(p) for p in sector.known_state.known_cells})
-        return replace(sector, actual_map=actual_map, known_state=known, objects={obj.object_id: obj for obj in objects}, player_position=player_position)
+        persistent = replace(sector.persistent_state,
+            celestial_body_positions={obj.object_id: obj.position for obj in objects if obj.object_type in (srs_model.SrsObjectType.STAR, srs_model.SrsObjectType.PLANET)},
+            consumed_object_ids=frozenset(obj.object_id for obj in objects if obj.consumed),
+            activated_object_ids=frozenset(obj.object_id for obj in objects if obj.activated))
+        return replace(sector, actual_map=actual_map, known_state=known, persistent_state=persistent, objects={obj.object_id: obj for obj in objects}, player_position=player_position)

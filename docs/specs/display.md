@@ -484,7 +484,7 @@ resource / salvage / station 系で current implementation に存在する追加
 - STATION は STATION_ACTIVATED の回復結果・activated / reusable と、適用された場合のみupgrade結果を既存payloadに従って表示する。
 - 不足payloadからゲーム結果を推測しない。利用できるfieldによる簡潔なfallbackを許容する。表示処理は状態を変更せず、未知のeventで停止しない。
 
-これは正本の表示契約であり、現行formatterの+1固定・旧durability回復表示およびそれを固定する合成テストは #6 で修正する。interaction結果の具体文言は #6、全event sequenceの表示整備は #8 で扱う。event schema・fixtureのゲーム効果をここで変更しない。
+このinteraction結果表示は #6 で実装済み。全event sequenceの表示整備は #8 で扱う。event schema・fixtureのゲーム効果は変更しない。
 
 ## 16. event formatter入力と出力責任
 
