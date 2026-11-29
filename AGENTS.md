@@ -67,4 +67,4 @@ python integrated_play.py --seed 42
 
 最後のコマンドは統合CLIの手動確認用。必要に応じて README のfixture runner・再現コマンドを利用する。README記載のRust側チェックは対象変更・CI要件に応じて確認する。変更契約ごとの検証を設計し、単に既存テストが通るだけで新契約の充足を判断しない。実行結果と未実行理由をPRに記録する。
 
-ChatGPTプロジェクト用の入口は [project-instruction.md](project-instruction.md)。
+ChatGPTプロジェクト用の入口は [docs/project-instructions.md](docs/project-instructions.md)。
