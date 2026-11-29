@@ -159,6 +159,14 @@ PLAYER_MOVEMENT -> PLAYER_ATTACK -> ENEMY_ACTION -> PLAYER_MOVEMENT
 - 最後の enemy が `enemies` から除去されると `enemy_presence` は `false` になる
 - 現行実装は、`enemy_presence = false` の空 `combat_state` を維持し、`COMBAT_STEP` 中に自動で `None` へ置き換えない
 
+### 完成版統合CLIの戦闘移動（#55）
+
+2026-11-29承認。旧CLIの戦闘中MOVE/WAIT一律禁止を変更し、当初の player movement → player attack → enemy action のcycleを復元する。`PLAYER_MOVEMENT` に対応するCLIの `COMBAT_MOVEMENT` で MOVE/WAITを受理し、移動終了後に攻撃可能な表示対象があれば攻撃、なければ敵行動へ進む。遭遇を発生させた探索MOVE/WAITは当該turnの移動を完了済みとする。敵行動後に生存・敵残存なら次の移動フェイズ、敵0または船体破壊なら終了側のphaseを優先する。
+
+移動予算・地形・観測・SRS turn・TURN_ONLYは [srs_movement.md](srs_movement.md) に従い、追加遭遇抽選なし。combat_turnとenergy回復の既存敵行動境界を維持する。CLI phase・入力契約は [integrated_cli.md](integrated_cli.md#cli-phase-model) を正本とする。
+
+現行単体engineの `COMBAT_STEP` と上記§3のphase advanceは既存実装・fixtureの回帰契約として維持。完成版の移動解決との接続、target選択、衝突、失敗時保証は #7 着手前に具体化し、必要なengine変更は独立issueで管理する。武器・敵行動・数値は #55 で変更しない。
+
 ## 4. コマンド契約
 
 戦闘では `SrsCommand(command_type="COMBAT_STEP", ...)` を用いる。

@@ -81,7 +81,7 @@ CLI command surface:
 | Command | 意味 | LRS position change | SRS position change |
 |---|---|---:|---:|
 | `MOVE <route>` | SRS内route移動 | no | yes, if accepted |
-| `WAIT` | 探索中に移動せずSRS turnを進める | no | no |
+| `WAIT` | 探索・戦闘移動フェイズで移動せずSRS turnを進める | no | no |
 | `INTERACT` | SRS object interaction | no | no |
 | `EXIT <dir>` | SRSから隣接LRS sectorへ移動 | yes, if accepted | yes, new sector entry |
 | `ATTACK <target_id>` | combat player action | no | no |
@@ -161,7 +161,7 @@ SRS turn change = no
 ```
 
 HELPは、現在phaseで使用可能なcommandを案内する。
-exploration phaseでは canonical commandとして `MOVE <route>` を案内する。
+EXPLORATION / COMBAT_MOVEMENT では canonical commandとして `MOVE <route>` と `WAIT` を案内する（実装は #7 / #37 の分担に従う）。
 `N/E/S/W` 単独commandは案内しない。
 combat phaseでは `ATTACK`, `SKIP`, `COUNTER`, `DEFEND` など、現在phaseで受理可能なcommandを案内する。
 
@@ -275,10 +275,10 @@ invalid directionを含む場合はrejectし、LRS / SRS positionを変更しな
 
 ### WAIT
 
-`WAIT` は、exploration phaseで移動せずにSRS turnを進めるcommandである。
+`WAIT` は、EXPLORATION または COMBAT_MOVEMENT で移動せずに移動フェイズを終了し、SRS turnを進めるcommandである（#55）。
 
 ```text
-accepted = true, only in EXPLORATION
+accepted = true, only in EXPLORATION or COMBAT_MOVEMENT
 LRS position change = no
 SRS position change = no
 SRS turn advances = yes
@@ -286,7 +286,7 @@ encounter roll = yes, when enemy_presence is false
 ```
 
 `WAIT` は「移動フェイズを任意に終了する」ための明示commandであり、movement_powerを消費しない。
-ただし、SRS turnを進めるため、enemy_presenceがない場合は通常どおりencounter判定の対象となる。
+探索中は通常どおりencounter判定の対象となる。戦闘中は追加encounter抽選を行わず、攻撃または敵行動へ進む。
 
 ### standalone direction token
 
@@ -336,16 +336,17 @@ COMMAND rejected: use MOVE <route> for SRS movement
 
 integrated CLI は、入力modeを増やさず、内部状態としてCLI phaseを持つ。
 
-初期整理では、少なくとも次のphaseを定義する。
+完成版は次のphaseを定義する。#55（2026-11-29ユーザー承認）で戦闘移動フェイズを復元し、旧kkismd/tbx#1281 / #1346の一律MOVE/WAIT禁止を変更する。
 
 ```text
 EXPLORATION
+COMBAT_MOVEMENT
 COMBAT_PLAYER_ACTION
 COMBAT_REACTION
 GAME_OVER
 ```
 
-必要なら詳細phaseとして、後続で次を分ける。
+必要なら内部処理の詳細phaseとして、後続で次を分ける。
 
 ```text
 SRS_MOVEMENT_PHASE
@@ -355,21 +356,21 @@ SRS_ENEMY_ACTION_PHASE
 
 phase別のcommand availabilityは次を基本とする。
 
-| Command | EXPLORATION | COMBAT_PLAYER_ACTION | COMBAT_REACTION | GAME_OVER |
-|---|---:|---:|---:|---:|
-| `MOVE <route>` | yes | no | no | no |
-| `WAIT` | yes | no | no | no |
-| `INTERACT` | yes | no | no | no |
-| `EXIT <dir>` | yes | no | no | no |
-| `ATTACK <target_id>` | no | yes | no | no |
-| `ATTACK <weapon> <target_id>` | no | optional | no | no |
-| `SKIP` | no | yes | no | no |
-| `COUNTER` | no | no | yes | no |
-| `DEFEND` | no | no | yes | no |
-| `LOOK` | yes | yes | yes | no |
-| `STATUS` | yes | yes | yes | no |
-| `HELP` | yes | yes | yes | no |
-| `Q` / `QUIT` | yes | yes | yes | yes |
+| Command | EXPLORATION | COMBAT_MOVEMENT | COMBAT_PLAYER_ACTION | COMBAT_REACTION | GAME_OVER |
+|---|---:|---:|---:|---:|---:|
+| `MOVE <route>` | yes | yes | no | no | no |
+| `WAIT` | yes | yes | no | no | no |
+| `INTERACT` | yes | no | no | no | no |
+| `EXIT <dir>` | yes | no | no | no | no |
+| `ATTACK <target_id>` | no | no | yes | no | no |
+| `ATTACK <weapon> <target_id>` | no | no | optional | no | no |
+| `SKIP` | no | no | yes | no | no |
+| `COUNTER` | no | no | no | yes | no |
+| `DEFEND` | no | no | no | yes | no |
+| `LOOK` | yes | yes | yes | yes | no |
+| `STATUS` | yes | yes | yes | yes | no |
+| `HELP` | yes | yes | yes | yes | no |
+| `Q` / `QUIT` | yes | yes | yes | yes | yes |
 
 phaseに合わないcommandはrejectし、LRS / SRS positionとSRS turnを進めない。
 
@@ -424,7 +425,7 @@ TARGETS panel / combat summaryは map 上の `e1` / `e2` を補助説明する�
 
 ## combat phase command loop
 
-敵エンカウンターは、新しい入力modeではなく、SRS commandの結果として `COMBAT_PLAYER_ACTION` へ遷移するeventとして扱う。
+敵エンカウンターは、新しい入力modeではなく、SRS commandの結果として戦闘へ遷移するeventとして扱う。遭遇を発生させた探索MOVE/WAITで当該turnの移動は完了しているため、同じturnの移動を繰り返さず攻撃可能対象の有無に応じて攻撃または敵行動へ進む。
 
 ```text
 EXPLORATION
@@ -432,13 +433,13 @@ EXPLORATION
     -> movement resolved
     -> encounter roll if enemy_presence is false
     -> no encounter: EXPLORATION
-    -> encounter: COMBAT_PLAYER_ACTION
+    -> encounter: COMBAT_PLAYER_ACTION if attackable target exists, otherwise COMBAT_REACTION
 
   WAIT
     -> SRS turn advances
     -> encounter roll if enemy_presence is false
     -> no encounter: EXPLORATION
-    -> encounter: COMBAT_PLAYER_ACTION
+    -> encounter: COMBAT_PLAYER_ACTION if attackable target exists, otherwise COMBAT_REACTION
 
   INTERACT
     -> interaction resolved
@@ -449,8 +450,17 @@ EXPLORATION
     -> EXPLORATION in next sector
 ```
 
-combat中は `MOVE`, `WAIT`, `INTERACT`, `EXIT` は受理しない。
-特に `EXIT <dir>` は SRS engine側でも `combat_state.enemy_presence` によりrejectされる。
+戦闘中の `MOVE` / `WAIT` は COMBAT_MOVEMENT のみ受理する。全戦闘phaseで `INTERACT` / `EXIT` は受理しない。特に `EXIT <dir>` は SRS engine側でも `combat_state.enemy_presence` によりrejectされる。
+
+### COMBAT_MOVEMENT（#55）
+
+engineの `PLAYER_MOVEMENT` に対応する入力phase。敵行動の解決後、敵が残りプレイヤーが生存していればこのphaseへ戻る。
+
+- `MOVE <route>` / `WAIT` で移動フェイズを終了する。既存の移動予算・地形・観測・accepted/STOP_BEFOREと1 SRS turn計上・TURN_ONLYを用いる。未使用予算は持ち越さない。rejectはphase・状態・turnを変更しない。
+- 移動後、表示され攻撃可能な対象があれば COMBAT_PLAYER_ACTION、なければ COMBAT_REACTION に進む。射程・LOS・武器資源・敵行動の判定はengineに委譲し、CLIで再計算しない。
+- 戦闘中は追加遭遇抽選を行わず、SRS移動で燃料を消費しない。攻撃・reaction入力で同じSRS turnを二重計上しない。combat_turnとenergy回復は既存敵行動解決の境界を維持する。
+- 敵が0体ならEXPLORATION、船体破壊ならGAME_OVERを優先する。詳細な終了処理は [gameplay.md](gameplay.md)（#19）。
+- 採用済みのゲーム方針であり、現行統合CLIへの実装は未完了。MOVE/WAITとphase advanceの原子的接続、target選択、敵占有cellの衝突、非表示enemyのreaction/情報境界、初回遭遇handoff、engine/CLI責務は #7 の着手前に具体化・正本反映する。既存単体engine/fixtureの動作はこの文書変更だけでは変更しない。
 
 ### COMBAT_PLAYER_ACTION
 
@@ -531,9 +541,10 @@ enemy攻撃への非反撃は `DEFEND` に寄せる。
 
 ```text
 WAIT:
-  exploration phase command
-  movement phaseを行わずにSRS turnを進める
+  EXPLORATION / COMBAT_MOVEMENT command
+  移動せずに移動フェイズを終了しSRS turnを進める
   enemy_presence が false の場合、通常どおり encounter判定対象
+  enemy_presence が true の場合、追加encounterなしで攻撃または敵行動へ
 
 SKIP:
   combat player attack phase command
@@ -548,6 +559,12 @@ SKIP:
 combat phaseの状態遷移は次を基本とする。
 
 ```text
+COMBAT_MOVEMENT
+  MOVE <route> / WAIT
+    -> movement phase resolved
+    -> attackable visible target exists: COMBAT_PLAYER_ACTION
+    -> no attackable visible target: COMBAT_REACTION
+
 COMBAT_PLAYER_ACTION
   ATTACK <target_id>
     -> enemy destroyed: enemy removed
@@ -562,11 +579,11 @@ COMBAT_REACTION
   COUNTER
     -> if available: phaser counterattack
     -> if unavailable: DEFEND fallback
-    -> next enemy attack or COMBAT_PLAYER_ACTION / EXPLORATION
+    -> next enemy attack or COMBAT_MOVEMENT / EXPLORATION / GAME_OVER
 
   DEFEND
     -> reduced incoming damage
-    -> next enemy attack or COMBAT_PLAYER_ACTION / EXPLORATION
+    -> next enemy attack or COMBAT_MOVEMENT / EXPLORATION / GAME_OVER
 
 GAME_OVER
   Q / QUIT
