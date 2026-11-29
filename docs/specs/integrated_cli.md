@@ -557,7 +557,7 @@ combat計算本体、enemy行動順、damage計算、resource消費、enemy撃�
 
 ## 初期状態
 
-新規game開始時の minimal integrated SRS は、internal coordinate `(0,0)` から開始する。
+新規game開始時の generated SRS は、internal coordinate `(0,0)` から開始する。
 
 ```text
 internal = Position(0, 0)
@@ -572,6 +572,8 @@ entry from E -> internal (8,4)
 entry from S -> internal (4,0)
 entry from W -> internal (0,4)
 ```
+
+actual LRS cellsとrift_edgesからdescriptorを構築し、board外・RIFT・openを独立した方向集合に分類する。`known_routes` は生成や通行判定に使用しない。sector IDは `lrs-{x}-{y}`、seedはeffective seedである。生成後に正本の観測APIを適用する。新規fuelは16/16で、EXIT時はfuel、max_fuel、player combat stateを保持する。新sectorのturnは0、combat stateはNoneとなる。生成失敗時はエラーを伝播し、遷移元の状態を保持する。再訪時の永続復元と共有燃料・EXIT費用の完成版は後続で扱う。
 
 ## EXIT command
 
@@ -592,13 +594,13 @@ SRS外周の `warp_flags` と LRS側の移動可能性を両方確認する。
 | 現在cellにmatching `warp_flags` がある | implemented | `srs_engine.apply_srs_command(... WARP_EXIT ...)` が確認する。 |
 | SRS descriptor上の許可されたexitである | implemented in SRS engine | `WARP_EXIT` 側が `descriptor.allowed_exit_edges` にない方向をrejectする。 |
 | LRS destinationがboard内にある | implemented | `_exit_destination()` 後に `lrs_engine.is_inside_board()` を確認する。 |
-| known RIFT edgeではない | implemented | `known_routes[edge] == ROUTE_RIFT` をrejectする。 |
+| actual RIFT edgeではない | implemented | `actual_map.rift_edges` を正本とする。 |
 | accepted時にLRS positionを更新する | implemented | `_apply_lrs_exit_move()` がplayer_position, visited_cells, known_routes, turn_count, path, reveal, game_statusを更新する。 |
-| accepted時に新しいSRS sectorへ入る | implemented minimal | `_create_minimal_srs_for_sector()` でminimal SRSを再作成する。 |
+| accepted時に新しいSRS sectorへ入る | implemented | `create_sector()` と初期観測で生成する。 |
 | combat中またはenemy presence中はexit不可 | partial | SRS engineの `WARP_EXIT` は `combat_state.enemy_presence` をrejectする。integrated minimal SRSは通常combat_stateなし。 |
 | fuel / durability / resource制約 | deferred | integrated CLIのminimal prototypeではEXIT時のfuel消費・durability制約は扱わない。 |
-| full generated SRS mapとの統合 | deferred | 現行integrated CLIはminimal all-FLOOR SRSを作る。full `create_sector()` 統合は後続。 |
-| LRS board外縁方向をSRS generation時点でwarp禁止にする | deferred / #1264 | 現行minimal SRSは全edgeへwarp candidateを付与し、EXIT時にboard外をrejectする。 |
+| full generated SRS mapとの統合 | implemented | actual LRS sectorからdescriptorを構築する。 |
+| LRS board外縁方向をSRS generation時点でwarp禁止にする | implemented | descriptorのboard edgeに分類する。 |
 
 ## EXIT rejected outcomes
 
@@ -632,10 +634,10 @@ REJECTED_ENEMY_PRESENCE
 3. SRS側でrejectされた場合、integrated commandもrejectする
 4. LRS destinationを計算する
 5. destinationがboard外ならrejectする
-6. known RIFT edgeならrejectする
-7. LRS stateを移動更新する
-8. destination sector symbolに応じてminimal SRSを作り直す
-9. opposite directionをentry directionとして、新SRSのplayer entry positionを決める
+6. actual RIFT edgeならrejectする
+7. destination descriptorをactual mapから構築し、opposite directionをentry directionとする
+8. create_sectorと初期観測を実行し、fuel / max_fuel / player_stateを引き継ぐ
+9. コピーしたLRS stateの移動更新が成功した後、LRS / SRSを確定する
 10. RESULT summaryを返す
 ```
 
@@ -655,8 +657,6 @@ REJECTED_ENEMY_PRESENCE
 - EXIT時のLRS fuel消費
 - EXIT時のdurability / ship status制約
 - full combat phaseとintegrated CLI command loopの実装統合
-- full `srs/generate.py:create_sector()` との接続
-- LRS board外縁情報をSRS generationへ渡す設計
 - SRS engine側reject outcomeをintegrated CLI summaryへ詳細反映すること
 ```
 

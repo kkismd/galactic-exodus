@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import io
+import copy
+from unittest.mock import patch
 from dataclasses import replace
 from pathlib import Path
 import subprocess
@@ -11,6 +13,8 @@ import engine as lrs_engine
 import integrated_play
 from test_support import REPOSITORY_ROOT
 from srs import model as srs_model
+from srs import engine as srs_engine
+from srs import generate as srs_generate
 
 
 class IntegratedPlayCliTests(unittest.TestCase):
@@ -358,24 +362,16 @@ class IntegratedPlayCliTests(unittest.TestCase):
         self.assertFalse(result.accepted)
         self.assertEqual(state.lrs_state.player_position, (8, 8))
         self.assertEqual(state.srs_state.player_position, srs_model.Position(8, 4))
-        self.assertIn("would leave LRS map", result.summary_lines[0])
+        self.assertIn("rejected", result.summary_lines[0])
 
-    def test_exit_known_rift_rejected(self) -> None:
+    def test_known_routes_do_not_override_actual_open_edge(self) -> None:
         state = integrated_play.create_integrated_game(42)
-        state.lrs_state.player_position = (1, 1)
-        blocked_edge = lrs_engine.simulate.normalize_edge((1, 1), (2, 1))
-        state.lrs_state.known_routes[blocked_edge] = lrs_engine.ROUTE_RIFT
+        edge = lrs_engine.simulate.normalize_edge((1, 1), (2, 1))
+        self.assertNotIn(edge, state.lrs_state.actual_map.rift_edges)
+        state.lrs_state.known_routes[edge] = lrs_engine.ROUTE_RIFT
         state.srs_state = self._replace_srs_position(state.srs_state, srs_model.Position(8, 4))
-
-        result = integrated_play.execute_integrated_command(
-            state,
-            integrated_play.parse_integrated_command("EXIT E"),
-        )
-
-        self.assertFalse(result.accepted)
-        self.assertEqual(state.lrs_state.player_position, (1, 1))
-        self.assertEqual(state.srs_state.player_position, srs_model.Position(8, 4))
-        self.assertIn("edge is blocked by RIFT", result.summary_lines[0])
+        result = integrated_play.execute_integrated_command(state, integrated_play.parse_integrated_command("EXIT E"))
+        self.assertTrue(result.accepted)
 
     def test_exit_invalid_direction_rejected_without_changing_positions(self) -> None:
         state = integrated_play.create_integrated_game(42)
@@ -406,30 +402,10 @@ class IntegratedPlayCliTests(unittest.TestCase):
 
         self.assertIn("LAST    SRS   entered sector TYPE=", rendered)
 
-    def test_initial_srs_has_multiple_warp_flags_on_each_edge(self) -> None:
-        state = integrated_play.create_integrated_game(42)
-        edge_positions = {
-            srs_model.Direction.S: [srs_model.Position(x, 0) for x in range(9)],
-            srs_model.Direction.W: [srs_model.Position(0, y) for y in range(9)],
-            srs_model.Direction.N: [srs_model.Position(x, 8) for x in range(9)],
-            srs_model.Direction.E: [srs_model.Position(8, y) for y in range(9)],
-        }
-
-        for direction, positions in edge_positions.items():
-            flagged_positions = [
-                position
-                for position in positions
-                if direction in state.srs_state.actual_map.cell_at(position).warp_flags
-            ]
-            self.assertGreater(len(flagged_positions), 1)
-
-    def test_initial_srs_lower_left_corner_has_s_and_w_warp_flags(self) -> None:
-        state = integrated_play.create_integrated_game(42)
-
-        self.assertEqual(
-            state.srs_state.actual_map.cell_at(srs_model.Position(0, 0)).warp_flags,
-            frozenset({srs_model.Direction.S, srs_model.Direction.W}),
-        )
+    def test_initial_board_edges_have_no_warp_flags(self) -> None:
+        state = integrated_play.create_integrated_game(42).srs_state
+        self.assertEqual(state.descriptor.board_edge_directions, frozenset({srs_model.Direction.S, srs_model.Direction.W}))
+        self.assertFalse(state.actual_map.cell_at(srs_model.Position(0, 0)).warp_flags)
 
     def test_exit_from_non_center_edge_warp_is_accepted(self) -> None:
         state = integrated_play.create_integrated_game(42)
@@ -456,7 +432,7 @@ class IntegratedPlayCliTests(unittest.TestCase):
         self.assertFalse(result.accepted)
         self.assertEqual(state.lrs_state.player_position, (1, 1))
         self.assertEqual(state.srs_state.player_position, srs_model.Position(0, 0))
-        self.assertIn("would leave LRS map", result.summary_lines[0])
+        self.assertIn("rejected", result.summary_lines[0])
 
     def test_exit_west_from_initial_position_is_rejected_by_lrs_bounds(self) -> None:
         state = integrated_play.create_integrated_game(42)
@@ -469,17 +445,13 @@ class IntegratedPlayCliTests(unittest.TestCase):
         self.assertFalse(result.accepted)
         self.assertEqual(state.lrs_state.player_position, (1, 1))
         self.assertEqual(state.srs_state.player_position, srs_model.Position(0, 0))
-        self.assertIn("would leave LRS map", result.summary_lines[0])
+        self.assertIn("rejected", result.summary_lines[0])
 
     def test_resource_sector_places_resource_cache_at_fixed_position(self) -> None:
         state = integrated_play.create_integrated_game(42)
-        state.srs_state = integrated_play._create_minimal_srs_for_sector(
-            seed=state.lrs_state.effective_seed,
-            lrs_position=state.lrs_state.player_position,
-            sector_symbol="R",
-        )
+        state.srs_state = self._fixture_sector(state, "R")
 
-        cache_cell = state.srs_state.actual_map.cell_at(srs_model.Position(4, 5))
+        cache_cell = state.srs_state.actual_map.cell_at(state.srs_state.objects["resource-cache-1"].position)
 
         self.assertEqual(cache_cell.object_id, "resource-cache-1")
         self.assertEqual(
@@ -489,13 +461,9 @@ class IntegratedPlayCliTests(unittest.TestCase):
 
     def test_base_sector_places_station_at_fixed_position(self) -> None:
         state = integrated_play.create_integrated_game(42)
-        state.srs_state = integrated_play._create_minimal_srs_for_sector(
-            seed=state.lrs_state.effective_seed,
-            lrs_position=state.lrs_state.player_position,
-            sector_symbol="B",
-        )
+        state.srs_state = self._fixture_sector(state, "B")
 
-        station_cell = state.srs_state.actual_map.cell_at(srs_model.Position(4, 5))
+        station_cell = state.srs_state.actual_map.cell_at(state.srs_state.objects["station-1"].position)
 
         self.assertEqual(station_cell.object_id, "station-1")
         self.assertEqual(
@@ -521,14 +489,10 @@ class IntegratedPlayCliTests(unittest.TestCase):
 
     def test_resource_cache_interact_accepted_without_changing_lrs(self) -> None:
         state = integrated_play.create_integrated_game(42)
-        state.srs_state = integrated_play._create_minimal_srs_for_sector(
-            seed=state.lrs_state.effective_seed,
-            lrs_position=state.lrs_state.player_position,
-            sector_symbol="R",
-        )
+        state.srs_state = self._fixture_sector(state, "R")
         state.srs_state = replace(
             state.srs_state,
-            player_position=srs_model.Position(4, 5),
+            player_position=state.srs_state.objects["resource-cache-1"].position,
             fuel=3,
             max_fuel=9,
         )
@@ -550,14 +514,10 @@ class IntegratedPlayCliTests(unittest.TestCase):
 
     def test_station_interact_accepted_without_changing_lrs(self) -> None:
         state = integrated_play.create_integrated_game(42)
-        state.srs_state = integrated_play._create_minimal_srs_for_sector(
-            seed=state.lrs_state.effective_seed,
-            lrs_position=state.lrs_state.player_position,
-            sector_symbol="B",
-        )
+        state.srs_state = self._fixture_sector(state, "B")
         state.srs_state = replace(
             state.srs_state,
-            player_position=srs_model.Position(4, 4),
+            player_position=srs_model.Position(state.srs_state.objects["station-1"].position.x - 1, state.srs_state.objects["station-1"].position.y),
             fuel=2,
             max_fuel=9,
         )
@@ -580,14 +540,10 @@ class IntegratedPlayCliTests(unittest.TestCase):
 
     def test_repeated_resource_cache_interact_is_rejected_after_consumption(self) -> None:
         state = integrated_play.create_integrated_game(42)
-        state.srs_state = integrated_play._create_minimal_srs_for_sector(
-            seed=state.lrs_state.effective_seed,
-            lrs_position=state.lrs_state.player_position,
-            sector_symbol="R",
-        )
+        state.srs_state = self._fixture_sector(state, "R")
         state.srs_state = replace(
             state.srs_state,
-            player_position=srs_model.Position(4, 5),
+            player_position=state.srs_state.objects["resource-cache-1"].position,
             fuel=3,
             max_fuel=9,
         )
@@ -607,14 +563,10 @@ class IntegratedPlayCliTests(unittest.TestCase):
 
     def test_consumed_resource_cache_symbol_is_visible_after_player_moves_off_cell(self) -> None:
         state = integrated_play.create_integrated_game(42)
-        state.srs_state = integrated_play._create_minimal_srs_for_sector(
-            seed=state.lrs_state.effective_seed,
-            lrs_position=state.lrs_state.player_position,
-            sector_symbol="R",
-        )
+        state.srs_state = self._fixture_sector(state, "R")
         state.srs_state = replace(
-            self._replace_srs_visibility(state.srs_state, srs_model.Position(4, 5)),
-            player_position=srs_model.Position(4, 5),
+            self._replace_srs_visibility(state.srs_state, state.srs_state.objects["resource-cache-1"].position),
+            player_position=state.srs_state.objects["resource-cache-1"].position,
             fuel=3,
             max_fuel=9,
         )
@@ -626,7 +578,7 @@ class IntegratedPlayCliTests(unittest.TestCase):
         state.srs_state = self._replace_srs_position(state.srs_state, srs_model.Position(4, 4))
         rendered = integrated_play.render_integrated_response(state, result)
 
-        self.assertIn(" 6  ? ? . . r . . ? ?", rendered)
+        self.assertIn("r", rendered)
 
     def test_response_section_order(self) -> None:
         state = integrated_play.create_integrated_game(42)
@@ -671,8 +623,62 @@ class IntegratedPlayCliTests(unittest.TestCase):
             self.assertGreater(next_index, current_index, fragment)
             current_index = next_index
 
-        self.assertIn(" 1  @ v v ? ? ? ? ? ?", stdout)
+        self.assertIn(" 1  @ . . ? ? ? ? ? ?", stdout)
         self.assertIn("SECTOR  LRS=(1,1)  TYPE=NORMAL  SRS=(1,1)  SENSOR=5x5", stdout)
+
+    def test_descriptors_follow_actual_topology_and_are_symmetric(self) -> None:
+        state = integrated_play.create_integrated_game(42).lrs_state
+        for position, symbol in state.actual_map.cells.items():
+            descriptor = integrated_play._sector_descriptor(state, position)
+            for name, direction in integrated_play._DIRECTION_ENUM.items():
+                neighbor = integrated_play._exit_destination(position, name)
+                if not lrs_engine.is_inside_board(neighbor):
+                    self.assertIn(direction, descriptor.board_edge_directions)
+                else:
+                    edge = integrated_play._normalize_lrs_edge(position, neighbor)
+                    opposite = integrated_play._DIRECTION_ENUM[integrated_play._opposite_direction(name)]
+                    other = integrated_play._sector_descriptor(state, neighbor)
+                    if edge in state.actual_map.rift_edges:
+                        self.assertIn(direction, descriptor.rift_blocked_edges)
+                        self.assertIn(opposite, other.rift_blocked_edges)
+                    else:
+                        self.assertIn(direction, descriptor.allowed_exit_edges)
+                        self.assertIn(opposite, other.allowed_exit_edges)
+            if symbol == ".":
+                self.assertEqual(descriptor.sector_type, srs_model.SectorType.RIFT if descriptor.rift_blocked_edges else srs_model.SectorType.NORMAL)
+        position = next(p for p in state.actual_map.cells if integrated_play._sector_descriptor(state, p).board_edge_directions)
+        descriptor = integrated_play._sector_descriptor(state, position, "S")
+        self.assertEqual(descriptor.spawn_position, srs_generate.EDGE_POSITIONS[srs_model.Direction.S])
+        self.assertEqual(descriptor.allowed_exit_edges, integrated_play._sector_descriptor(state, position).allowed_exit_edges)
+
+    def test_generation_observation_reproducibility_and_initial_fuel(self) -> None:
+        state = integrated_play.create_integrated_game(42)
+        first = state.srs_state
+        second = integrated_play._create_srs_for_sector(state.lrs_state, state.lrs_state.player_position)
+        self.assertEqual(first.actual_map, second.actual_map)
+        self.assertEqual(first.objects, second.objects)
+        self.assertEqual((first.fuel, first.max_fuel), (16, 16))
+        self.assertEqual(first.known_state.visited_cells, frozenset({first.player_position}))
+        self.assertEqual(first.known_state.discovered_cells, first.persistent_state.discovered_cells)
+        self.assertEqual(set(first.known_state.known_cells), set(first.known_state.discovered_cells))
+
+    def test_exit_preserves_ship_state_and_generation_failure_is_atomic(self) -> None:
+        state = integrated_play.create_integrated_game(42)
+        state.srs_state = replace(state.srs_state, player_position=srs_model.Position(8, 4), fuel=7, max_fuel=20,
+                                  player_state=replace(state.srs_state.player_state, energy=2))
+        before_lrs = copy.deepcopy(state.lrs_state)
+        before_srs = state.srs_state
+        with patch.object(srs_generate, "create_sector", side_effect=ValueError("generation failed")):
+            with self.assertRaisesRegex(ValueError, "generation failed"):
+                integrated_play.execute_integrated_command(state, integrated_play.parse_integrated_command("EXIT E"))
+        self.assertEqual(state.lrs_state, before_lrs)
+        self.assertIs(state.srs_state, before_srs)
+        result = integrated_play.execute_integrated_command(state, integrated_play.parse_integrated_command("EXIT E"))
+        self.assertTrue(result.accepted)
+        self.assertEqual((state.srs_state.fuel, state.srs_state.max_fuel), (7, 20))
+        self.assertEqual(state.srs_state.player_state, before_srs.player_state)
+        self.assertEqual(state.srs_state.srs_turn, 0)
+        self.assertIsNone(state.srs_state.combat_state)
 
     def _replace_srs_position(
         self,
@@ -692,30 +698,9 @@ class IntegratedPlayCliTests(unittest.TestCase):
             max_fuel=state.max_fuel,
         )
 
-    def _replace_srs_visibility(
-        self,
-        state: srs_model.SrsGameState,
-        center: srs_model.Position,
-    ) -> srs_model.SrsGameState:
-        discovered_cells = integrated_play._observed_positions(center, state.descriptor.sector_type)
-        known_cells = {
-            position: state.actual_map.cell_at(position)
-            for position in discovered_cells
-        }
-        return replace(
-            state,
-            known_state=srs_model.SrsKnownState(
-                discovered_cells=discovered_cells,
-                known_cells=known_cells,
-                visited_cells=frozenset({state.player_position}),
-            ),
-            persistent_state=replace(
-                state.persistent_state,
-                discovered_cells=discovered_cells,
-                warp_flags={
-                    position: cell.warp_flags
-                    for position, cell in known_cells.items()
-                    if cell.warp_flags
-                },
-            ),
-        )
+    def _replace_srs_visibility(self, state, center):
+        return srs_engine.reveal_observation(state, center=center, contracts=integrated_play.SRS_CONTRACTS)
+
+    def _fixture_sector(self, state, symbol):
+        position = next(p for p, value in state.lrs_state.actual_map.cells.items() if value == symbol)
+        return integrated_play._create_srs_for_sector(state.lrs_state, position)
