@@ -96,14 +96,17 @@ class CompactHudTests(unittest.TestCase):
         self.assertNotIn("Position(x=6, y=3)", rendered)
         self.assertNotIn("internal=", rendered)
 
-    def test_nebula_sensor_range_is_3x3(self) -> None:
-        nebula_state = replace(make_srs_state(sector_type=SectorType.NEBULA), player_position=Position(4, 4))
-        nebula_state = reveal_positions(nebula_state, _all_positions(nebula_state))
-        normal_state = replace(make_srs_state(sector_type=SectorType.NORMAL), player_position=Position(4, 4))
-        normal_state = reveal_positions(normal_state, _all_positions(normal_state))
-
-        self.assertIn("SENSOR=3x3", render_compact_hud(CompactHudContext(srs_state=nebula_state)))
-        self.assertIn("SENSOR=5x5", render_compact_hud(CompactHudContext(srs_state=normal_state)))
+    def test_sensor_range_uses_known_terrain_not_sector_profile(self) -> None:
+        position = Position(4, 4)
+        state = replace(make_srs_state(sector_type=SectorType.NEBULA), player_position=position)
+        self.assertIn("SENSOR=-", render_compact_hud(CompactHudContext(srs_state=state)))
+        state = reveal_positions(state, [position])
+        self.assertIn("SENSOR=5x5", render_compact_hud(CompactHudContext(srs_state=state)))
+        state = replace_cell_terrain(state, position, SrsTerrainType.NEBULA)
+        # Actual terrain alone must not disclose a change before it is observed.
+        self.assertIn("SENSOR=5x5", render_compact_hud(CompactHudContext(srs_state=state)))
+        state = reveal_positions(state, [position])
+        self.assertIn("SENSOR=3x3", render_compact_hud(CompactHudContext(srs_state=state)))
 
     def test_player_stats_and_combat_target_summary(self) -> None:
         player_state = SrsPlayerCombatState(

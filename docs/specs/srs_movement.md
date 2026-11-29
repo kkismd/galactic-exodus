@@ -214,9 +214,11 @@ SRSでは、playerの観測範囲に入ったcellを known_state に追加する
 baselineの観測サイズは次とする。
 
 ```text
-normal sector: 5x5
-NEBULA sector: 3x3
+center cell が NEBULA terrain: 3x3
+それ以外の terrain: 5x5
 ```
+
+サイズは sector type ではなく各観測 center の terrain に基づく。観測範囲は map 境界で切り詰める。
 
 複数step移動では、entered cellごとにobservationを更新する。
 そのため、長いrouteで通過した途中cellも観測centerになり得る。

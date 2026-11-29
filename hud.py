@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 import engine
+from srs import engine as srs_engine
+from srs.contracts import load_default_contracts
 from srs import model as srs_model
 from srs.render import to_display_position
 
+_SRS_CONTRACTS = load_default_contracts(Path(__file__).resolve().parent)
 
 _DIRECTION_ORDER = (
     srs_model.Direction.N,
@@ -152,9 +156,11 @@ def _srs_coordinate_text(state: srs_model.SrsGameState | None) -> str:
 def _sensor_range_text(state: srs_model.SrsGameState | None) -> str:
     if state is None:
         return "-"
-    if state.descriptor.sector_type is srs_model.SectorType.NEBULA:
-        return "3x3"
-    return "5x5"
+    cell = state.known_state.known_cells.get(state.player_position)
+    if cell is None:
+        return "-"
+    size = srs_engine.observation_size_for_terrain(cell.terrain, _SRS_CONTRACTS)
+    return f"{size}x{size}"
 
 
 def _cost_mode_text(context: CompactHudContext) -> str:

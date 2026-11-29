@@ -12,6 +12,8 @@ from typing import TextIO
 import engine as lrs_engine
 import integrated_play
 from test_support import REPOSITORY_ROOT
+from test_engine import filled_cells, make_actual_map, make_state as make_lrs_state
+from srs.render import render_display_map
 from srs import model as srs_model
 from srs import engine as srs_engine
 from srs import generate as srs_generate
@@ -349,20 +351,26 @@ class IntegratedPlayCliTests(unittest.TestCase):
         self.assertIn("SRS   entered sector TYPE=", result.summary_lines[2])
         self.assertIn("at SRS=(1,5)", result.summary_lines[2])
 
-    def test_exit_out_of_bounds_rejected(self) -> None:
-        state = integrated_play.create_integrated_game(42)
-        state.lrs_state.player_position = (8, 8)
-        state.srs_state = self._replace_srs_position(state.srs_state, srs_model.Position(8, 4))
-
-        result = integrated_play.execute_integrated_command(
-            state,
-            integrated_play.parse_integrated_command("EXIT E"),
-        )
-
+    def test_exit_out_of_bounds_rejected_by_source_warp_contract(self) -> None:
+        state = self._topology_fixture((8, 8))
+        state.srs_state = replace(state.srs_state, player_position=srs_model.Position(8, 4))
+        with patch.object(srs_generate, "create_sector") as generate:
+            result = integrated_play.execute_integrated_command(state, integrated_play.parse_integrated_command("EXIT E"))
         self.assertFalse(result.accepted)
-        self.assertEqual(state.lrs_state.player_position, (8, 8))
-        self.assertEqual(state.srs_state.player_position, srs_model.Position(8, 4))
-        self.assertIn("rejected", result.summary_lines[0])
+        self.assertIn("no E warp point", result.summary_lines[0])
+        self.assertIn(srs_model.Direction.E, state.srs_state.descriptor.board_edge_directions)
+        generate.assert_not_called()
+
+    def test_exit_bounds_defense_rejects_even_if_warp_engine_accepts(self) -> None:
+        state = self._topology_fixture((8, 8))
+        accepted = srs_model.SrsCommandResult(state=state.srs_state, events=(
+            srs_model.SrsTurnEvent(srs_turn=0, event_type=srs_engine.WARP_EXIT_ACCEPTED, payload={}),
+        ))
+        with patch.object(srs_engine, "apply_srs_command", return_value=accepted), patch.object(srs_generate, "create_sector") as generate:
+            result = integrated_play.execute_integrated_command(state, integrated_play.parse_integrated_command("EXIT E"))
+        self.assertFalse(result.accepted)
+        self.assertIn("would leave LRS map", result.summary_lines[0])
+        generate.assert_not_called()
 
     def test_known_routes_do_not_override_actual_open_edge(self) -> None:
         state = integrated_play.create_integrated_game(42)
@@ -432,7 +440,7 @@ class IntegratedPlayCliTests(unittest.TestCase):
         self.assertFalse(result.accepted)
         self.assertEqual(state.lrs_state.player_position, (1, 1))
         self.assertEqual(state.srs_state.player_position, srs_model.Position(0, 0))
-        self.assertIn("rejected", result.summary_lines[0])
+        self.assertIn("no S warp point", result.summary_lines[0])
 
     def test_exit_west_from_initial_position_is_rejected_by_lrs_bounds(self) -> None:
         state = integrated_play.create_integrated_game(42)
@@ -445,9 +453,9 @@ class IntegratedPlayCliTests(unittest.TestCase):
         self.assertFalse(result.accepted)
         self.assertEqual(state.lrs_state.player_position, (1, 1))
         self.assertEqual(state.srs_state.player_position, srs_model.Position(0, 0))
-        self.assertIn("rejected", result.summary_lines[0])
+        self.assertIn("no W warp point", result.summary_lines[0])
 
-    def test_resource_sector_places_resource_cache_at_fixed_position(self) -> None:
+    def test_resource_sector_places_resource_cache(self) -> None:
         state = integrated_play.create_integrated_game(42)
         state.srs_state = self._fixture_sector(state, "R")
 
@@ -459,7 +467,7 @@ class IntegratedPlayCliTests(unittest.TestCase):
             srs_model.SrsObjectType.RESOURCE_CACHE,
         )
 
-    def test_base_sector_places_station_at_fixed_position(self) -> None:
+    def test_base_sector_places_station(self) -> None:
         state = integrated_play.create_integrated_game(42)
         state.srs_state = self._fixture_sector(state, "B")
 
@@ -575,10 +583,16 @@ class IntegratedPlayCliTests(unittest.TestCase):
             state,
             integrated_play.parse_integrated_command("INTERACT"),
         )
-        state.srs_state = self._replace_srs_position(state.srs_state, srs_model.Position(4, 4))
-        rendered = integrated_play.render_integrated_response(state, result)
-
-        self.assertIn("r", rendered)
+        cache_position = state.srs_state.objects["resource-cache-1"].position
+        other = next(srs_model.Position(x, y) for y in range(9) for x in range(9)
+                     if srs_model.Position(x, y) != cache_position
+                     and state.srs_state.actual_map.cell_at(srs_model.Position(x, y)).terrain == srs_model.SrsTerrainType.FLOOR
+                     and state.srs_state.actual_map.cell_at(srs_model.Position(x, y)).object_id is None)
+        state.srs_state = self._replace_srs_position(state.srs_state, other)
+        rows = render_display_map(state.srs_state).splitlines()
+        cells = rows[8 - cache_position.y].split()
+        self.assertEqual(cells[0], str(cache_position.y + 1))
+        self.assertEqual(cells[cache_position.x + 1], "r")
 
     def test_response_section_order(self) -> None:
         state = integrated_play.create_integrated_game(42)
@@ -668,11 +682,13 @@ class IntegratedPlayCliTests(unittest.TestCase):
                                   player_state=replace(state.srs_state.player_state, energy=2))
         before_lrs = copy.deepcopy(state.lrs_state)
         before_srs = state.srs_state
+        before_summary = state.last_event_summary
         with patch.object(srs_generate, "create_sector", side_effect=ValueError("generation failed")):
             with self.assertRaisesRegex(ValueError, "generation failed"):
                 integrated_play.execute_integrated_command(state, integrated_play.parse_integrated_command("EXIT E"))
         self.assertEqual(state.lrs_state, before_lrs)
         self.assertIs(state.srs_state, before_srs)
+        self.assertEqual(state.last_event_summary, before_summary)
         result = integrated_play.execute_integrated_command(state, integrated_play.parse_integrated_command("EXIT E"))
         self.assertTrue(result.accepted)
         self.assertEqual((state.srs_state.fuel, state.srs_state.max_fuel), (7, 20))
@@ -680,23 +696,115 @@ class IntegratedPlayCliTests(unittest.TestCase):
         self.assertEqual(state.srs_state.srs_turn, 0)
         self.assertIsNone(state.srs_state.combat_state)
 
+    def test_actual_rift_rejected_despite_unknown_or_open_route(self) -> None:
+        edge = lrs_engine.simulate.normalize_edge((4, 4), (4, 5))
+        for known in (None, lrs_engine.ROUTE_OPEN):
+            for bypass_warp in (False, True):
+                with self.subTest(known=known, bypass_warp=bypass_warp):
+                    state = self._topology_fixture((4, 4))
+                    if known is not None:
+                        state.lrs_state.known_routes[edge] = known
+                    state.srs_state = replace(state.srs_state, player_position=srs_model.Position(4, 8), fuel=7)
+                    before_lrs = copy.deepcopy(state.lrs_state)
+                    before_srs = state.srs_state
+                    accepted = srs_model.SrsCommandResult(state=before_srs, events=(
+                        srs_model.SrsTurnEvent(srs_turn=0, event_type=srs_engine.WARP_EXIT_ACCEPTED, payload={}),
+                    ))
+                    with patch.object(srs_generate, "create_sector") as generate:
+                        if bypass_warp:
+                            with patch.object(srs_engine, "apply_srs_command", return_value=accepted):
+                                result = integrated_play.execute_integrated_command(state, integrated_play.parse_integrated_command("EXIT N"))
+                        else:
+                            result = integrated_play.execute_integrated_command(state, integrated_play.parse_integrated_command("EXIT N"))
+                    self.assertFalse(result.accepted)
+                    self.assertEqual(state.lrs_state, before_lrs)
+                    self.assertIs(state.srs_state, before_srs)
+                    generate.assert_not_called()
+                    self.assertIn("blocked by RIFT" if bypass_warp else "no N warp point", result.summary_lines[0])
+
+    def test_all_symbols_keep_profiles_with_rift_edges(self) -> None:
+        mapping = {"S": srs_model.SectorType.NORMAL, "H": srs_model.SectorType.NORMAL,
+                   "B": srs_model.SectorType.BASE, "R": srs_model.SectorType.RESOURCE,
+                   "N": srs_model.SectorType.NEBULA, "A": srs_model.SectorType.ASTEROID,
+                   "@": srs_model.SectorType.GRAVITY, ".": srs_model.SectorType.RIFT}
+        for symbol, expected in mapping.items():
+            with self.subTest(symbol=symbol):
+                state = self._topology_fixture((3, 3)).lrs_state
+                pos = next(p for p, cell in state.actual_map.cells.items() if cell == symbol)
+                neighbor = next(integrated_play._exit_destination(pos, d) for d in "NESW"
+                                if lrs_engine.is_inside_board(integrated_play._exit_destination(pos, d))
+                                and state.actual_map.cells[integrated_play._exit_destination(pos, d)] == ".")
+                state.actual_map = replace(state.actual_map, rift_edges=(integrated_play._normalize_lrs_edge(pos, neighbor),))
+                descriptor = integrated_play._sector_descriptor(state, pos)
+                self.assertEqual(descriptor.sector_type, expected)
+                self.assertTrue(descriptor.rift_blocked_edges)
+                ingress = next(iter(descriptor.allowed_exit_edges))
+                generated = integrated_play._create_srs_for_sector(state, pos, ingress.value)
+                self.assertEqual(generated.descriptor.sector_type, descriptor.sector_type)
+                self.assertEqual(generated.descriptor.rift_blocked_edges, descriptor.rift_blocked_edges)
+        state = self._topology_fixture((3, 3)).lrs_state
+        self.assertEqual(integrated_play._sector_descriptor(state, (3, 3)).sector_type, srs_model.SectorType.NORMAL)
+
+    def test_mixed_profile_entry_observation_and_hidden_rift(self) -> None:
+        for source, dest, expected, object_id in (((3, 4), (4, 4), srs_model.SectorType.BASE, "station-1"),
+                                                   ((5, 4), (6, 4), srs_model.SectorType.RESOURCE, "resource-cache-1"),
+                                                   ((3, 6), (4, 6), srs_model.SectorType.NEBULA, None)):
+            with self.subTest(destination=dest):
+                state = self._topology_fixture(source)
+                state.srs_state = replace(state.srs_state, player_position=srs_model.Position(8, 4))
+                result = integrated_play.execute_integrated_command(state, integrated_play.parse_integrated_command("EXIT E"))
+                self.assertTrue(result.accepted)
+                srs = state.srs_state
+                self.assertEqual(state.lrs_state.player_position, dest)
+                self.assertEqual(srs.descriptor.sector_type, expected)
+                self.assertEqual(srs.player_position, srs_generate.EDGE_POSITIONS[srs_model.Direction.W])
+                self.assertIn(srs_model.Direction.W, srs.descriptor.allowed_exit_edges)
+                self.assertIn(srs_model.Direction.W, srs.actual_map.cell_at(srs.player_position).warp_flags)
+                if object_id:
+                    self.assertIn(object_id, srs.objects)
+                self.assertEqual(srs.known_state.discovered_cells, srs_engine.observation_area(srs.actual_map, center=srs.player_position, size=5))
+                self.assertEqual(srs.known_state.discovered_cells, srs.persistent_state.discovered_cells)
+                self.assertEqual(srs.known_state.visited_cells, frozenset({srs.player_position}))
+                self.assertIn("SENSOR=5x5", integrated_play.render_integrated_response(state, result))
+                if object_id:
+                    self.assertIn(srs_model.Direction.N, srs.descriptor.rift_blocked_edges)
+                    edge = integrated_play._normalize_lrs_edge(dest, (dest[0], dest[1] + 1))
+                    self.assertNotIn(edge, state.lrs_state.known_routes)
+                    self.assertNotIn(srs_model.Position(4, 8), srs.known_state.discovered_cells)
+                    rendered = integrated_play.render_integrated_response(state, result)
+                    self.assertNotIn("blocked by RIFT", rendered)
+                    from display import render_lrs_border_light_map
+                    lrs_before = render_lrs_border_light_map(state.lrs_state)
+                    state.lrs_state.actual_map = replace(state.lrs_state.actual_map, rift_edges=())
+                    self.assertEqual(render_lrs_border_light_map(state.lrs_state), lrs_before)
+
+    def test_observation_failure_does_not_commit_transition(self) -> None:
+        state = self._topology_fixture((3, 4))
+        state.srs_state = replace(state.srs_state, player_position=srs_model.Position(8, 4))
+        before_lrs, before_srs, before_summary = copy.deepcopy(state.lrs_state), state.srs_state, state.last_event_summary
+        with patch.object(srs_engine, "reveal_observation", side_effect=ValueError("observation failed")):
+            with self.assertRaisesRegex(ValueError, "observation failed"):
+                integrated_play.execute_integrated_command(state, integrated_play.parse_integrated_command("EXIT E"))
+        self.assertEqual(state.lrs_state, before_lrs)
+        self.assertIs(state.srs_state, before_srs)
+        self.assertEqual(state.last_event_summary, before_summary)
+
+    def _topology_fixture(self, position):
+        cells = filled_cells()
+        cells.update({(4, 6): "N", (2, 6): "A", (6, 6): "@"})
+        edges = tuple(integrated_play._normalize_lrs_edge(a, b) for a, b in
+                      (((4, 4), (4, 5)), ((6, 4), (6, 5))))
+        actual = make_actual_map(cells=cells, base_position=(4, 4), resource_positions=((6, 4),), rift_edges=edges)
+        lrs = make_lrs_state(actual_map=actual, player_position=position)
+        srs = integrated_play._create_srs_for_sector(lrs, position)
+        return integrated_play.IntegratedGameState(lrs_state=lrs, srs_state=srs, last_event_summary="before")
+
     def _replace_srs_position(
         self,
         state: srs_model.SrsGameState,
         position: srs_model.Position,
     ) -> srs_model.SrsGameState:
-        return srs_model.SrsGameState(
-            descriptor=state.descriptor,
-            actual_map=state.actual_map,
-            known_state=state.known_state,
-            persistent_state=state.persistent_state,
-            player_position=position,
-            objects=state.objects,
-            combat_state=state.combat_state,
-            srs_turn=state.srs_turn,
-            fuel=state.fuel,
-            max_fuel=state.max_fuel,
-        )
+        return replace(state, player_position=position)
 
     def _replace_srs_visibility(self, state, center):
         return srs_engine.reveal_observation(state, center=center, contracts=integrated_play.SRS_CONTRACTS)
