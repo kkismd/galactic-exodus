@@ -416,6 +416,68 @@ class SrsEngineCombatTests(unittest.TestCase):
             },
         )
 
+    def test_counterattack_clears_destroyed_target_with_or_without_following_enemy(self) -> None:
+        for has_follower in (False, True):
+            with self.subTest(has_follower=has_follower):
+                first = replace(create_enemy_combat_state(
+                    enemy_id="first", tier=SrsEnemyTier.TIER1,
+                    position=Position(2, 4), drop_salvage=True,
+                ), durability=1)
+                follower = create_enemy_combat_state(
+                    enemy_id="follower", tier=SrsEnemyTier.TIER2, position=Position(1, 3),
+                )
+                enemies = {"follower": follower, "first": first} if has_follower else {"first": first}
+                state = replace(
+                    make_state(), player_position=Position(1, 4),
+                    combat_state=SrsCombatState(
+                        enemies=enemies, phase=SrsCombatPhase.ENEMY_ACTION,
+                        player_attack_target_id="first",
+                    ),
+                )
+                result = apply_srs_command(
+                    state, SrsCommand(command_type="COMBAT_STEP", enemy_reactions={"first": "COUNTERATTACK"}),
+                    contracts=self.contracts,
+                )
+                combat = result.state.combat_state
+                payload = result.events[0].payload
+                self.assertIsNone(combat.player_attack_target_id)
+                self.assertEqual(combat.enemy_presence, has_follower)
+                self.assertEqual(list(combat.enemies), ["follower"] if has_follower else [])
+                self.assertEqual(combat.phase, SrsCombatPhase.PLAYER_MOVEMENT)
+                self.assertEqual(combat.combat_turn, 1)
+                self.assertEqual(result.state.player_state, combat.player)
+                self.assertEqual(combat.player.energy, 6)
+                self.assertEqual(combat.player.durability, 90 if has_follower else 94)
+                self.assertEqual([a["enemy_id"] for a in payload["enemy_actions"]],
+                                 ["first", "follower"] if has_follower else ["first"])
+                self.assertTrue(payload["enemy_presence"])
+                self.assertTrue(payload["target_available"])
+                self.assertTrue(payload["enemy_actions"][0]["reaction"]["salvage_drop"]["spawned"])
+                self.assertEqual(result.state.actual_map.cell_at(Position(2, 4)).object_id,
+                                 "enemy-drop-salvage-first")
+                self.assertEqual(state.combat_state.player_attack_target_id, "first")
+                self.assertEqual(state.combat_state.enemies["first"].durability, 1)
+                self.assertIsNone(state.actual_map.cell_at(Position(2, 4)).object_id)
+
+    def test_counterattack_preserves_other_selected_target(self) -> None:
+        first = replace(create_enemy_combat_state(
+            enemy_id="first", tier=SrsEnemyTier.TIER1, position=Position(2, 4),
+        ), durability=1)
+        target = create_enemy_combat_state(
+            enemy_id="target", tier=SrsEnemyTier.TIER2, position=Position(1, 3),
+        )
+        state = replace(make_state(), player_position=Position(1, 4), combat_state=SrsCombatState(
+            enemies={"first": first, "target": target}, phase=SrsCombatPhase.ENEMY_ACTION,
+            player_attack_target_id="target",
+        ))
+        result = apply_srs_command(
+            state, SrsCommand(command_type="COMBAT_STEP", enemy_reactions={"first": "COUNTERATTACK"}),
+            contracts=self.contracts,
+        )
+        self.assertEqual(result.state.combat_state.player_attack_target_id, "target")
+        self.assertEqual(list(result.state.combat_state.enemies), ["target"])
+        self.assertEqual([a["enemy_id"] for a in result.events[0].payload["enemy_actions"]], ["first", "target"])
+
     def test_destroyed_enemy_drop_skips_on_object_id_collision(self) -> None:
         state = place_object(
             replace(make_state(), player_position=Position(1, 4)),
