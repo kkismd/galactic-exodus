@@ -425,7 +425,7 @@ TARGETS panel / combat summaryは map 上の `e1` / `e2` を補助説明する�
 
 ## combat phase command loop
 
-敵エンカウンターは、新しい入力modeではなく、SRS commandの結果として戦闘へ遷移するeventとして扱う。遭遇を発生させた探索MOVE/WAITで当該turnの移動は完了しているため、同じturnの移動を繰り返さず攻撃可能対象の有無に応じて攻撃または敵行動へ進む。
+敵エンカウンターは、新しい入力modeではなく、SRS commandの結果として戦闘へ遷移するeventとして扱う。遭遇を発生させた探索MOVE/WAITで当該turnの移動は完了しているため、同じturnの移動を繰り返さず表示され攻撃可能な対象の有無に応じて攻撃または敵行動へ進む。
 
 ```text
 EXPLORATION
@@ -433,13 +433,13 @@ EXPLORATION
     -> movement resolved
     -> encounter roll if enemy_presence is false
     -> no encounter: EXPLORATION
-    -> encounter: COMBAT_PLAYER_ACTION if attackable target exists, otherwise COMBAT_REACTION
+    -> encounter: COMBAT_PLAYER_ACTION if attackable visible target exists, otherwise COMBAT_REACTION
 
   WAIT
     -> SRS turn advances
     -> encounter roll if enemy_presence is false
     -> no encounter: EXPLORATION
-    -> encounter: COMBAT_PLAYER_ACTION if attackable target exists, otherwise COMBAT_REACTION
+    -> encounter: COMBAT_PLAYER_ACTION if attackable visible target exists, otherwise COMBAT_REACTION
 
   INTERACT
     -> interaction resolved
@@ -458,7 +458,7 @@ engineの `PLAYER_MOVEMENT` に対応する入力phase。敵行動の解決後�
 
 - `MOVE <route>` / `WAIT` で移動フェイズを終了する。既存の移動予算・地形・観測・accepted/STOP_BEFOREと1 SRS turn計上・TURN_ONLYを用いる。未使用予算は持ち越さない。rejectはphase・状態・turnを変更しない。
 - 移動後、表示され攻撃可能な対象があれば COMBAT_PLAYER_ACTION、なければ COMBAT_REACTION に進む。射程・LOS・武器資源・敵行動の判定はengineに委譲し、CLIで再計算しない。
-- 戦闘中は追加遭遇抽選を行わず、SRS移動で燃料を消費しない。攻撃・reaction入力で同じSRS turnを二重計上しない。combat_turnとenergy回復は既存敵行動解決の境界を維持する。
+- 戦闘中は追加遭遇抽選を行わず、SRS移動で燃料を消費しない。ATTACK / SKIP / COUNTER / DEFEND および移動終了後のphase advanceは SRS turnを加算しない。combat_turnとenergy回復は既存敵行動解決の境界を維持する。
 - 敵が0体ならEXPLORATION、船体破壊ならGAME_OVERを優先する。詳細な終了処理は [gameplay.md](gameplay.md)（#19）。
 - 採用済みのゲーム方針であり、現行統合CLIへの実装は未完了。MOVE/WAITとphase advanceの原子的接続、target選択、敵占有cellの衝突、非表示enemyのreaction/情報境界、初回遭遇handoff、engine/CLI責務は #7 の着手前に具体化・正本反映する。既存単体engine/fixtureの動作はこの文書変更だけでは変更しない。
 
@@ -489,7 +489,7 @@ combat / enemy_presence active のため、追加のencounter rollは行わな�
 ```text
 SKIP:
   player attack = none
-  SRS turn/action sequence advances
+  combat action sequence advances; SRS turn does not advance
   enemy action phase follows
   additional encounter roll = no, because combat / enemy_presence is active
 ```

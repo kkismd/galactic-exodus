@@ -209,7 +209,7 @@ integrated CLIで `EXIT <dir>` がLRS移動まで成功した場合は、SRS側�
 
 ### 戦闘移動フェイズ（#55）
 
-完成版統合CLIでは戦闘中にも移動フェイズを持つ（[integrated_cli.md](integrated_cli.md#combat_movement55)）。`COMBAT_MOVEMENT` でのみ `MOVE <route>` / `WAIT` を受理する。移動予算、地形コスト、観測、STOP_BEFORE、TURN_ONLY、accepted/WAITのSRS turn +1を既存契約に従わせる。敵行動後に次の移動フェイズとなり、攻撃・reactionでは追加のSRS turnを計上しない。遭遇を発生させた探索移動/WAITは当該turnの移動完了とし、二重計上しない。敵存在中の追加encounterは抑止する。
+完成版統合CLIでは戦闘中にも移動フェイズを持つ（[integrated_cli.md](integrated_cli.md#cli-phase-model)）。探索中は従来どおり `MOVE <route>` / `WAIT` を受理し、戦闘中は `COMBAT_MOVEMENT` でのみ受理する。移動予算、地形コスト、観測、STOP_BEFORE、TURN_ONLY、accepted/WAITのSRS turn +1を既存契約に従わせる。敵行動後に次の移動フェイズとなり、攻撃・reactionでは追加のSRS turnを計上しない。遭遇を発生させた探索移動/WAITは当該turnの移動完了とし、二重計上しない。敵存在中の追加encounterは抑止する。
 
 これは完成版の決定であり、現行単体engineの移動・fixture契約を書き換えるものではない。敵占有cellの衝突、移動と戦闘phase advanceの接続・原子性は #7 の着手前に別途確定する。
 
