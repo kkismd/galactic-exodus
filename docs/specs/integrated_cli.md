@@ -192,9 +192,29 @@ STATION         ADJACENT
 accepted interaction は 1 SRS turn を消費する。
 rejected interaction は SRS turn を消費しない。
 
-現行minimal integrated CLIでは、target object idをCLI引数では指定しない。
-現在位置・隣接位置から候補を探し、優先順で1つを選ぶ。
-候補がない場合はrejectする。
+#### 統合CLIの対象選択・拒否契約
+
+決定根拠: [kkismd/tbx#1345](https://github.com/kkismd/tbx/issues/1345) §3.1–3.8 / §7。正本反映 #49、実装 #6。
+
+canonical command は引数なしの `INTERACT` のみとする。`INTERACT <object_id>`、`I`、`USE`、`PICKUP`、`ACTIVATE` は受理しない。探索時の HELP では INTERACT を案内する。phase全体の管理は後続 #7 とする。
+
+- EXPLORATION でのみ受理対象とする。敵が存在する（`combat_state.enemy_presence == true`）場合は CLI 側で候補探索・engine呼出前にrejectする。敵のいない combat_state が残っていることだけを理由に探索操作を拒否しない。終了済みrunの制約はphase表と [gameplay.md](gameplay.md) に従う。
+- 候補は上記のrangeを満たす RESOURCE_CACHE / SALVAGE / STATION に限定する。ADJACENT は Manhattan distance == 1（斜めを含まない）。STAR / PLANET / unsupported object / range外は候補にしない。
+- 複数候補の選択順は SAME_CELL を ADJACENT より優先し、次いで internal y 昇順、internal x 昇順、object_id 辞書順とする。mappingの挿入順に依存しない。同一stateなら同一objectを選ぶ。
+- consumed済み RESOURCE_CACHE / SALVAGE もrange内なら候補に含め、選択後はengineの `REJECTED_ALREADY_CONSUMED` を表示する。拒否された候補から別候補へ自動的に迂回しない。activated済みSTATIONは再利用可能であり、候補から除外しない。
+- 候補なしは架空object_idでengineを呼ばず、CLI側でrejectしplayerの表示座標を示す。戦闘中の拒否はその理由を示す。
+
+選択したobject_idを `SrsCommand(command_type="INTERACT", target_object_id=...)` に渡し、`srs.engine.apply_srs_command(...)` へ委譲する。range・consumed・効果有無の最終判定、fuel / player state / object / persistent stateの更新はengineの責務とし、CLIは結果を再計算しない。
+
+#### 引数なし操作の効果と状態保証
+
+- RESOURCE_CACHE: [srs_movement.md](srs_movement.md) の消費・clamp・満タン時 `REJECTED_NO_EFFECT` に従う。完成版の通常回復量+5・明示metadata優先・共有燃料は [ship_state.md](ship_state.md) / #15 の契約であり、現行実装の+3を#6で変更しない。
+- SALVAGE: `salvage_choice=None` をengineの既定 `STORE_ONLY` として解決する。初期配置と敵dropともに [srs_objects.md](srs_objects.md) の報酬・消費契約に従い、inventoryを増やす。選択回復を行わない。
+- STATION: `base_upgrade_choice=None` とし、既存の全回復・activated・再利用契約に従う。強化は適用しない。
+- 成功時はSRS turn +1、LRS turn・LRS/SRS位置・経路は不変。拒否時はLRS/SRSのゲーム状態（turn・資源・object・persistent stateを含む）を変更しない。拒否結果のsummary記録はゲーム進行と区別する。
+- engineが返す最初のinteraction event（INTERACT_ACCEPTED / INTERACT_REJECTED）で成否を判定し、event sequenceの順を維持する。候補なし・combat中のCLI拒否はengine eventを捏造しない。基本表示は [display.md](display.md) のobject interaction / reward節に従う。
+
+上記は #6 の実装目標であり、現行コードですべてが実装済みという意味ではない。回復・強化選択UIは #37、共有燃料・回復量の実装は #15、全イベント表示は #8、再訪復元は #30 で扱う。
 
 ### MOVE <route>
 
