@@ -98,7 +98,7 @@ class SrsRunManualEvalTests(unittest.TestCase):
         self.assertEqual(
             lines[-2:],
             [
-                "turn 1: INTERACT accepted: RESOURCE_CACHE at SRS=(3,7)",
+                "turn 1: INTERACT accepted: RESOURCE_CACHE resource-cache-1 at SRS=(3,7)",
                 "turn 1: CACHE acquired: fuel +3 -> 5",
             ],
         )
@@ -121,19 +121,19 @@ class SrsRunManualEvalTests(unittest.TestCase):
         self.assertEqual(
             lines[-2:],
             [
-                "turn 1: INTERACT accepted: STATION at SRS=(6,4)",
-                "turn 1: BASE station activated: full recovery complete",
+                "turn 1: INTERACT accepted: STATION station-1 at SRS=(6,4)",
+                "turn 1: BASE station activated reusable: fuel 2 -> 9, durability 91 -> 100, energy 2 -> 6, ammo 1 -> 6",
             ],
         )
 
-    def test_event_summary_salvage_marks_placeholder_and_consumed(self) -> None:
+    def test_event_summary_salvage_reports_reward_and_consumed(self) -> None:
         lines = self._summary_lines_for_fixture("salvage_placeholder_9x9.json")
 
         self.assertEqual(
             lines[-2:],
             [
-                "turn 1: INTERACT accepted: SALVAGE at SRS=(8,6)",
-                "turn 1: SALVAGE acquired: +1 inventory, durability +0 -> 100",
+                "turn 1: INTERACT accepted: SALVAGE salvage-1 at SRS=(8,6)",
+                "turn 1: SALVAGE acquired: +1 inventory, 0 -> 1, choice=STORE_ONLY",
             ],
         )
 
@@ -141,7 +141,7 @@ class SrsRunManualEvalTests(unittest.TestCase):
         lines = self._summary_lines_for_fixture("revisit_resource_consumed_9x9.json")
 
         self.assertIn(
-            "turn 0: INTERACT  rejected: already consumed",
+            "turn 0: INTERACT  rejected: already consumed (RESOURCE_CACHE resource-cache-1)",
             lines,
         )
 
@@ -192,7 +192,7 @@ class SrsRunManualEvalTests(unittest.TestCase):
         self.assertLess(event_index, player_index)
         self.assertLess(player_index, map_index)
         self.assertLess(map_index, hud_index)
-        self.assertIn("turn 1: INTERACT accepted: RESOURCE_CACHE at SRS=(3,7)", rendered)
+        self.assertIn("turn 1: INTERACT accepted: RESOURCE_CACHE resource-cache-1 at SRS=(3,7)", rendered)
         self.assertIn("turn 1: CACHE acquired: fuel +3 -> 5", rendered)
         self.assertIn(
             "- position=(3,7), terrain=FLOOR, object=RESOURCE_CACHE, consumed=true, activated=false",

@@ -39,7 +39,7 @@ def format_srs_event_summary_lines(event: log.SrsTurnEvent) -> list[str]:
     if event_type == log.INTERACT_ACCEPTED:
         return [_format_interact_accepted(payload)]
     if event_type == log.INTERACT_REJECTED:
-        return [_format_rejected("INTERACT", payload)]
+        return [_format_interact_rejected(payload)]
     if event_type == log.OBJECT_CONSUMED:
         return [_format_object_consumed(payload)]
     if event_type == log.STATION_ACTIVATED:
@@ -108,13 +108,20 @@ def _format_observation(payload: Mapping[str, Any]) -> list[str]:
 
 
 def _format_interact_accepted(payload: Mapping[str, Any]) -> str:
-    object_type = payload.get("object_type")
+    identity = _interaction_identity(payload)
     position = _display_position_text(payload.get("position"))
-    if object_type is None:
-        return "INTERACT accepted"
-    if position is None:
-        return f"INTERACT accepted: {object_type}"
-    return f"INTERACT accepted: {object_type} at SRS={position}"
+    result = "INTERACT accepted" + (f": {identity}" if identity else "")
+    return result + (f" at SRS={position}" if position is not None else "")
+
+
+def _interaction_identity(payload: Mapping[str, Any]) -> str:
+    return " ".join(str(payload[key]) for key in ("object_type", "object_id") if payload.get(key) is not None)
+
+
+def _format_interact_rejected(payload: Mapping[str, Any]) -> str:
+    result = _format_rejected("INTERACT", payload)
+    identity = _interaction_identity(payload)
+    return result + (f" ({identity})" if identity else "")
 
 
 def _format_object_consumed(payload: Mapping[str, Any]) -> str:
@@ -128,16 +135,20 @@ def _format_object_consumed(payload: Mapping[str, Any]) -> str:
         if fuel_delta is not None and fuel_after is not None:
             return f"CACHE acquired: fuel +{fuel_delta} -> {target}"
     if object_type == "SALVAGE":
+        salvage_value = payload.get("salvage_value")
+        salvage_before = payload.get("salvage_before")
         salvage_after = payload.get("salvage_after")
-        durability_delta = payload.get("durability_delta")
-        durability_after = payload.get("durability_after")
-        durability_capacity = payload.get("durability_capacity")
-        if salvage_after is not None and durability_delta is not None and durability_after is not None:
-            durability_text = _with_capacity(durability_after, durability_capacity)
-            return (
-                "SALVAGE acquired: "
-                f"+1 inventory, durability +{durability_delta} -> {durability_text}"
-            )
+        choice = payload.get("selected_salvage_choice")
+        if all(value is not None for value in (salvage_value, salvage_before, salvage_after, choice)):
+            parts = [f"SALVAGE acquired: +{salvage_value} inventory, {salvage_before} -> {salvage_after}, choice={choice}"]
+            recovery = {"RECOVER_ENERGY": ("energy", "energy"), "RECOVER_PHOTON_TORPEDO_AMMO": ("photon_torpedo_ammo", "ammo")}.get(choice)
+            if recovery is not None:
+                key, label = recovery
+                delta = payload.get(f"{key}_delta")
+                after = payload.get(f"{key}_after")
+                if isinstance(delta, (int, float)) and delta > 0 and after is not None:
+                    parts.append(f"{label} +{delta} -> {after}")
+            return ", ".join(parts)
     if object_type is not None and position is not None:
         return f"OBJECT consumed: {object_type} at SRS={position}"
     if object_type is not None:
@@ -146,7 +157,17 @@ def _format_object_consumed(payload: Mapping[str, Any]) -> str:
 
 
 def _format_station_activated(payload: Mapping[str, Any]) -> list[str]:
-    lines = ["BASE station activated: full recovery complete"]
+    parts = ["BASE station"]
+    if payload.get("activated") is True:
+        parts.append("activated")
+    if payload.get("reusable") is True:
+        parts.append("reusable")
+    changes = []
+    for key, label in (("fuel", "fuel"), ("player_durability", "durability"), ("player_energy", "energy"), ("player_torpedo_ammo", "ammo")):
+        before, after = payload.get(f"{key}_before"), payload.get(f"{key}_after")
+        if before is not None and after is not None:
+            changes.append(f"{label} {before} -> {after}")
+    lines = [" ".join(parts) + (": " + ", ".join(changes) if changes else "")]
     applied_upgrade = payload.get("applied_upgrade")
     salvage_before = payload.get("salvage_before")
     salvage_after = payload.get("salvage_after")
