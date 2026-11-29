@@ -1040,8 +1040,6 @@ def _apply_combat_step(
     try:
         if phase_from is SrsCombatPhase.PLAYER_ATTACK:
             state, enemy_states, player_after, player_action = _resolve_player_attack_phase(state, command)
-            if player_attack_target_id not in enemy_states:
-                player_attack_target_id = None
         elif phase_from is SrsCombatPhase.ENEMY_ACTION:
             state, enemy_states, player_after, enemy_actions = _resolve_enemy_action_phase(
                 state,
@@ -1050,6 +1048,8 @@ def _apply_combat_step(
             )
             combat_turn_after += 1
             player_after = _recover_player_energy(player_after)
+        if player_attack_target_id not in enemy_states:
+            player_attack_target_id = None
     except SrsCombatError as exc:
         return SrsCommandResult(
             state=state,
@@ -1328,6 +1328,11 @@ def _resolve_enemy_action_phase(
                 combat_state,
                 enemies=updated_enemies,
                 player=player,
+                player_attack_target_id=(
+                    combat_state.player_attack_target_id
+                    if combat_state.player_attack_target_id in updated_enemies
+                    else None
+                ),
             ),
         )
         updated_state, updated_enemy, player, action = _resolve_enemy_action(
