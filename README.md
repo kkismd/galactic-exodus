@@ -5,7 +5,7 @@ This directory contains the Python prototype and evaluation environment for Gala
 ## Development guidance
 
 - [AGENTS.md](AGENTS.md): shared rules for design, implementation, testing, and review.
-- [project-instruction.md](project-instruction.md): instructions for the ChatGPT project.
+- [docs/project-instructions.md](docs/project-instructions.md): instructions for the ChatGPT project.
 
 ## Status
 
