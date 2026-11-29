@@ -2,6 +2,11 @@
 
 This directory contains the Python prototype and evaluation environment for Galactic Exodus before the TBX implementation. It is used to validate the project incrementally across LRS gameplay, SRS gameplay, and the integrated command-response CLI. It is not the final TBX application. The current gameplay specification lives under [`docs/specs/`](docs/specs/).
 
+## Development guidance
+
+- [AGENTS.md](AGENTS.md): shared rules for design, implementation, testing, and review.
+- [docs/project-instructions.md](docs/project-instructions.md): instructions for the ChatGPT project.
+
 ## Status
 
 - LRS gameplay prototype: available
