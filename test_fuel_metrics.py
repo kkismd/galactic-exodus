@@ -1,5 +1,6 @@
 import csv
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from types import SimpleNamespace
 
@@ -394,8 +395,9 @@ class CollectionAndCsvTests(unittest.TestCase):
             best_cost_via_resource_stats=metrics.DistributionStats(1, 1, 10, 10, 10, 10),
         )
 
-        output_path = REPOSITORY_ROOT / ".tmp/fuel-metrics-test.csv"
-        output_path.parent.mkdir(exist_ok=True)
+        temp_dir = TemporaryDirectory()
+        self.addCleanup(temp_dir.cleanup)
+        output_path = Path(temp_dir.name) / "fuel-metrics-test.csv"
         fuel_metrics.write_csv(output_path, [summary_a, summary_b])
 
         with output_path.open(newline="", encoding="utf-8") as handle:
