@@ -214,7 +214,7 @@ canonical command は引数なしの `INTERACT` のみとする。`INTERACT <obj
 - 成功時はSRS turn +1、LRS turn・LRS/SRS位置・経路は不変。拒否時はLRS/SRSのゲーム状態（turn・資源・object・persistent stateを含む）を変更しない。拒否結果のsummary記録はゲーム進行と区別する。
 - engineが返す最初のinteraction event（INTERACT_ACCEPTED / INTERACT_REJECTED）で成否を判定し、event sequenceの順を維持する。候補なし・combat中のCLI拒否はengine eventを捏造しない。基本表示は [display.md](display.md) のobject interaction / reward節に従う。
 
-上記は #6 の実装目標であり、現行コードですべてが実装済みという意味ではない。回復・強化選択UIは #37、共有燃料・回復量の実装は #15、全イベント表示は #8、再訪復元は #30 で扱う。
+上記の対象選択・拒否と引数なし操作は #6 で実装済み。summaryはengine eventのobject identity、outcome、実際の資源変化を表示し、payloadにない値を補わない。回復・強化選択UIは #37、共有燃料・回復量の実装は #15、全イベント表示は #8、再訪復元は #30 で扱う。
 
 ### MOVE <route>
 

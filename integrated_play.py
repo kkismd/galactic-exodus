@@ -327,6 +327,17 @@ def _execute_move_command(
 def _execute_interact_command(
     state: IntegratedGameState,
 ) -> IntegratedCommandResult:
+    combat = state.srs_state.combat_state
+    if combat is not None and combat.enemy_presence:
+        summary = "INTERACT rejected: enemy presence"
+        state.last_event_summary = summary
+        return IntegratedCommandResult(
+            accepted=False,
+            command_type=COMMAND_INTERACT,
+            summary_lines=(summary,),
+            changed_lrs_position=False,
+            changed_srs_position=False,
+        )
     target_object_id = _find_interaction_target_object_id(state.srs_state)
     if target_object_id is None:
         summary = f"INTERACT rejected: no object at SRS={_display_srs_position(state.srs_state.player_position)}"
@@ -374,7 +385,7 @@ def _movement_result_accepted(result: srs_model.SrsCommandResult) -> bool:
 def _interaction_result_accepted(result: srs_model.SrsCommandResult) -> bool:
     if not result.events:
         return False
-    return result.events[0].event_type != srs_engine.INTERACT_REJECTED
+    return result.events[0].event_type == srs_engine.INTERACT_ACCEPTED
 
 
 def _find_interaction_target_object_id(
@@ -404,6 +415,8 @@ def _find_interaction_target_object_id(
 def _interaction_range_for_object(
     object_type: srs_model.SrsObjectType,
 ) -> str | None:
+    if object_type not in (srs_model.SrsObjectType.RESOURCE_CACHE, srs_model.SrsObjectType.SALVAGE, srs_model.SrsObjectType.STATION):
+        return None
     contract = SRS_CONTRACTS.movement.interaction.get(object_type.value)
     if not isinstance(contract, Mapping):
         return None

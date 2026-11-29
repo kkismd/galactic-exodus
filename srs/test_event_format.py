@@ -84,17 +84,36 @@ class SrsEventFormatTests(unittest.TestCase):
             event_type=log.OBJECT_CONSUMED,
             payload={
                 "object_type": "SALVAGE",
-                "salvage_after": 1,
-                "durability_delta": 8,
-                "durability_after": 100,
-                "durability_capacity": 100,
+                "salvage_value": 3,
+                "salvage_before": 1,
+                "salvage_after": 4,
+                "selected_salvage_choice": "STORE_ONLY",
+                "durability_delta": 0,
             },
         )
 
         self.assertEqual(
             event_format.format_srs_event_summary(event),
-            "SALVAGE acquired: +1 inventory, durability +8 -> 100/100",
+            "SALVAGE acquired: +3 inventory, 1 -> 4, choice=STORE_ONLY",
         )
+
+    def test_salvage_missing_payload_and_actual_recovery(self) -> None:
+        def render(payload):
+            return event_format.format_srs_event_summary(make_turn_event(srs_turn=1, event_type=log.OBJECT_CONSUMED, payload=payload))
+
+        self.assertEqual(render({"object_type": "SALVAGE", "salvage_after": 1, "durability_delta": 8}), "OBJECT consumed: SALVAGE")
+        self.assertEqual(
+            render({"object_type": "SALVAGE", "salvage_value": 2, "salvage_before": 3, "salvage_after": 5, "selected_salvage_choice": "ENERGY", "energy_delta": 2, "energy_after": 6, "durability_delta": 0}),
+            "SALVAGE acquired: +2 inventory, 3 -> 5, choice=ENERGY, energy +2 -> 6",
+        )
+
+    def test_interaction_identity_and_cache_without_capacity(self) -> None:
+        accepted = make_turn_event(srs_turn=1, event_type=log.INTERACT_ACCEPTED, payload={"object_id": "s1", "object_type": "STATION", "position": [1, 2]})
+        rejected = make_turn_event(srs_turn=1, event_type=log.INTERACT_REJECTED, payload={"object_id": "s1", "object_type": "STATION", "outcome": "REJECTED_NO_EFFECT"})
+        cache = make_turn_event(srs_turn=1, event_type=log.OBJECT_CONSUMED, payload={"object_type": "RESOURCE_CACHE", "fuel_delta": 2, "fuel_after": 10})
+        self.assertEqual(event_format.format_srs_event_summary(accepted), "INTERACT accepted: STATION s1 at SRS=(2,3)")
+        self.assertEqual(event_format.format_srs_event_summary(rejected), "INTERACT  rejected: no effect (STATION s1)")
+        self.assertEqual(event_format.format_srs_event_summary(cache), "CACHE acquired: fuel +2 -> 10")
 
     def test_station_activated_and_upgrade(self) -> None:
         event = make_turn_event(
@@ -262,10 +281,11 @@ class SrsEventFormatTests(unittest.TestCase):
                         event_type=log.OBJECT_CONSUMED,
                         payload={
                             "object_type": "SALVAGE",
+                            "salvage_value": 1,
+                            "salvage_before": 0,
                             "salvage_after": 1,
-                            "durability_delta": 8,
-                            "durability_after": 100,
-                            "durability_capacity": 100,
+                            "selected_salvage_choice": "STORE_ONLY",
+                            "durability_delta": 0,
                         },
                     )
                 ),
@@ -313,7 +333,7 @@ class SrsEventFormatTests(unittest.TestCase):
                     "WARP  S accepted from SRS=(5,1)",
                     "WARP  rejected: E edge is blocked by RIFT_BARRIER",
                     "CACHE acquired: fuel +3 -> 6/9",
-                    "SALVAGE acquired: +1 inventory, durability +8 -> 100/100",
+                    "SALVAGE acquired: +1 inventory, 0 -> 1, choice=STORE_ONLY",
                     "BASE station activated: full recovery complete",
                     "UPGRADE defense +1, salvage 4 -> 0",
                     "COMBAT phase=PLAYER_ATTACK target=enemy-1 at SRS=(5,5)",
