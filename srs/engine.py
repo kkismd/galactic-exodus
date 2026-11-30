@@ -495,6 +495,7 @@ def resolve_move_route(
     route: Sequence[Direction],
     *,
     contracts: SrsContracts,
+    occupied: frozenset[Position] = frozenset(),
 ) -> tuple[tuple[Position, ...], Position | None, int]:
     entered_cells: list[Position] = []
     blocked_position: Position | None = None
@@ -503,7 +504,7 @@ def resolve_move_route(
 
     for direction in route:
         next_position = _step_position(current, direction)
-        if is_impassable_cell(state, next_position):
+        if next_position in occupied or is_impassable_cell(state, next_position):
             blocked_position = next_position
             break
 
@@ -580,6 +581,124 @@ def apply_srs_command(
     )
 
 
+def visible_combat_enemy_ids(state: SrsGameState) -> tuple[str, ...]:
+    combat = state.combat_state
+    if combat is None:
+        return ()
+    return tuple(enemy_id for enemy_id, enemy in combat.enemies.items()
+                 if enemy.position != state.player_position
+                 and enemy.position in state.known_state.discovered_cells)
+
+
+def _integrated_rejected(state: SrsGameState, command_type: str, outcome: str) -> SrsCommandResult:
+    payload = {"command_type": command_type, "outcome": outcome}
+    if state.combat_state is not None:
+        payload["phase"] = state.combat_state.phase.value
+    return SrsCommandResult(state=state, events=(make_turn_event(
+        srs_turn=state.srs_turn, event_type=COMBAT_REJECTED, payload=payload),))
+
+
+def _integrated_state_error(state: SrsGameState) -> str | None:
+    combat = state.combat_state
+    if combat is None:
+        return "REJECTED_NO_COMBAT_STATE"
+    if combat.player.durability <= 0:
+        return "REJECTED_PLAYER_DESTROYED"
+    if not combat.enemies:
+        return "REJECTED_NO_ENEMIES"
+    positions = [state.player_position, *(enemy.position for enemy in combat.enemies.values())]
+    if len(set(positions)) != len(positions):
+        return "REJECTED_DUPLICATE_OCCUPANCY"
+    return None
+
+
+def finish_integrated_combat_movement(state: SrsGameState, *, contracts: SrsContracts) -> SrsCommandResult:
+    error = _integrated_state_error(state)
+    if error:
+        return _integrated_rejected(state, "COMBAT_STEP", error)
+    combat = state.combat_state
+    if combat.phase is not SrsCombatPhase.PLAYER_MOVEMENT:
+        return _integrated_rejected(state, "COMBAT_STEP", "REJECTED_PHASE_MISMATCH")
+    target = None
+    for enemy_id in visible_combat_enemy_ids(state):
+        enemy = combat.enemies[enemy_id]
+        for weapon in _PLAYER_ATTACK_WEAPONS:
+            profile = combat.weapon_profiles.get(weapon)
+            if (profile is not None and profile.damage is not None
+                and combat.player.energy >= profile.energy_cost
+                and combat.player.photon_torpedo_ammo >= profile.ammo_cost
+                and is_attackable_position(state, attacker=state.player_position,
+                                           target=enemy.position, weapon_type=weapon)):
+                target = enemy_id
+                break
+        if target is not None:
+            break
+    working = replace(state, combat_state=replace(combat, player_attack_target_id=target))
+    result = _apply_combat_step(working, SrsCommand(command_type="COMBAT_STEP"),
+                                contracts=contracts, integrated=True)
+    if result.events[0].event_type == COMBAT_REJECTED:
+        return _integrated_rejected(state, "COMBAT_STEP", result.events[0].payload["outcome"])
+    return result
+
+
+def apply_integrated_combat_command(
+    state: SrsGameState, command: SrsCommand, *, contracts: SrsContracts,
+    target_enemy_id: str | None = None,
+) -> SrsCommandResult:
+    error = _integrated_state_error(state)
+    if error:
+        return _integrated_rejected(state, command.command_type, error)
+    combat = state.combat_state
+    phase = combat.phase
+    allowed = ((phase is SrsCombatPhase.PLAYER_MOVEMENT and command.command_type in {"MOVE_ROUTE", "WAIT"})
+               or (phase in {SrsCombatPhase.PLAYER_ATTACK, SrsCombatPhase.ENEMY_ACTION}
+                   and command.command_type == "COMBAT_STEP"))
+    if not allowed:
+        return _integrated_rejected(state, command.command_type, "REJECTED_PHASE_MISMATCH")
+    common_invalid = (command.target is not None or command.target_object_id is not None
+                      or command.exit_direction is not None or command.salvage_choice is not None
+                      or command.base_upgrade_choice is not None)
+    invalid = common_invalid
+    if phase is SrsCombatPhase.PLAYER_MOVEMENT:
+        invalid |= bool(command.enemy_reactions or command.player_attack_action is not None
+                        or command.player_attack_weapon is not None or target_enemy_id is not None
+                        or (command.command_type == "WAIT" and command.route))
+    elif phase is SrsCombatPhase.PLAYER_ATTACK:
+        invalid |= bool(command.route or command.enemy_reactions or command.player_attack_action is None)
+        if command.player_attack_action is SrsPlayerAttackAction.ATTACK:
+            invalid |= target_enemy_id not in visible_combat_enemy_ids(state)
+        else:
+            invalid |= target_enemy_id is not None or command.player_attack_weapon is not None
+    else:
+        invalid |= bool(command.route or command.player_attack_action is not None
+                        or command.player_attack_weapon is not None or target_enemy_id is not None
+                        or set(command.enemy_reactions) - set(combat.enemies))
+    if invalid:
+        return _integrated_rejected(state, command.command_type, "REJECTED_INVALID_PAYLOAD")
+    if phase is SrsCombatPhase.PLAYER_MOVEMENT:
+        if command.command_type == "WAIT":
+            movement = _apply_wait(state)
+        else:
+            movement = _apply_move_route(state, command, contracts=contracts, cost_mode=CostMode.TURN_ONLY,
+                occupied=frozenset(enemy.position for enemy in combat.enemies.values()))
+        if movement.events[0].event_type == MOVE_REJECTED:
+            return movement
+        advance = finish_integrated_combat_movement(movement.state, contracts=contracts)
+        if advance.events[0].event_type == COMBAT_REJECTED:
+            return _integrated_rejected(state, "COMBAT_STEP", advance.events[0].payload["outcome"])
+        return SrsCommandResult(state=advance.state, events=movement.events + advance.events)
+    working = state
+    if phase is SrsCombatPhase.PLAYER_ATTACK and target_enemy_id is not None:
+        working = replace(state, combat_state=replace(combat, player_attack_target_id=target_enemy_id))
+    if phase is SrsCombatPhase.ENEMY_ACTION:
+        visible = set(visible_combat_enemy_ids(state))
+        command = replace(command, enemy_reactions={enemy_id: reaction for enemy_id, reaction in command.enemy_reactions.items() if enemy_id in visible})
+    result = _apply_combat_step(working, command, contracts=contracts, integrated=True)
+    if result.events[0].event_type == COMBAT_REJECTED:
+        return SrsCommandResult(state=state, events=result.events)
+    return result
+
+
 def run_srs_commands(
     state: SrsGameState,
     commands: Sequence[SrsCommand],
@@ -626,6 +745,7 @@ def _apply_move_route(
     *,
     contracts: SrsContracts,
     cost_mode: CostMode,
+    occupied: frozenset[Position] = frozenset(),
 ) -> SrsCommandResult:
     if not all(direction in contracts.movement.directions for direction in command.route):
         return _rejected_movement_result(
@@ -639,6 +759,7 @@ def _apply_move_route(
         state,
         command.route,
         contracts=contracts,
+        occupied=occupied,
     )
     if not entered_cells and blocked_position is None:
         return _rejected_movement_result(
@@ -1009,6 +1130,7 @@ def _apply_combat_step(
     command: SrsCommand,
     *,
     contracts: SrsContracts,
+    integrated: bool = False,
 ) -> SrsCommandResult:
     combat_state = state.combat_state
     if combat_state is None:
@@ -1028,8 +1150,11 @@ def _apply_combat_step(
 
     player_before = combat_state.player
     phase_from = combat_state.phase
-    target_attackable = _player_target_is_attackable(state)
+    target_attackable = _player_target_is_attackable(state, available_profiles_only=integrated)
     phase_to = _next_combat_phase(state, target_attackable=target_attackable)
+    if integrated and phase_from is SrsCombatPhase.PLAYER_MOVEMENT:
+        phase_to = (SrsCombatPhase.PLAYER_ATTACK if combat_state.target_available
+                    else SrsCombatPhase.ENEMY_ACTION)
     player_after = player_before
     player_action: Mapping[str, Any] | None = None
     combat_turn_after = combat_state.combat_turn
@@ -1045,6 +1170,7 @@ def _apply_combat_step(
                 state,
                 command,
                 contracts=contracts,
+                integrated=integrated,
             )
             combat_turn_after += 1
             player_after = _recover_player_energy(player_after)
@@ -1187,7 +1313,9 @@ def _resolve_player_attack_phase(
     return state, updated_enemies, player, payload
 
 
-def _player_target_is_attackable(state: SrsGameState) -> bool:
+def _player_target_is_attackable(
+    state: SrsGameState, *, available_profiles_only: bool = False,
+) -> bool:
     combat_state = state.combat_state
     if combat_state is None or not combat_state.target_available:
         return False
@@ -1201,6 +1329,7 @@ def _player_target_is_attackable(state: SrsGameState) -> bool:
             weapon_type=weapon_type,
         )
         for weapon_type in _PLAYER_ATTACK_WEAPONS
+        if not available_profiles_only or weapon_type in combat_state.weapon_profiles
     )
 
 
@@ -1308,6 +1437,7 @@ def _resolve_enemy_action_phase(
     command: SrsCommand,
     *,
     contracts: SrsContracts,
+    integrated: bool = False,
 ) -> tuple[SrsGameState, Mapping[str, Any], SrsPlayerCombatState, tuple[Mapping[str, Any], ...]]:
     combat_state = state.combat_state
     if combat_state is None:
@@ -1341,6 +1471,7 @@ def _resolve_enemy_action_phase(
             enemy=enemy,
             attackable_positions=attackable_positions,
             contracts=contracts,
+            integrated=integrated,
         )
         if updated_enemy is None:
             del updated_enemies[enemy_id]
@@ -1358,6 +1489,7 @@ def _resolve_enemy_action(
     enemy: SrsEnemyCombatState,
     attackable_positions: Sequence[Position],
     contracts: SrsContracts,
+    integrated: bool = False,
 ) -> tuple[SrsGameState, SrsEnemyCombatState | None, SrsPlayerCombatState, Mapping[str, Any]]:
     combat_state = state.combat_state
     if combat_state is None:
@@ -1399,6 +1531,10 @@ def _resolve_enemy_action(
         start=enemy.position,
         attackable_positions=attackable_positions,
         contracts=contracts,
+        occupied=(
+            frozenset(e.position for e in combat_state.enemies.values() if e.enemy_id != enemy.enemy_id)
+            if integrated else frozenset()
+        ),
     )
     moved_path = planned_path[: enemy.movement_power]
     final_position = enemy.position if not moved_path else moved_path[-1]
@@ -1431,11 +1567,12 @@ def _select_enemy_path_to_attack_position(
     start: Position,
     attackable_positions: Sequence[Position],
     contracts: SrsContracts,
+    occupied: frozenset[Position] = frozenset(),
 ) -> tuple[Position | None, tuple[Position, ...], int]:
     if not state.actual_map.contains(start):
         raise SrsCombatError(f"enemy position out of bounds: {start}")
 
-    best_paths = _dijkstra_enemy_paths(state, start=start, contracts=contracts)
+    best_paths = _dijkstra_enemy_paths(state, start=start, contracts=contracts, occupied=occupied)
     best_target: Position | None = None
     best_path: tuple[Position, ...] = ()
     best_cost: int | None = None
@@ -1463,6 +1600,7 @@ def _dijkstra_enemy_paths(
     *,
     start: Position,
     contracts: SrsContracts,
+    occupied: frozenset[Position] = frozenset(),
 ) -> Mapping[Position, tuple[int, tuple[Position, ...]]]:
     best_paths: dict[Position, tuple[int, tuple[tuple[int, int], ...], tuple[Position, ...]]] = {
         start: (0, (), ())
@@ -1477,7 +1615,7 @@ def _dijkstra_enemy_paths(
 
         for direction in _ENEMY_PATH_TIEBREAK_DIRECTIONS:
             next_position = _step_position(current_position, direction)
-            if next_position == state.player_position:
+            if next_position == state.player_position or next_position in occupied:
                 continue
             if not state.actual_map.contains(next_position):
                 continue

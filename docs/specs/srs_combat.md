@@ -165,7 +165,7 @@ PLAYER_MOVEMENT -> PLAYER_ATTACK -> ENEMY_ACTION -> PLAYER_MOVEMENT
 
 移動予算・地形・観測・SRS turn・TURN_ONLYは [srs_movement.md](srs_movement.md) に従い、追加遭遇抽選なし。combat_turnとenergy回復の既存敵行動境界を維持する。CLI phase・入力契約は [integrated_cli.md](integrated_cli.md#cli-phase-model) を正本とする。
 
-現行単体engineの `COMBAT_STEP` と上記§3のphase advanceは既存実装・fixtureの回帰契約として維持。完成版の追加契約は #58、実装は #59（#57のtarget消滅修正を前提）、CLI接続は #7。
+現行単体engineの `COMBAT_STEP` と上記§3のphase advanceは既存実装・fixtureの回帰契約として維持。完成版の追加契約は #58、engine実装は #59（#57のtarget消滅修正を含む）、CLI接続は #7。
 
 ### 完成版統合戦闘のengine契約（#58）
 
@@ -178,7 +178,7 @@ finish_integrated_combat_movement(state: SrsGameState, *,
 visible_combat_enemy_ids(state: SrsGameState) -> tuple[str, ...]
 ```
 
-- srs.engineに追加する公開入口。既存apply_srs_command/run_srs_commandsと単体fixtureの契約は維持し、共通resolverを再利用する。統合入口は敵あり・生存・船の占有重複なしのstateに限定し、既存modelのlegacy validationは変更しない。MOVE_ROUTE/WAITはPLAYER_MOVEMENTのみ、COMBAT_STEPはPLAYER_ATTACK/ENEMY_ACTIONのみ受理。その他command・phase不一致・不正targetは拒否。
+- srs.engineの公開入口。既存apply_srs_command/run_srs_commandsと単体fixtureの契約は維持し、共通resolverを再利用する。統合入口は敵あり・生存・船の占有重複なしのstateに限定し、既存modelのlegacy validationは変更しない。MOVE_ROUTE/WAITはPLAYER_MOVEMENTのみ、COMBAT_STEPはPLAYER_ATTACK/ENEMY_ACTIONのみ受理。その他command・phase不一致・不正targetは拒否。
 - MOVE_ROUTE/WAITはTURN_ONLY。既存移動/観測解決を利用し、成功したstateからphase advanceを解決する。移動とphase advanceを一体の結果としてcommitし、event順はMOVE/STOP_BEFORE→OBSERVATION_UPDATED列（WAITはWAIT_ACCEPTED）→COMBAT_TRANSITIONED。同じsrs_turn、+1のみ。拒否/phase advance失敗なら入力stateと拒否eventのみ、成功eventを返さない。敵存在中の追加遭遇・燃料/RNG消費なし。CLIはphaseを書き換えない。
 - finish_integrated_combat_movementは探索MOVE/WAITで移動完了後に遭遇した直後のhandoff専用。呼出側が移動完了を保証し、PLAYER_MOVEMENTからphase advanceだけを1回解決する。位置・SRS turn・RNG不変。以後の再呼出はphase不一致で拒否。通常遭遇との接続は #23。
 - visible_combat_enemy_idsはdiscovered cell上の敵（player位置除外）を既存tier昇順・同tier insertion順で返す純粋関数。表示・入力・phase・reactionで共有。射程外や資源不足でも表示対象である。
@@ -200,7 +200,7 @@ visible_combat_enemy_ids(state: SrsGameState) -> tuple[str, ...]
 
 省略actionによる暗黙SKIP、phaseに無関係なfield、同時指定、未知または消滅enemyへのreaction、salvage_choice等のlegacy用fieldは拒否する。ENEMY_ACTION開始時に生存する非表示enemyの指定は拒否せずDEFENDに固定する。表示enemyの未指定reactionも既存DEFEND。型構築自体が不正な場合は既存SrsCommand validationの対象。
 
-統合入口のstate/phase/payload検証とhandoff、phase advanceの失敗は `COMBAT_REJECTED` 1件（command_type、存在する場合のphase、機械判定可能なoutcome）を入力stateのsrs_turnで返す。handoffのcommand_typeはCOMBAT_STEPとする。既存移動resolverによる拒否はMOVE_REJECTED、既存攻撃resolverによる拒否はCOMBAT_REJECTEDをそのまま使用する。全拒否で入力stateを返し、仮のtarget変更・移動・観測・資源変化・成功eventをcommitしない。既存outcomeを再利用できない入口検証には区別可能なREJECTED_*を定義し、#59で実装とテスト・文書を同期する。
+統合入口のstate/phase/payload検証とhandoff、phase advanceの失敗は `COMBAT_REJECTED` 1件（command_type、存在する場合のphase、機械判定可能なoutcome）を入力stateのsrs_turnで返す。handoffのcommand_typeはCOMBAT_STEPとする。既存移動resolverによる拒否はMOVE_REJECTED、既存攻撃resolverによる拒否はCOMBAT_REJECTEDをそのまま使用する。全拒否で入力stateを返し、仮のtarget変更・移動・観測・資源変化・成功eventをcommitしない。入口検証のoutcomeは `REJECTED_PLAYER_DESTROYED`、`REJECTED_NO_ENEMIES`、`REJECTED_DUPLICATE_OCCUPANCY`、`REJECTED_PHASE_MISMATCH`、`REJECTED_INVALID_PAYLOAD`（戦闘状態なしは既存の `REJECTED_NO_COMBAT_STATE`）とする。
 
 #### 統合入口のeventの意味
 
