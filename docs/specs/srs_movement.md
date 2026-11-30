@@ -211,7 +211,13 @@ integrated CLIで `EXIT <dir>` がLRS移動まで成功した場合は、SRS側�
 
 完成版統合CLIでは戦闘中にも移動フェイズを持つ（[integrated_cli.md](integrated_cli.md#cli-phase-model)）。探索中は従来どおり `MOVE <route>` / `WAIT` を受理し、戦闘中は `COMBAT_MOVEMENT` でのみ受理する。移動予算、地形コスト、観測、STOP_BEFORE、TURN_ONLY、accepted/WAITのSRS turn +1を既存契約に従わせる。敵行動後に次の移動フェイズとなり、攻撃・reactionでは追加のSRS turnを計上しない。遭遇を発生させた探索移動/WAITは当該turnの移動完了とし、二重計上しない。敵存在中の追加encounterは抑止する。
 
-これは完成版の決定であり、現行単体engineの移動・fixture契約を書き換えるものではない。敵占有cellの衝突、移動と戦闘phase advanceの接続・原子性は #7 の着手前に別途確定する。
+これは完成版の決定であり、現行単体engineの移動・fixture契約を書き換えるものではない。
+
+### 船の動的占有（#58 A）
+
+完成版の統合戦闘では、生存している船は1 cellに1体。他の船が占有するcellへの進入・通過を禁止し、プレイヤーは既存STOP_BEFOREで停止する。最初のstepで止まる場合もacceptedとして1 SRS turnを計上する。撃破で占有を解放する。敵は各行動時点の占有集合を使う（[srs_combat.md](srs_combat.md)）。地形・objectの静的通行不能判定と船の動的占有を分離し、船によるLOS遮蔽は追加しない。
+
+敵占有による停止は可視・非表示を問わず通常統合CLIでは汎用的な停止理由と実停止位置（end_position）のみを示し、blocked_position・敵ID・個体数を出さない。公開可能な通常地形/object停止の表示は維持し、区別不能なら汎用表示へ縮退する（[display.md](display.md)）。raw eventは既存契約を維持する。MOVE/WAITとphase advanceの原子的接続は戦闘specの統合入口（#59）に委譲する。
 
 ## observation
 

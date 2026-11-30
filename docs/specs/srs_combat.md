@@ -161,15 +161,54 @@ PLAYER_MOVEMENT -> PLAYER_ATTACK -> ENEMY_ACTION -> PLAYER_MOVEMENT
 
 ### 完成版統合CLIの戦闘移動（#55）
 
-2026-11-29承認。旧CLIの戦闘中MOVE/WAIT一律禁止を変更し、当初の player movement → player attack → enemy action のcycleを復元する。`PLAYER_MOVEMENT` に対応するCLIの `COMBAT_MOVEMENT` で MOVE/WAITを受理し、移動終了後に攻撃可能な表示対象があれば攻撃、なければ敵行動へ進む。遭遇を発生させた探索MOVE/WAITは当該turnの移動を完了済みとする。敵行動後に生存・敵残存なら次の移動フェイズ、敵0または船体破壊なら終了側のphaseを優先する。
+2026-11-29承認。旧CLIの戦闘中MOVE/WAIT一律禁止を変更し、当初の player movement → player attack → enemy action のcycleを復元する。`PLAYER_MOVEMENT` に対応するCLIの `COMBAT_MOVEMENT` で MOVE/WAITを受理し、移動終了後に使用可能な武器で攻撃できる表示対象があれば攻撃、なければ敵行動へ進む（#58 B）。遭遇を発生させた探索MOVE/WAITは当該turnの移動を完了済みとする。敵行動後に生存・敵残存なら次の移動フェイズ、敵0または船体破壊なら終了側のphaseを優先する。
 
 移動予算・地形・観測・SRS turn・TURN_ONLYは [srs_movement.md](srs_movement.md) に従い、追加遭遇抽選なし。combat_turnとenergy回復の既存敵行動境界を維持する。CLI phase・入力契約は [integrated_cli.md](integrated_cli.md#cli-phase-model) を正本とする。
 
-現行単体engineの `COMBAT_STEP` と上記§3のphase advanceは既存実装・fixtureの回帰契約として維持。完成版の移動解決との接続、target選択、衝突、失敗時保証は #7 着手前に具体化し、必要なengine変更は独立issueで管理する。武器・敵行動・数値は #55 で変更しない。
+現行単体engineの `COMBAT_STEP` と上記§3のphase advanceは既存実装・fixtureの回帰契約として維持。完成版の追加契約は #58、実装は #59（#57のtarget消滅修正を前提）、CLI接続は #7。
 
-## 4. コマンド契約
+### 完成版統合戦闘のengine契約（#58）
 
-戦闘では `SrsCommand(command_type="COMBAT_STEP", ...)` を用いる。
+```python
+apply_integrated_combat_command(state: SrsGameState, command: SrsCommand, *,
+                                contracts: SrsContracts,
+                                target_enemy_id: str | None = None) -> SrsCommandResult
+finish_integrated_combat_movement(state: SrsGameState, *,
+                                  contracts: SrsContracts) -> SrsCommandResult
+visible_combat_enemy_ids(state: SrsGameState) -> tuple[str, ...]
+```
+
+- srs.engineに追加する公開入口。既存apply_srs_command/run_srs_commandsと単体fixtureの契約は維持し、共通resolverを再利用する。統合入口は敵あり・生存・船の占有重複なしのstateに限定し、既存modelのlegacy validationは変更しない。MOVE_ROUTE/WAITはPLAYER_MOVEMENTのみ、COMBAT_STEPはPLAYER_ATTACK/ENEMY_ACTIONのみ受理。その他command・phase不一致・不正targetは拒否。
+- MOVE_ROUTE/WAITはTURN_ONLY。既存移動/観測解決を利用し、成功したstateからphase advanceを解決する。移動とphase advanceを一体の結果としてcommitし、event順はMOVE/STOP_BEFORE→OBSERVATION_UPDATED列（WAITはWAIT_ACCEPTED）→COMBAT_TRANSITIONED。同じsrs_turn、+1のみ。拒否/phase advance失敗なら入力stateと拒否eventのみ、成功eventを返さない。敵存在中の追加遭遇・燃料/RNG消費なし。CLIはphaseを書き換えない。
+- finish_integrated_combat_movementは探索MOVE/WAITで移動完了後に遭遇した直後のhandoff専用。呼出側が移動完了を保証し、PLAYER_MOVEMENTからphase advanceだけを1回解決する。位置・SRS turn・RNG不変。以後の再呼出はphase不一致で拒否。通常遭遇との接続は #23。
+- visible_combat_enemy_idsはdiscovered cell上の敵（player位置除外）を既存tier昇順・同tier insertion順で返す純粋関数。表示・入力・phase・reactionで共有。射程外や資源不足でも表示対象である。
+- phase advanceは表示敵に対し少なくとも一つのプレイヤー武器の射程/LOSとresource costを満たすかをengineで判定。最初の使用可能敵を選択targetに設定しPLAYER_ATTACKへ（自動射撃・資源消費なし）。なければtarget=NoneでENEMY_ACTIONへ。ATTACKはtarget_enemy_idに表示敵の内部IDを指定し、作業stateで選択変更後に既存攻撃解決。拒否なら選択も元に戻す。他commandでtarget_enemy_idは指定しない。
+- ENEMY_ACTION開始時の可視集合を固定し、非表示enemyは指定にかかわらずDEFEND、表示敵は指定reaction（未指定なら既存DEFEND）を解決する。移動のみの敵はreactionを使用しない。入力収集はCLI spec、通常表示はdisplay spec。raw eventを完全保持。敵行動順・fallback・combat_turn・energy回復・dropは既存契約。選択targetの消滅は #57 の不変条件に従う。船体破壊後の即停止は #19、高度戦闘は #32。
+- 戦闘中の船の動的占有は §10 と移動specに従う。新しい保存modeやevent schemaを導入しない。#59では既存単体fixtureを変更せず、統合入口の新規回帰を追加する。
+
+#### 統合入口の入力・拒否契約
+
+`SrsCommand` の既存model validationに加え、統合入口は以下のfieldだけを受理する（command_typeを除く）。指定されないfieldは既定値（None、空tuple、空mapping）であること。legacy入口の寛容な入力契約は変更しない。
+
+| phase | command_type / action | 許可するpayload |
+|---|---|---|
+| PLAYER_MOVEMENT | MOVE_ROUTE | 非空route |
+| PLAYER_MOVEMENT | WAIT | なし |
+| PLAYER_ATTACK | COMBAT_STEP / ATTACK | player_attack_action=ATTACK、player_attack_weapon=PHASERまたはPHOTON_TORPEDO、可視で生存するtarget_enemy_id必須 |
+| PLAYER_ATTACK | COMBAT_STEP / SKIP | player_attack_action=SKIPのみ |
+| ENEMY_ACTION | COMBAT_STEP | enemy_reactions（空mapping可） |
+
+省略actionによる暗黙SKIP、phaseに無関係なfield、同時指定、未知または消滅enemyへのreaction、salvage_choice等のlegacy用fieldは拒否する。ENEMY_ACTION開始時に生存する非表示enemyの指定は拒否せずDEFENDに固定する。表示enemyの未指定reactionも既存DEFEND。型構築自体が不正な場合は既存SrsCommand validationの対象。
+
+統合入口のstate/phase/payload検証とhandoff、phase advanceの失敗は `COMBAT_REJECTED` 1件（command_type、存在する場合のphase、機械判定可能なoutcome）を入力stateのsrs_turnで返す。handoffのcommand_typeはCOMBAT_STEPとする。既存移動resolverによる拒否はMOVE_REJECTED、既存攻撃resolverによる拒否はCOMBAT_REJECTEDをそのまま使用する。全拒否で入力stateを返し、仮のtarget変更・移動・観測・資源変化・成功eventをcommitしない。既存outcomeを再利用できない入口検証には区別可能なREJECTED_*を定義し、#59で実装とテスト・文書を同期する。
+
+#### 統合入口のeventの意味
+
+phase advanceを含む統合入口の `COMBAT_TRANSITIONED` は既存schemaとcommand_type=COMBAT_STEPを維持する（直前のMOVE_ROUTE/WAITはそれぞれの既存eventで表す）。before値は各combat解決の直前の作業stateを基準とする。移動/handoffの場合は移動・観測完了後、使用可能敵を選択（なければNone）した後、phase advance直前。明示ATTACKの場合は可視targetを設定した後、攻撃解決直前。SKIP/ENEMY_ACTIONでは解決前のstate。enemy_presence/target_availableはその時点の敵存在/選択参照、target_attackableは既存の射程・LOSのみの幾何的判定（targetなしならfalse）を維持し、武器資源込みのphase進行判定そのものへ意味を変更しない。phase_toが統合入口の資源込み判定結果を表す。撃破後もbefore値をafterで上書きしない。after値は実際の解決結果を使う。raw eventのschema追加なし。
+
+## 4. コマンド契約（legacy単体engine）
+
+現行単体engineでは `SrsCommand(command_type="COMBAT_STEP", ...)` を用いる。完成版統合入口は§3の追加契約に従う。
 
 現行で受理する戦闘関連 field:
 
@@ -335,11 +374,13 @@ attack の reject 契約:
 - path search は、直交移動のみを対象とした Dijkstra を使う
 - player の cell には入らない
 - impassable terrain と impassable object cell は除外する
-- 現行の path search では、enemy が占有している cell を特別扱いで block しない。enemy body collision の独立ルールは現行 test で未定義である
+- legacy単体engineの path search ではenemy占有cellを特別扱いでblockしない。完成版統合戦闘では #58 A を適用する（下記）。
 - 選ぶ target は、到達可能で attackable な位置のうち、総移動 cost が最小のものとする
 - 同 cost の target cell は位置順 `(y, x)` で tie-break する
 - 同 cost の path expansion は方向順 `N`, `W`, `E`, `S` で tie-break する
 - 到達可能な attackable cell がない場合、enemy はその場に留まり、空 path を返す
+
+完成版の統合入口（#58 A）ではplayerと他の生存enemyが占有するcellを通過・目的地から除外する。各enemyの行動時点の最新enemiesを使い、先行enemyの移動後の位置を占有、空いたcellと撃破済みenemyのcellを解放する。既存のtier/insertion順・Dijkstra・cost/tie-break・movement_power・移動後同一turnでは攻撃しない契約を維持。到達可能な候補がなければ留まる。動的占有はLOSを遮らない。legacy単体fixtureの契約は維持する。
 
 現行の movement payload field:
 
