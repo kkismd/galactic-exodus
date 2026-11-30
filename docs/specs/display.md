@@ -359,6 +359,8 @@ event formatter:
 
 - srs.engine.visible_combat_enemy_idsの可視集合をmap・TARGETS・入力解決・HUD・reactionで共有する。既存tier/insertion順の表示敵だけを連番e1/e2…にし、同一responseの対応を固定。射程外/資源不足も表示対象。非表示敵の欠番を作らない。
 - 通常TARGETS/HUD/RESULT/LAST/encounter/reaction表示で非表示敵のID・位置・個体数・編成・未発見経路を公開しない。内部enemy_idは接尾番号から非表示数を推測できるため通常画面には出さず、表示用IDを使う。可視targetを優先し、なければ最初の可視敵、全員非表示なら個体情報なしの戦闘中表示。全員非表示時の汎用DEFEND以外、非表示敵の入力promptは作らない。
+- 通常表示の内部ID非公開は戦闘中に限定しない。敵由来のobject_id（例: enemy-drop-salvage-{enemy_id}）や文字列に埋め込まれた派生IDも、戦闘終了後のSALVAGE取得・拒否・HUD/RESULT/LASTを含め表示しない。識別は公開可能なobject type・表示座標・結果による。内部ID、報酬、raw/debug、保存形式は変更しない。
+- 統合戦闘のSTOPPED_BEFORE_IMPASSABLEではenemy占有が原因の場合、可視/非表示に関わらず汎用停止理由と実停止位置（end_position）だけを表示し、blocked_positionや敵IDを出さない。通常地形・object停止の既存表現は公開根拠が確認できる場合に維持し、原因を区別できない場合は汎用停止表示とする。raw payloadは維持し、通常表示のcontext不足を理由にraw formatterへfallbackしない。
 - raw eventは加工・削除せず完全保持する。通常表示はaction時の可視集合とcommand前後の観測・状態に基づく安全な投影を使用し、非表示時のID/位置/経路を後から発見したことだけで遡及公開しない。可視敵の判明情報、プレイヤーの被害・資源変化・実停止位置等、認識可能な結果は表示可。確実な公開根拠のないeventは汎用summaryに縮退する。debug/fixture評価のraw出力は区別し維持する。
 - #7で最小の非公開境界・連番・phase/promptを実装し、#8で詳細event summaryを整備。#23で通常encounter表示にも適用する。legacy単体render/HUD/formatterの回帰は別契約として維持する。
 
@@ -485,7 +487,7 @@ resource / salvage / station 系で current implementation に存在する追加
 
 決定根拠: [kkismd/tbx#1345](https://github.com/kkismd/tbx/issues/1345) §3.5–3.8 / §7。CLIの候補選択・拒否・既定choiceは [integrated_cli.md](integrated_cli.md#interact) に従う。
 
-- INTERACT_ACCEPTED / INTERACT_REJECTED の結果は、存在するpayloadの `object_id` / `object_type` / `outcome` に基づいて識別可能にする。位置を表示する場合は表示座標を使用する。CLI側で拒否した候補なし・combat中の操作には、その理由を表示する。
+- INTERACT_ACCEPTED / INTERACT_REJECTED の結果は、存在するpayloadの `object_id` / `object_type` / `outcome` に基づいて識別可能にする。ただし完成版統合CLIの通常表示では§13の敵由来ID秘匿を優先し、敵由来SALVAGEは種類・公開可能な位置・結果で識別する（legacy単体formatterの契約は維持）。位置を表示する場合は表示座標を使用する。CLI側で拒否した候補なし・combat中の操作には、その理由を表示する。
 - RESOURCE_CACHE は OBJECT_CONSUMED の実際の `fuel_delta` / `fuel_after` を使用する。現在のengine payloadに最大燃料が含まれない場合、容量を推測しない。
 - SALVAGE は実際の `salvage_value` / `salvage_before` / `salvage_after` / `selected_salvage_choice` と回復deltaを使用する。inventory加算量を+1に固定せず、敵dropの報酬も正しく表示する。STORE_ONLY の場合は即時回復を表示しない。回復選択を伴う既存engine/fixtureでは実際に適用されたenergyまたはphoton torpedo ammoの回復だけを表示する。SALVAGEによるdurability回復は非対応である（[srs_objects.md](srs_objects.md)）。
 - STATION は STATION_ACTIVATED の回復結果・activated / reusable と、適用された場合のみupgrade結果を既存payloadに従って表示する。

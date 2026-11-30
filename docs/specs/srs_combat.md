@@ -186,9 +186,29 @@ visible_combat_enemy_ids(state: SrsGameState) -> tuple[str, ...]
 - ENEMY_ACTION開始時の可視集合を固定し、非表示enemyは指定にかかわらずDEFEND、表示敵は指定reaction（未指定なら既存DEFEND）を解決する。移動のみの敵はreactionを使用しない。入力収集はCLI spec、通常表示はdisplay spec。raw eventを完全保持。敵行動順・fallback・combat_turn・energy回復・dropは既存契約。選択targetの消滅は #57 の不変条件に従う。船体破壊後の即停止は #19、高度戦闘は #32。
 - 戦闘中の船の動的占有は §10 と移動specに従う。新しい保存modeやevent schemaを導入しない。#59では既存単体fixtureを変更せず、統合入口の新規回帰を追加する。
 
-## 4. コマンド契約
+#### 統合入口の入力・拒否契約
 
-戦闘では `SrsCommand(command_type="COMBAT_STEP", ...)` を用いる。
+`SrsCommand` の既存model validationに加え、統合入口は以下のfieldだけを受理する（command_typeを除く）。指定されないfieldは既定値（None、空tuple、空mapping）であること。legacy入口の寛容な入力契約は変更しない。
+
+| phase | command_type / action | 許可するpayload |
+|---|---|---|
+| PLAYER_MOVEMENT | MOVE_ROUTE | 非空route |
+| PLAYER_MOVEMENT | WAIT | なし |
+| PLAYER_ATTACK | COMBAT_STEP / ATTACK | player_attack_action=ATTACK、player_attack_weapon=PHASERまたはPHOTON_TORPEDO、可視で生存するtarget_enemy_id必須 |
+| PLAYER_ATTACK | COMBAT_STEP / SKIP | player_attack_action=SKIPのみ |
+| ENEMY_ACTION | COMBAT_STEP | enemy_reactions（空mapping可） |
+
+省略actionによる暗黙SKIP、phaseに無関係なfield、同時指定、未知または消滅enemyへのreaction、salvage_choice等のlegacy用fieldは拒否する。ENEMY_ACTION開始時に生存する非表示enemyの指定は拒否せずDEFENDに固定する。表示enemyの未指定reactionも既存DEFEND。型構築自体が不正な場合は既存SrsCommand validationの対象。
+
+統合入口のstate/phase/payload検証とhandoff、phase advanceの失敗は `COMBAT_REJECTED` 1件（command_type、存在する場合のphase、機械判定可能なoutcome）を入力stateのsrs_turnで返す。handoffのcommand_typeはCOMBAT_STEPとする。既存移動resolverによる拒否はMOVE_REJECTED、既存攻撃resolverによる拒否はCOMBAT_REJECTEDをそのまま使用する。全拒否で入力stateを返し、仮のtarget変更・移動・観測・資源変化・成功eventをcommitしない。既存outcomeを再利用できない入口検証には区別可能なREJECTED_*を定義し、#59で実装とテスト・文書を同期する。
+
+#### 統合入口のeventの意味
+
+phase advanceを含む統合入口の `COMBAT_TRANSITIONED` は既存schemaとcommand_type=COMBAT_STEPを維持する（直前のMOVE_ROUTE/WAITはそれぞれの既存eventで表す）。before値は各combat解決の直前の作業stateを基準とする。移動/handoffの場合は移動・観測完了後、使用可能敵を選択（なければNone）した後、phase advance直前。明示ATTACKの場合は可視targetを設定した後、攻撃解決直前。SKIP/ENEMY_ACTIONでは解決前のstate。enemy_presence/target_availableはその時点の敵存在/選択参照、target_attackableは既存の射程・LOSのみの幾何的判定（targetなしならfalse）を維持し、武器資源込みのphase進行判定そのものへ意味を変更しない。phase_toが統合入口の資源込み判定結果を表す。撃破後もbefore値をafterで上書きしない。after値は実際の解決結果を使う。raw eventのschema追加なし。
+
+## 4. コマンド契約（legacy単体engine）
+
+現行単体engineでは `SrsCommand(command_type="COMBAT_STEP", ...)` を用いる。完成版統合入口は§3の追加契約に従う。
 
 現行で受理する戦闘関連 field:
 

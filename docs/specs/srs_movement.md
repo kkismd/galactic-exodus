@@ -217,7 +217,7 @@ integrated CLIで `EXIT <dir>` がLRS移動まで成功した場合は、SRS側�
 
 完成版の統合戦闘では、生存している船は1 cellに1体。他の船が占有するcellへの進入・通過を禁止し、プレイヤーは既存STOP_BEFOREで停止する。最初のstepで止まる場合もacceptedとして1 SRS turnを計上する。撃破で占有を解放する。敵は各行動時点の占有集合を使う（[srs_combat.md](srs_combat.md)）。地形・objectの静的通行不能判定と船の動的占有を分離し、船によるLOS遮蔽は追加しない。
 
-未発見敵への衝突は通常表示では汎用的な停止理由・実際の停止位置を示すに留め、敵のID・位置・個体数を明かさない。raw eventは既存契約を維持する。MOVE/WAITとphase advanceの原子的接続は戦闘specの統合入口（#59）に委譲する。
+敵占有による停止は可視・非表示を問わず通常統合CLIでは汎用的な停止理由と実停止位置（end_position）のみを示し、blocked_position・敵ID・個体数を出さない。公開可能な通常地形/object停止の表示は維持し、区別不能なら汎用表示へ縮退する（[display.md](display.md)）。raw eventは既存契約を維持する。MOVE/WAITとphase advanceの原子的接続は戦闘specの統合入口（#59）に委譲する。
 
 ## observation
 

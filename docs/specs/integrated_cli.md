@@ -363,16 +363,16 @@ phase別のcommand availabilityは次を基本とする。
 | `INTERACT` | yes | no | no | no | no |
 | `EXIT <dir>` | yes | no | no | no | no |
 | `ATTACK <target_id>` | no | no | yes | no | no |
-| `ATTACK <weapon> <target_id>` | no | no | optional | no | no |
+| `ATTACK <weapon> <target_id>` | no | no | yes | no | no |
 | `SKIP` | no | no | yes | no | no |
-| `COUNTER` | no | no | no | yes | no |
+| `COUNTER` | no | no | no | 表示敵ありのみ | no |
 | `DEFEND` | no | no | no | yes | no |
 | `LOOK` | yes | yes | yes | yes | no |
 | `STATUS` | yes | yes | yes | yes | no |
 | `HELP` | yes | yes | yes | yes | no |
 | `Q` / `QUIT` | yes | yes | yes | yes | yes |
 
-phaseに合わないcommandはrejectし、LRS / SRS positionとSRS turnを進めない。
+phaseに合わないcommandはrejectし、LRS / SRS positionとSRS turnを進めない。COMBAT_REACTIONで全員非表示の場合、戦闘進行入力は汎用DEFENDのみ。COUNTERはengine未呼出で拒否し、pending・状態・turn・RNG不変。HELPにもCOUNTERを案内せずDEFENDのみを案内する（LOOK/STATUS/HELP/QUITは表の通り）。
 
 ## combat target identity
 
@@ -472,8 +472,7 @@ ATTACK <weapon> <target_id>
 SKIP
 ```
 
-`ATTACK <target_id>` は、初期CLIでは既定武器または実装側の現行既定に委譲する。
-weapon選択をCLIに露出する場合は、次の形式を使う。
+`ATTACK <target_id>` は既定武器PHASERを指定したものとして扱う。明示武器はPHASERとTORPEDOのみを受理し、TORPEDOを内部のPHOTON_TORPEDOへ変換する（旧kkismd/tbx#1346、#7）。魚雷しか使用できない場合も既定武器を自動変更せず、既存射程/資源不足の拒否契約に従う。明示TORPEDOで攻撃可能。
 
 ```text
 ATTACK PHASER E1
@@ -512,7 +511,7 @@ COUNTER:
   photon torpedo counterattack = not supported
 ```
 
-counterattack不能条件は #1199 の方針を参照する。
+counterattack不能条件は [srs_combat.md](srs_combat.md) の既存reaction契約を参照する。
 
 ```text
 counterattack unavailable when:
@@ -530,12 +529,12 @@ COUNTER
 ```
 
 `DEFEND` はincoming damageにdefend軽減を適用する。
-具体的なdamage計算は #1199 または将来の `srs_combat.md` を正本とし、`integrated_cli.md` ではCLI入力契約のみを扱う。
+具体的なdamage計算は [srs_combat.md](srs_combat.md) を正本とし、`integrated_cli.md` ではCLI入力契約のみを扱う。
 
 #58の入力収集・状態保証:
 - phase開始時の表示enemy集合・順序と対応する内部IDを固定し、CLIのpending stateに未入力順と選択済みmappingを保持する。個別選択の途中ではengineを呼ばず、ゲーム状態・turn・RNGを変えない。最後の入力で統合戦闘入口を1回呼ぶ。全員非表示時の汎用DEFENDも1回だけ呼ぶ。非表示敵の自動DEFENDはengineが保証する。
 - 表示敵でも実際には移動のみのenemyはreactionを使用しない。COUNTER可否とfallbackはengineが解決する。
-- LOOK/STATUS/HELP、unknown、phase不一致ではpendingを保持し、敵行動を進めない。engine拒否なら元のpendingとゲーム状態を維持し再入力可能とする。成功時はclearし次phaseをengine結果から導出。Q/QUITはsession終了。保存対象の詳細は #35 / #36。
+- LOOK/STATUS/HELP、unknown、phase不一致ではpendingを保持し、敵行動を進めない。最後の入力でengine拒否なら、その入力直前のpending（それ以前の選択を保持、最後の選択は未確定）とゲーム状態に戻し再入力可能とする。成功時はclearし次phaseをengine結果から導出。Q/QUITはsession終了。保存対象の詳細は #35 / #36。
 - 通常画面のmap/TARGETS/HUD/RESULT/LAST/encounter・reaction表示で非表示敵の個体数・ID・位置・編成を公開しない。内部eventは完全保持し表示側で制限する（[display.md](display.md)）。
 
 reaction phaseでは `SKIP` を作らない。
@@ -582,20 +581,23 @@ COMBAT_PLAYER_ACTION
     -> no additional encounter roll while combat / enemy_presence is active
 
 COMBAT_REACTION
-  COUNTER
-    -> if available: phaser counterattack
-    -> if unavailable: DEFEND fallback
-    -> next enemy attack or COMBAT_MOVEMENT / EXPLORATION / GAME_OVER
-
-  DEFEND
-    -> reduced incoming damage
-    -> next enemy attack or COMBAT_MOVEMENT / EXPLORATION / GAME_OVER
+  visible enemies exist:
+    COUNTER / DEFEND for next visible enemy
+      -> more visible inputs required: COMBAT_REACTION (pending only)
+      -> last input: resolve ENEMY_ACTION once
+  no visible enemies:
+    DEFEND -> resolve ENEMY_ACTION once (empty mapping)
+    COUNTER -> reject (no state change)
+  ENEMY_ACTION resolution:
+    -> hidden enemies: DEFEND; visible enemies: selected reaction / engine fallback
+    -> rejected: restore pre-input pending and game state
+    -> accepted: clear pending; COMBAT_MOVEMENT / EXPLORATION / GAME_OVER
 
 GAME_OVER
   Q / QUIT
 ```
 
-combat計算本体、enemy行動順、damage計算、resource消費、enemy撃破、SALVAGE rewardは #1199 または将来の `srs_combat.md` へ分離する。
+combat計算本体、enemy行動順、damage計算、resource消費、enemy撃破、SALVAGE rewardは [srs_combat.md](srs_combat.md) に従う。
 この文書では integrated CLI の phase / command availability / state transition のみを正本化する。
 
 ## 初期状態
