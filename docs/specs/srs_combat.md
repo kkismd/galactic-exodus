@@ -200,7 +200,7 @@ visible_combat_enemy_ids(state: SrsGameState) -> tuple[str, ...]
 
 省略actionによる暗黙SKIP、phaseに無関係なfield、同時指定、未知または消滅enemyへのreaction、salvage_choice等のlegacy用fieldは拒否する。ENEMY_ACTION開始時に生存する非表示enemyの指定は拒否せずDEFENDに固定する。表示enemyの未指定reactionも既存DEFEND。型構築自体が不正な場合は既存SrsCommand validationの対象。
 
-統合入口のstate/phase/payload検証とhandoff、phase advanceの失敗は `COMBAT_REJECTED` 1件（command_type、存在する場合のphase、機械判定可能なoutcome）を入力stateのsrs_turnで返す。handoffのcommand_typeはCOMBAT_STEPとする。既存移動resolverによる拒否はMOVE_REJECTED、既存攻撃resolverによる拒否はCOMBAT_REJECTEDをそのまま使用する。全拒否で入力stateを返し、仮のtarget変更・移動・観測・資源変化・成功eventをcommitしない。入口検証のoutcomeは `REJECTED_PLAYER_DESTROYED`、`REJECTED_NO_ENEMIES`、`REJECTED_DUPLICATE_OCCUPANCY`、`REJECTED_PHASE_MISMATCH`、`REJECTED_INVALID_PAYLOAD`（戦闘状態なしは既存の `REJECTED_NO_COMBAT_STATE`）とする。
+統合入口のstate/phase/payload検証とhandoff、phase advanceの失敗は `COMBAT_REJECTED` 1件（command_type、存在する場合のphase、機械判定可能なoutcome）を入力stateのsrs_turnで返す。handoffのcommand_typeはCOMBAT_STEPとする。既存移動resolverによる拒否はMOVE_REJECTED、既存攻撃resolverによる拒否はCOMBAT_REJECTEDをそのまま使用する。全拒否で入力stateを返し、仮のtarget変更・移動・観測・資源変化・成功eventをcommitしない。入口検証のoutcomeは `REJECTED_PLAYER_DESTROYED`、`REJECTED_NO_ENEMIES`、`REJECTED_DUPLICATE_OCCUPANCY`、`REJECTED_PHASE_MISMATCH`、`REJECTED_INVALID_PAYLOAD`（戦闘状態なしは既存の `REJECTED_NO_COMBAT_STATE`）とする。統合入口のtarget選択・phase advanceで発生した `SrsCombatError` は `REJECTED_PHASE_ADVANCE_FAILED` に変換する。既存攻撃resolverの拒否outcomeはそのまま保持し、legacy入口の例外挙動は変更しない。
 
 #### 統合入口のeventの意味
 

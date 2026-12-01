@@ -7,6 +7,8 @@ from unittest.mock import patch
 
 from srs.contracts import load_default_contracts
 from srs.engine import (
+    SrsCombatError,
+    apply_srs_command,
     apply_integrated_combat_command,
     finish_integrated_combat_movement,
     visible_combat_enemy_ids,
@@ -135,6 +137,46 @@ class IntegratedCombatTests(unittest.TestCase):
         self.assertEqual(result.events[0].payload['command_type'], 'COMBAT_STEP')
         self.assertEqual(result.events[0].payload['outcome'], 'REJECTED_INJECTED')
         self.assertEqual(result.events[0].srs_turn, state.srs_turn)
+
+    def test_phase_advance_domain_errors_reject_move_wait_and_handoff(self):
+        target = enemy('target', Position(4, 2))
+        state = combat_state(target, visible=(target.position,))
+        for function in ('is_attackable_position', '_player_target_is_attackable', '_next_combat_phase'):
+            for operation in ('move', 'wait', 'handoff'):
+                with self.subTest(function=function, operation=operation):
+                    with patch('srs.engine.' + function, side_effect=SrsCombatError('injected')):
+                        if operation == 'handoff':
+                            result = finish_integrated_combat_movement(state, contracts=self.contracts)
+                        else:
+                            command = (SrsCommand(command_type='MOVE_ROUTE', route=(Direction.N,))
+                                       if operation == 'move' else SrsCommand(command_type='WAIT'))
+                            result = self.apply(state, command)
+                    self.assertIs(result.state, state)
+                    self.assertEqual(len(result.events), 1)
+                    event = result.events[0]
+                    self.assertEqual(event.event_type, COMBAT_REJECTED)
+                    self.assertEqual(event.srs_turn, state.srs_turn)
+                    self.assertEqual(event.payload['command_type'], 'COMBAT_STEP')
+                    self.assertEqual(event.payload['phase'], 'PLAYER_MOVEMENT')
+                    self.assertEqual(event.payload['outcome'], 'REJECTED_PHASE_ADVANCE_FAILED')
+
+    def test_phase_advance_domain_error_on_combat_step_keeps_legacy_behavior(self):
+        target = enemy('target', Position(4, 2))
+        for phase in (SrsCombatPhase.PLAYER_ATTACK, SrsCombatPhase.ENEMY_ACTION):
+            state = combat_state(target, phase=phase, visible=(target.position,))
+            command = SrsCommand(command_type='COMBAT_STEP', **(
+                {'player_attack_action': 'SKIP'} if phase is SrsCombatPhase.PLAYER_ATTACK else {}))
+            for function in ('_player_target_is_attackable', '_next_combat_phase'):
+                with self.subTest(phase=phase, function=function):
+                    with patch('srs.engine.' + function, side_effect=SrsCombatError('injected')):
+                        result = self.apply(state, command)
+                        with self.assertRaises(SrsCombatError):
+                            apply_srs_command(state, command, contracts=self.contracts)
+                    self.assertIs(result.state, state)
+                    self.assertEqual(len(result.events), 1)
+                    self.assertEqual(result.events[0].event_type, COMBAT_REJECTED)
+                    self.assertEqual(result.events[0].srs_turn, state.srs_turn)
+                    self.assertEqual(result.events[0].payload['outcome'], 'REJECTED_PHASE_ADVANCE_FAILED')
 
     def test_handoff_advances_only_once_without_movement_or_turn(self):
         target = enemy('target', Position(4, 2))

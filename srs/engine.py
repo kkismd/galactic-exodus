@@ -619,26 +619,29 @@ def finish_integrated_combat_movement(state: SrsGameState, *, contracts: SrsCont
     combat = state.combat_state
     if combat.phase is not SrsCombatPhase.PLAYER_MOVEMENT:
         return _integrated_rejected(state, "COMBAT_STEP", "REJECTED_PHASE_MISMATCH")
-    target = None
-    for enemy_id in visible_combat_enemy_ids(state):
-        enemy = combat.enemies[enemy_id]
-        for weapon in _PLAYER_ATTACK_WEAPONS:
-            profile = combat.weapon_profiles.get(weapon)
-            if (profile is not None and profile.damage is not None
-                and combat.player.energy >= profile.energy_cost
-                and combat.player.photon_torpedo_ammo >= profile.ammo_cost
-                and is_attackable_position(state, attacker=state.player_position,
-                                           target=enemy.position, weapon_type=weapon)):
-                target = enemy_id
+    try:
+        target = None
+        for enemy_id in visible_combat_enemy_ids(state):
+            enemy = combat.enemies[enemy_id]
+            for weapon in _PLAYER_ATTACK_WEAPONS:
+                profile = combat.weapon_profiles.get(weapon)
+                if (profile is not None and profile.damage is not None
+                    and combat.player.energy >= profile.energy_cost
+                    and combat.player.photon_torpedo_ammo >= profile.ammo_cost
+                    and is_attackable_position(state, attacker=state.player_position,
+                                               target=enemy.position, weapon_type=weapon)):
+                    target = enemy_id
+                    break
+            if target is not None:
                 break
-        if target is not None:
-            break
-    working = replace(state, combat_state=replace(combat, player_attack_target_id=target))
-    result = _apply_combat_step(working, SrsCommand(command_type="COMBAT_STEP"),
-                                contracts=contracts, integrated=True)
-    if result.events[0].event_type == COMBAT_REJECTED:
-        return _integrated_rejected(state, "COMBAT_STEP", result.events[0].payload["outcome"])
-    return result
+        working = replace(state, combat_state=replace(combat, player_attack_target_id=target))
+        result = _apply_combat_step(working, SrsCommand(command_type="COMBAT_STEP"),
+                                    contracts=contracts, integrated=True)
+        if result.events[0].event_type == COMBAT_REJECTED:
+            return _integrated_rejected(state, "COMBAT_STEP", result.events[0].payload["outcome"])
+        return result
+    except SrsCombatError:
+        return _integrated_rejected(state, "COMBAT_STEP", "REJECTED_PHASE_ADVANCE_FAILED")
 
 
 def apply_integrated_combat_command(
@@ -693,7 +696,10 @@ def apply_integrated_combat_command(
     if phase is SrsCombatPhase.ENEMY_ACTION:
         visible = set(visible_combat_enemy_ids(state))
         command = replace(command, enemy_reactions={enemy_id: reaction for enemy_id, reaction in command.enemy_reactions.items() if enemy_id in visible})
-    result = _apply_combat_step(working, command, contracts=contracts, integrated=True)
+    try:
+        result = _apply_combat_step(working, command, contracts=contracts, integrated=True)
+    except SrsCombatError:
+        return _integrated_rejected(state, command.command_type, "REJECTED_PHASE_ADVANCE_FAILED")
     if result.events[0].event_type == COMBAT_REJECTED:
         return SrsCommandResult(state=state, events=result.events)
     return result
