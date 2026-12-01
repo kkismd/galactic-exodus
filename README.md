@@ -1,6 +1,6 @@
-# Galactic Exodus prototype
+# Galactic Exodus
 
-This directory contains the Python prototype and evaluation environment for Galactic Exodus before the TBX implementation. It is used to validate the project incrementally across LRS gameplay, SRS gameplay, and the integrated command-response CLI. It is not the final TBX application. The current gameplay specification lives under [`docs/specs/`](docs/specs/).
+Galactic Exodus is a Python text/ASCII space roguelite under active development. The goal is to complete the Python game, including LRS gameplay, SRS gameplay, and the integrated command-response CLI. A TBX port is outside the current project scope. The current gameplay specification lives under [`docs/specs/`](docs/specs/).
 
 ## Development guidance
 
@@ -9,11 +9,11 @@ This directory contains the Python prototype and evaluation environment for Gala
 
 ## Status
 
-- LRS gameplay prototype: available
-- SRS prototype / fixtures: available
-- `integrated_play.py`: command-response prototype
+- LRS gameplay engine: available
+- SRS gameplay engine / fixtures: available
+- `integrated_play.py`: integrated game CLI
 - Phase 1 LRS-only `play.py` and completed evaluation scripts: archived under `archive/evaluation/`
-- Current implementation is incremental and not the final TBX application
+- Development is ongoing; completion criteria and remaining work are tracked in GitHub issues.
 
 ## Quick start
 
@@ -29,7 +29,7 @@ python -m unittest discover tests
 ### Integrated LRS / SRS CLI
 
 - Script: [`integrated_play.py`](integrated_play.py)
-- Summary: command-response prototype that combines LRS, SRS, and HUD flows
+- Summary: command-response game CLI that combines LRS, SRS, and HUD flows
 - Specification: [`docs/specs/integrated_cli.md`](docs/specs/integrated_cli.md)
 
 Example:
@@ -69,43 +69,17 @@ python -m srs.run_fixture \
   srs/fixtures/resource_cache_single_9x9.json
 ```
 
-### Current generation helper and archived evaluation scripts
+### Map generation and historical evaluation
 
-- [`simulate.py`](simulate.py): deterministic Phase 1 map generation sample
-- Archived Phase 1 evaluation scripts: [`archive/evaluation/phase1_lrs/`](archive/evaluation/phase1_lrs/)
-- Archived SRS evaluation scripts: [`archive/evaluation/srs/`](archive/evaluation/srs/)
-- Archived manual-session runner, recovery, and validation scripts: [`archive/evaluation/manual_sessions/`](archive/evaluation/manual_sessions/)
-- Evaluation reports: [`docs/evaluations/README.md`](docs/evaluations/README.md)
-
-Examples:
-
-```bash
-python simulate.py --seed 42
-python archive/evaluation/phase1_lrs/metrics.py --seed-start 1 --seed-count 10
-python archive/evaluation/phase1_lrs/fuel_metrics.py \
-  --seed-start 1 \
-  --seed-count 10 \
-  --rift-density 0.10 \
-  --initial-fuels 14,16,18 \
-  --base-supplies 8,10 \
-  --resource-supply 5 \
-  --resource-counts 0,1,3
-```
+- [`simulate.py`](simulate.py): current deterministic LRS map generation helper used by the engine.
+- [`docs/evaluations/README.md`](docs/evaluations/README.md): historical evaluation evidence. Archived scripts are not current gameplay implementations or specification authorities.
 
 ## Tests
 
-Primary prototype test command:
+Standard test command:
 
 ```bash
 python -m unittest discover tests
-```
-
-Repository-wide checks:
-
-```bash
-cargo fmt --check
-cargo clippy --all-targets -- -D warnings
-cargo test
 ```
 
 ## Documentation
@@ -149,10 +123,10 @@ cargo test
 
 | Path | Purpose |
 |---|---|
-| `engine.py` / `integrated_play.py` | Main prototype engine and current interactive entrypoint |
+| `engine.py` / `integrated_play.py` | LRS engine and current integrated game entrypoint |
 | `simulate.py` | Current deterministic Phase 1 map generation helper |
 | `fixtures/` | Phase 1 reference fixtures |
-| `srs/` | Phase 2 SRS prototype code, fixtures, and tests |
+| `srs/` | SRS implementation, fixtures, and tests |
 | `archive/evaluation/` | Completed evaluation support scripts retained for reference |
 | `docs/specs/` | Current gameplay specifications |
 | `docs/evaluations/` | Evaluation reports and reproduction notes |
