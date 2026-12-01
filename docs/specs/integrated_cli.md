@@ -460,7 +460,7 @@ engineの `PLAYER_MOVEMENT` に対応する入力phase。敵行動の解決後�
 - 移動後、表示敵に対して射程・LOS・武器資源をすべて満たす武器が少なくとも1つあれば COMBAT_PLAYER_ACTION、なければ COMBAT_REACTION に進む（#58 B）。自動射撃はしない。判定はengineに委譲し、CLIで再計算しない。
 - 戦闘中は追加遭遇抽選を行わず、SRS移動で燃料を消費しない。ATTACK / SKIP / COUNTER / DEFEND および移動終了後のphase advanceは SRS turnを加算しない。combat_turnとenergy回復は既存敵行動解決の境界を維持する。
 - 敵が0体ならEXPLORATION、船体破壊ならGAME_OVERを優先する。詳細な終了処理は [gameplay.md](gameplay.md)（#19）。
-- #58で詳細契約を決定済み。engineの統合戦闘入口・遭遇handoff・占有判定は [srs_combat.md](srs_combat.md) と [srs_movement.md](srs_movement.md) に従う。#59でengine実装、#7でCLI接続、#23で通常遭遇handoffを接続する。#7で探索・戦闘共通のWAIT parser/処理を接続し、#37は他のCLI残件を扱う。現行単体engine/fixtureと統合CLIへの実装状況は区別する。
+- #58で詳細契約を決定済み。engineの統合戦闘入口・遭遇handoff・占有判定は [srs_combat.md](srs_combat.md) と [srs_movement.md](srs_movement.md) に従う。#59でengine実装済み、#7でCLI接続、#23で通常遭遇handoffを接続する。#7で探索・戦闘共通のWAIT parser/処理を接続し、#37は他のCLI残件を扱う。現行単体engine/fixtureと統合CLIへの実装状況は区別する。
 
 ### COMBAT_PLAYER_ACTION
 
