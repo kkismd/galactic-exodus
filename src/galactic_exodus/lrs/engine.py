@@ -192,6 +192,32 @@ def run_state_commands(
     )
 
 
+def apply_sector_exit(state: GameState, direction: str) -> tuple[Position, Position]:
+    """Move between sectors without applying the standalone LRS fuel rules.
+
+    All validation precedes mutation. The actual map, not the player's known
+    routes, determines whether the edge is passable.
+    """
+    if direction not in COMMAND_DELTAS:
+        raise ValueError(f"invalid sector exit direction: {direction!r}")
+    old_position = state.player_position
+    new_position = move_position(old_position, COMMAND_DELTAS[direction])
+    if not is_inside_board(new_position):
+        raise ValueError("sector exit is outside the board")
+    edge = simulate.normalize_edge(old_position, new_position)
+    if is_rift_edge(state, edge):
+        raise ValueError("sector exit crosses a rift")
+
+    state.player_position = new_position
+    state.visited_cells.add(new_position)
+    state.known_routes[edge] = ROUTE_OPEN
+    state.turn_count += 1
+    state.path.append(new_position)
+    reveal_neighborhood(state, new_position)
+    state.game_status = determine_game_status(state)
+    return old_position, new_position
+
+
 def apply_command(state: GameState, command: str) -> TurnEvent:
     if state.game_status != GAME_STATUS_IN_PROGRESS:
         raise ValueError("game is already finished")
