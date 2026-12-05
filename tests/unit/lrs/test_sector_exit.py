@@ -2,7 +2,7 @@ import copy
 import unittest
 
 from galactic_exodus.lrs import engine, model
-from tests.unit.lrs.test_engine import filled_cells, make_actual_map, make_state
+from tests.support.lrs_state import filled_cells, make_actual_map, make_state
 
 
 class SectorExitTests(unittest.TestCase):

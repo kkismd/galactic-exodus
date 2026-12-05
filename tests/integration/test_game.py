@@ -13,7 +13,7 @@ from galactic_exodus.srs.model import (
     Direction, Position, SrsCombatState, SrsCommandResult, SrsEnemyCombatState,
     SrsEnemyTier, SrsObjectState, SrsObjectType, SrsTerrainType, SrsTurnEvent,
 )
-from tests.unit.lrs.test_engine import filled_cells, make_actual_map, make_state
+from tests.support.lrs_state import filled_cells, make_actual_map, make_state
 
 
 class IntegratedGameTests(unittest.TestCase):
