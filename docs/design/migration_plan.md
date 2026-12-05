@@ -62,7 +62,11 @@ ID は元 ID → 新 ID → 維持/分割/統合/代替/除外 → 保証・結�
 
 現行 `srs/run_fixture.py` は `contracts`, `encounter`, `engine`, `generate`, `log`, `model` と `srs.render.render_known_map` を直接 import し、最終状態の描画を summary/expectation と照合する。`render_known_map` は `_render_known_map` → `_render_position` → `_known_cell_symbol` と記号表・model に依存するため、その閉包と必要な純粋描画テストを #77 で新 `cli.srs_render` に同時移植する。runner はその公開関数を使い、エンジンから CLI に逆依存させない。`srs/test_fixtures.py` の `srs.test_engine_movement.make_state` は `tests/support` に移しテスト間 import を廃止する。#79 は統合 CLI・残りの表示・イベント書式・manual evaluation を担当し、#77 の描画を二重実装しない。#77 のテストは render の正負例も含む。
 
-採用済みの開発用配置はリポジトリ直下 `tools/`、製品 wheel に含めない。editable install 後、開発ツールの module 発見のため明示的にリポジトリルートで実行し、fixture は明示 path で渡す。ゲーム package import と資源探索は cwd 推測や `sys.path` 書換えに依存しない。移植後の `tests/fixtures` 等の実パスは前提 PR の結果に合わせて各 issue に固定し、以下の例では実際の fixture path に置き換える。
+`srs/test_render.py` は `display_reference` と `render_display_map` 等をモジュール先頭でimportするため、ファイル全体を #77 の描画テストとして移すと未移植の #79 責務を要求する。#77 は `test_known_render_*`、`test_render_top_row_is_internal_north_row`、`test_render_bottom_row_is_internal_south_row`、`test_known_render_row_widths_are_stable` を `tests/unit/srs/test_known_render.py` へ分割し、`render_known_map`、`render_row_for_internal_y` とSRS modelのみを使用する。`render_row_for_internal_y` とテスト内 `_row_for_internal_y` / `_replace_cell` もこの段階で移す。元case IDと新case IDを対応付け、未発見地形を隠す負例、物体・消費済み・warp記号、行順・幅を保持する。`make_state`、`replace_cell_terrain`、`place_object`、`reveal_positions` と、それらが使う `_clear_objects` / `_build_map` を `tests/support/srs_state.py` に先行移管し、生成・契約・modelの #77 実装のみを使う。test module間import、旧 `srs.test_engine_movement`、`display_reference`、未移植のdisplay APIに依存させない。`test_spaced_known_render_*`、座標変換、`test_display_map_*` と `srs/test_display_snapshot.py` は #79 で残りの描画・`display_reference` から移した支援と一緒に移す。#77 の runner 自体は `render_known_map` のみを要求する。
+
+部分移行でのinstallと入口: #75 の `galactic_exodus/__init__.py` は領域・game・CLIを先行importせず、#77 の `cli/__init__.py` は `cli.main` やgameをimportしない。#75–#78 の `python -m pip install -e .` は console entry のメタデータを登録できるが、ビルド・install時に未移植 `cli.main` のimportを要求しない。`python -c 'import galactic_exodus'` は各段階で終了0、#77 以降は `python -c 'import galactic_exodus.cli.srs_render'` も終了0を確認する。各段階で対象のテストとrunnerを実行し、obsolete/旧モジュールをimportしない。未実装 `galactic-exodus` / `python -m galactic_exodus` の実行成功は #75–#78 の要件ではなく、実行未対応をPRに記録する。#79 で `cli.main` と `__main__` を移して初めて両コマンドをseed 42で実行する。実装前に成功を装うstubを置かない。
+
+採用済みの開発用配置はリポジトリ直下 `tools/`、製品 wheel に含めない。editable install 後、開発ツールの module 発見のため明示的にリポジトリルートで実行し、fixture は明示 path で渡す。ゲーム package import と資源探索は cwd 推測や `sys.path` 書換えに依存しない。移植先はLRSを `tests/fixtures/lrs/phase1_reference.json`、SRSを `tests/fixtures/srs/` に固定する。前提 PR と不一致なら各 issue の着手前レビューに戻す。
 
 ```bash
 python -m pip install -e .
@@ -89,19 +93,20 @@ python -m tools.srs.run_fixture tests/fixtures/srs/resource_cache_single_9x9.jso
 
 - 対象: 採用済み最低 Python 3.12、`setuptools.build_meta`、src discovery と package data を用いる `src/galactic_exodus/`、package 設定、tests/unit・integration・regression・fixtures・support の発見方式、専用 branch 上の旧コード・テスト退避と対応表。ゲーム実装は移植しない。
 - API/回帰点: package discovery と入口は構造の検証のみ。未実装操作が成功したと見せない。現役から `obsolete/` への import、working directory や `sys.path` の書き換えに依存する暫定稼働は禁止。
-- 受け入れ/検証: 固定 SHA から退避差分を照合し復元可能、追跡ファイル全件の所属を台帳と照合、発見可能な新テストの ID と未移植 ID を別記し重複ゼロを確認。部分構造を main に単独 merge しない。
+- 受け入れ/検証: 固定 SHA から退避差分を照合し復元可能、追跡ファイル全件の所属を台帳と照合、発見可能な新テストの ID と未移植 ID を別記し重複ゼロを確認。editable install と package import が未移植CLIなしで成功し、未実装 entry point の起動は未検証と記載する。部分構造を main に単独 merge しない。
 
 ### #76 LRS（#75 merge 後、#66/#68 の実装先）
 
 - 対象: `engine.py` の LRS 状態・コマンド・ログ、`simulate.py` の現役型・生成・経路・入力検証、`tools.replay_phase1_reference` と現行 fixture validator・支援。対応テストと 12 fixture を同時移植。旧分析 CLI/旧 evaluator を移さない。
 - API/回帰点: `create_game`、`apply_command`、`run_commands` 相当の引数・返値・失敗時状態、実マップと既知情報、seed・RIFT・生成再試行、GameLog v3、reference schema v1。旧 validator の決定 CSV/旧仕様文書検証は移植しない。
 - 受け入れ/検証: baseline の生成・経路・コマンド・イベント・12 fixture と schema 負例が一致。archive validator の現役依存を切り離し、#65 の旧評価 assertion は保証ごとに移管または根拠付き除外。差分の件数と証拠を PR に示す。
+- #68 の旧分析機能除外に合わせ、`test_simulate.py` のケース別分類は [台帳](migration_inventory.md) を適用する。通常 simulate CLI テストについては #65 の維持指示と #68 の旧 CLI 除外が矛盾するため、両issueの契約調整・承認と代替保証の検証が済むまで #76 を着手可能にせず、元テストを保持する。現行回帰の欠落を旧評価削除の理由にしない。
 
 ### #77 SRS（#76 merge 後）
 
 - 対象: `srs/model.py`, `engine.py`, `contracts.py`, `generate.py`, `encounter.py`, `log.py` の現役責務と対応テスト、4 JSON、runner と既知 map 描画の依存閉包・支援テスト。統合連携は #78、その他の描画と CLI は #79。
 - API/回帰点: 既存モデル・コマンド・観測・移動・生成・戦闘・遭遇・イベントの入力/出力と失敗状態、legacy 単体戦闘と統合戦闘の違い。LRS への直接依存禁止。JSON は値を変えず `importlib.resources` で default 読込し、明示 Path loader を維持。
-- 受け入れ/検証: fixture・seed と RNG 順、戦闘 phase、占有、可視性、境界値・invalid input の状態、イベント payload を baseline と比較。#65 の validator は runtime が消費する項目の正負例を正式テストへ移管し、旧 profile の値を仕様と扱わない。wheel から JSON を読めることも検証する。
+- 受け入れ/検証: fixture・seed と RNG 順、戦闘 phase、占有、可視性、境界値・invalid input の状態、イベント payload を baseline と比較。`cli.srs_render` と分割した純粋描画テストが未移植CLI/helperなしで実行できることを確認。#65 の validator は runtime が消費する項目の正負例を正式テストへ移管し、旧 profile の値を仕様と扱わない。wheel から JSON を読めることも検証する。
 
 ### #78 game 統合（#77 merge 後）
 
