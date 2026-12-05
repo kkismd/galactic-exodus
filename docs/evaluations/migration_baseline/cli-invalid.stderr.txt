@@ -1,0 +1,2 @@
+usage: integrated_play.py [-h] [--seed SEED]
+integrated_play.py: error: argument --seed: invalid int value: 'invalid'

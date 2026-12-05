@@ -1,0 +1,3 @@
+Phase 2 SRS reference fixture: OK
+cases: 19
+fixture_dir: srs/fixtures

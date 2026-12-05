@@ -1,0 +1,54 @@
+test_exit_rejected_without_matching_warp_flag (test_integrated_play.IntegratedPlayCliTests.test_exit_rejected_without_matching_warp_flag) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+OK
+test_exit_accepted_moves_lrs_east_and_enters_new_srs_from_west (test_integrated_play.IntegratedPlayCliTests.test_exit_accepted_moves_lrs_east_and_enters_new_srs_from_west) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+OK
+test_interact_rejected_without_object_or_position_change (test_integrated_play.IntegratedPlayCliTests.test_interact_rejected_without_object_or_position_change) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+OK
+test_resource_cache_interact_accepted_without_changing_lrs (test_integrated_play.IntegratedPlayCliTests.test_resource_cache_interact_accepted_without_changing_lrs) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+OK
+test_station_interact_accepted_without_changing_lrs (test_integrated_play.IntegratedPlayCliTests.test_station_interact_accepted_without_changing_lrs) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+OK
+test_exit_preserves_ship_state_and_generation_failure_is_atomic (test_integrated_play.IntegratedPlayCliTests.test_exit_preserves_ship_state_and_generation_failure_is_atomic) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+OK
+test_wait_selects_first_usable_visible_enemy_and_does_not_fire (srs.test_integrated_combat.IntegratedCombatTests.test_wait_selects_first_usable_visible_enemy_and_does_not_fire) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+OK
+test_move_stops_before_enemy_at_first_or_later_step (srs.test_integrated_combat.IntegratedCombatTests.test_move_stops_before_enemy_at_first_or_later_step) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+OK
+test_phase_advance_failure_rolls_back_movement_and_observation (srs.test_integrated_combat.IntegratedCombatTests.test_phase_advance_failure_rolls_back_movement_and_observation) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+OK

@@ -1,0 +1,42 @@
+test_actual_map_and_known_state_are_separated (srs.test_generate.SrsGenerateTests.test_actual_map_and_known_state_are_separated) ... ok
+test_all_floor_corners_can_have_two_warp_flags (srs.test_generate.SrsGenerateTests.test_all_floor_corners_can_have_two_warp_flags) ... ok
+test_all_floor_open_edges_have_multiple_warp_flags (srs.test_generate.SrsGenerateTests.test_all_floor_open_edges_have_multiple_warp_flags) ... ok
+test_all_profiles_preserve_objects_with_mixed_boundaries (srs.test_generate.SrsGenerateTests.test_all_profiles_preserve_objects_with_mixed_boundaries) ... ok
+test_base_has_one_station (srs.test_generate.SrsGenerateTests.test_base_has_one_station) ... ok
+test_blocked_edge_has_no_warp_flags (srs.test_generate.SrsGenerateTests.test_blocked_edge_has_no_warp_flags) ... ok
+test_board_edges_remain_passable_for_multiple_seeds_and_rift_corners (srs.test_generate.SrsGenerateTests.test_board_edges_remain_passable_for_multiple_seeds_and_rift_corners) ... ok
+test_different_seed_changes_summary (srs.test_generate.SrsGenerateTests.test_different_seed_changes_summary) ... ok
+test_entry_edge_blocked_is_rejected (srs.test_generate.SrsGenerateTests.test_entry_edge_blocked_is_rejected) ... ok
+test_fixture_base_minimal_9x9 (srs.test_generate.SrsGenerateTests.test_fixture_base_minimal_9x9) ... ok
+test_fixture_normal_minimal_9x9 (srs.test_generate.SrsGenerateTests.test_fixture_normal_minimal_9x9) ... ok
+test_fixture_resource_minimal_9x9 (srs.test_generate.SrsGenerateTests.test_fixture_resource_minimal_9x9) ... ok
+test_fixture_rift_n_blocked_9x9 (srs.test_generate.SrsGenerateTests.test_fixture_rift_n_blocked_9x9) ... ok
+test_internal_edge_positions_are_lower_left_origin (srs.test_generate.SrsGenerateTests.test_internal_edge_positions_are_lower_left_origin) ... ok
+test_non_blocked_rift_edges_still_have_warp_candidates (srs.test_generate.SrsGenerateTests.test_non_blocked_rift_edges_still_have_warp_candidates) ... ok
+test_non_rift_accepts_blocked_edges (srs.test_generate.SrsGenerateTests.test_non_rift_accepts_blocked_edges) ... ok
+test_normal_has_one_salvage (srs.test_generate.SrsGenerateTests.test_normal_has_one_salvage) ... ok
+test_north_blocked_edge_line_is_rift_barrier (srs.test_generate.SrsGenerateTests.test_north_blocked_edge_line_is_rift_barrier) ... ok
+test_persistent_state_records_generation_identity (srs.test_generate.SrsGenerateTests.test_persistent_state_records_generation_identity) ... ok
+test_planet_count_for_9x9_is_two (srs.test_generate.SrsGenerateTests.test_planet_count_for_9x9_is_two) ... ok
+test_rejects_non_9x9_size (srs.test_generate.SrsGenerateTests.test_rejects_non_9x9_size) ... ok
+test_resource_cache_has_fuel_restore_metadata (srs.test_generate.SrsGenerateTests.test_resource_cache_has_fuel_restore_metadata) ... ok
+test_resource_cache_one_cache_restore_is_3 (srs.test_generate.SrsGenerateTests.test_resource_cache_one_cache_restore_is_3) ... ok
+test_resource_cache_restore_metadata_is_positive_int (srs.test_generate.SrsGenerateTests.test_resource_cache_restore_metadata_is_positive_int) ... ok
+test_resource_cache_restore_values_accepts_more_than_three (srs.test_generate.SrsGenerateTests.test_resource_cache_restore_values_accepts_more_than_three) ... ok
+test_resource_cache_restore_values_zero_caches_returns_empty (srs.test_generate.SrsGenerateTests.test_resource_cache_restore_values_zero_caches_returns_empty) ... ok
+test_resource_cache_three_cache_restore_is_fixed_3 (srs.test_generate.SrsGenerateTests.test_resource_cache_three_cache_restore_is_fixed_3) ... ok
+test_resource_cache_two_cache_restore_is_fixed_3 (srs.test_generate.SrsGenerateTests.test_resource_cache_two_cache_restore_is_fixed_3) ... ok
+test_resource_has_one_resource_cache (srs.test_generate.SrsGenerateTests.test_resource_has_one_resource_cache) ... ok
+test_rift_has_one_salvage (srs.test_generate.SrsGenerateTests.test_rift_has_one_salvage) ... ok
+test_rift_requires_blocked_edges (srs.test_generate.SrsGenerateTests.test_rift_requires_blocked_edges) ... ok
+test_same_seed_same_map (srs.test_generate.SrsGenerateTests.test_same_seed_same_map) ... ok
+test_seed_zero_southwest_board_edge_is_passable (srs.test_generate.SrsGenerateTests.test_seed_zero_southwest_board_edge_is_passable) ... ok
+test_south_blocked_edge_line_is_rift_barrier (srs.test_generate.SrsGenerateTests.test_south_blocked_edge_line_is_rift_barrier) ... ok
+test_spawn_and_board_edge_are_independent_of_exit_permission (srs.test_generate.SrsGenerateTests.test_spawn_and_board_edge_are_independent_of_exit_permission) ... ok
+test_star_exactly_one (srs.test_generate.SrsGenerateTests.test_star_exactly_one) ... ok
+test_warp_flag_cells_are_floor_and_object_free (srs.test_generate.SrsGenerateTests.test_warp_flag_cells_are_floor_and_object_free) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 0.078s
+
+OK

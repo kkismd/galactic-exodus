@@ -1,0 +1,11 @@
+combat_torpedo_destroy_no_counterattack_9x9
+{"activated_object_ids": [], "combat_enemy_durabilities": {}, "combat_enemy_positions": {}, "combat_enemy_salvage_drops": {}, "combat_phase": "PLAYER_MOVEMENT", "combat_player_durability": 100, "combat_player_energy": 6, "combat_player_torpedo_ammo": 5, "combat_turn": 1, "consumed_object_ids": [], "cost_mode": "TURN_ONLY", "discovered_count": 81, "enemy_actions": [], "enemy_presence": false, "event_count": 2, "event_types": ["COMBAT_TRANSITIONED", "COMBAT_TRANSITIONED"], "fixture_id": "combat_torpedo_destroy_no_counterattack_9x9", "fuel": 0, "max_fuel": 0, "outcome": "ACCEPTED", "player_defense": 0, "player_durability": 100, "player_energy": 6, "player_energy_capacity": 6, "player_evasion": 0, "player_phaser_power": 0, "player_photon_torpedo_power": 0, "player_position": [1, 4], "player_salvage": 0, "player_torpedo_ammo": 5, "player_torpedo_ammo_capacity": 6, "render_line_count": 9, "srs_turn": 0}
++^^^^^^^+
+<.......>
+<.......>
+<.$.....>
+<@.....*>
+<.....o.>
+<.......>
+<......o>
++vvvvvvv+
