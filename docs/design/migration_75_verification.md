@@ -7,4 +7,4 @@
 - Python 3.12.3 のクリーン venv で `python -m pip install -e .` とリポジトリ外からの `python -c 'import galactic_exodus'` は終了 0。
 - `python -m unittest discover tests -v` は実際のゲームテスト 0 件、終了 5（NO TESTS RAN）。回帰成功ではない。unit/integration/regression 各ディレクトリに一時的な検査用テストを配置した discovery では各 1 件、重複なく 3 件を収集し、その後削除した。
 - baseline 資料ディレクトリで `sha256sum -c SHA256SUMS` は終了 0。現役 `src/`, `tests/`, `tools/` および設定に obsolete 参照や sys.path 変更なし。
-- CLI、LRS/SRS fixture replay とゲーム回帰は未移植・未実行。CLI とツールは #79、LRS は #76、SRS は #77、統合 game は #78 で移植する。4 JSON の package data の実データ移管・wheel の読込は #77 で検証する。
+- CLI、LRS/SRS fixture replay とゲーム回帰は未移植・未実行。LRS の replay / validator は #76、SRS runner と必要な既知 map 描画は #77、残る CLI / tools は #79、統合 game は #78 で移植する。4 JSON の package data の実データ移管・wheel の読込は #77 で検証する。
