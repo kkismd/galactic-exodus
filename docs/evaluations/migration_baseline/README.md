@@ -16,7 +16,7 @@ issue #74 / 親 #72 の比較証拠。ゲーム仕様の正本は [`docs/specs/`
 
 ## SRS と JSON 契約
 
-`srs/fixtures/*.json` は 42 件。ファイルごとの hash は `results.json`。そのうち runner 形式 37 件は、それぞれ `python -m srs.run_fixture srs/fixtures/<名前>.json` で終了コード 0。`srs-<名前>.stdout.txt` に summary と描画、同 `.stderr.txt` に標準エラー、`srs-results.json` に `fixture_result_to_jsonable` の最終状態・イベント payload・描画等を保存した。
+`srs/fixtures/*.json` は 42 件。ファイルごとの hash は `results.json`。そのうち runner 形式 37 件は、それぞれ `python -m srs.run_fixture srs/fixtures/<名前>.json` で終了コード 0。`srs-<名前>.stdout.txt` に summary と描画、同 `.stderr.txt` に標準エラー、`srs-results.json` に `fixture_result_to_jsonable` が公開する最終状態の要約・イベント payload・描画等を保存した。これは完全な state snapshot ではなく、詳細状態は既存テストと下記の追加観測で別に確認する。
 
 生成専用 `normal_minimal_9x9`、`base_minimal_9x9`、`resource_minimal_9x9`、`rift_n_blocked_9x9` は runner 形式ではない。`python -m unittest srs.test_generate -v` は成功し、同名の `srs.test_generate.SrsGenerateTests.test_fixture_*` 4 件も成功した（`generation.stderr.txt`）。`phase2_reference.json` は別形式で、`python archive/evaluation/srs/validate_phase2_results.py srs/fixtures/phase2_reference.json` は 19 cases、終了コード 0（`phase2-validator.*.txt`）。関連負例は `srs.test_validate_phase2_results.Phase2ReferenceValidationTests` の各 ID を参照。
 
@@ -31,6 +31,8 @@ runner の未知 expect field の現行挙動は #77 に引き継ぐ。`nebula_o
 閲覧用 `cli-seed42.stdout.txt` と `cli-eof.stdout.txt` は最終 prompt の末尾空白を除き改行を補っている。元の stdout は対応する `.stdout.json` の JSON 文字列に無変更で保存した。
 
 `integrated-observations.json` は `selected-tests.stderr.txt` に列挙した既存 test ID の入力を用い、各コマンド前後の状態と結果、呼び出された SRS イベントを記録する。EXIT 成功・拒否、INTERACT 成功・拒否、生成例外時の状態保持と成功再試行、および統合戦闘の WAIT・移動・phase 失敗を含む。これらはテスト用の状態注入・例外注入によるケースであり、seed 42 transcript で到達した操作ではない。戦闘は `srs.test_integrated_combat.IntegratedCombatTests` の統合戦闘 API のケースで、現行 CLI に戦闘コマンドがあることを意味しない。
+
+追加観測と `runtime-contracts.json` の mapping は `__mapping_entries__` のキー・値ペア配列であり、キーは型付き表現、集合と mapping の要素は正規 JSON 順に整列する。未知の型はエラーとする。採取コードと、異なる `PYTHONHASHSEED` を用いた別プロセスでの比較手順は [reproduce.md](reproduce.md) を参照。固定 base の archive で seed 1 と 777 を実行し、統合観測 17 件（SHA-256 `2e5b1c71a4bba36ce4329af6c0e747cbc9254c92b22fec22072df44850107100`）および runtime 契約（`6628912ecc602607dcd78421b1f5122e70bb43065bcd05629c66224a1169229b`）がバイト単位で一致した。キー型の区別と未知型の拒否も個別に確認した。
 
 ## 差異とゲート
 

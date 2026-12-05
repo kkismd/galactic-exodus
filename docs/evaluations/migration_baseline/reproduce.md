@@ -1,6 +1,26 @@
 # 収集スクリプト
 
-固定 SHA の clean checkout のリポジトリルートで、各 Python ブロックを順に一時ファイルへ保存して実行する。出力先は docs/evaluations/migration_baseline/。test 実行時間、pip 環境、一時パスなど環境依存の差は比較時に除外する。
+固定 SHA `7dc2c844e02097c4846b38f7ee977354b84883b1` の clean checkout または `git archive` のリポジトリルートで、各 Python ブロックを順に一時ファイルへ保存し、`mkdir -p docs/evaluations/migration_baseline` の後に `python /tmp/<保存名>.py` で実行する。採取先はその checkout 内の `docs/evaluations/migration_baseline/`。元の PR 成果と上書きしないよう別ディレクトリで採取する。採取コードの元 ID は下記の `names` と戦闘テストの ID および `selected-tests.stderr.txt` に記載する。
+
+追加観測と runtime 契約は以下の例のように同じ固定 base で別プロセスから採取し、JSON の構造と値を比較する。下記では `reproduce.md` の該当 Python ブロックをそれぞれ `/tmp/ge74-extra.py`、`/tmp/ge74-runtime.py` に保存済みとする。実際には両 seed で byte 一致も確認した。test 実行時間、pip 環境・警告、OS、絶対パス等の環境依存ログはこの観測比較から除外する。
+
+```sh
+PYTHONHASHSEED=1 python /tmp/ge74-extra.py
+cp docs/evaluations/migration_baseline/integrated-observations.json /tmp/ge74-observations-1.json
+PYTHONHASHSEED=777 python /tmp/ge74-extra.py
+cmp /tmp/ge74-observations-1.json docs/evaluations/migration_baseline/integrated-observations.json
+PYTHONHASHSEED=1 python /tmp/ge74-runtime.py
+cp docs/evaluations/migration_baseline/runtime-contracts.json /tmp/ge74-runtime-1.json
+PYTHONHASHSEED=777 python /tmp/ge74-runtime.py
+cmp /tmp/ge74-runtime-1.json docs/evaluations/migration_baseline/runtime-contracts.json
+```
+
+`SHA256SUMS` は成果文書を含む同ディレクトリ直下の全通常ファイルを対象とし、manifest 自身のみ除外する。これは保存済み成果の完全性確認であり、再採取した観測データとの比較とは別である。成果ディレクトリで次を実行する。
+
+```sh
+find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\n' | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
+sha256sum -c SHA256SUMS
+```
 
 ## 基本収集
 
@@ -55,6 +75,7 @@ results = {p.stem: fixture_result_to_jsonable(run_fixture(p)) for p in sorted(pa
 
 ```python
 import sys, pathlib, json, subprocess, copy, dataclasses, enum, unittest, io
+from collections.abc import Mapping
 from unittest.mock import patch
 sys.path.insert(0, str(pathlib.Path.cwd()))
 import integrated_play as ip
@@ -64,14 +85,30 @@ from srs.run_fixture import run_fixture_data, load_fixture, fixture_result_to_js
 from srs.contracts import load_default_contracts
 from srs.test_integrated_combat import IntegratedCombatTests
 out = pathlib.Path('docs/evaluations/migration_baseline')
+def canonical(v):
+    return json.dumps(v, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+def key(v):
+    if isinstance(v, enum.Enum):
+        return ['enum', type(v).__module__ + '.' + type(v).__qualname__, cv(v.value)]
+    if dataclasses.is_dataclass(v) and not isinstance(v, type):
+        return ['dataclass', type(v).__module__ + '.' + type(v).__qualname__,
+                [[f.name, cv(getattr(v, f.name))] for f in dataclasses.fields(v)]]
+    if isinstance(v, tuple): return ['tuple', [key(x) for x in v]]
+    if isinstance(v, frozenset): return ['frozenset', sorted((key(x) for x in v), key=canonical)]
+    if v is None: return ['none']
+    if type(v) in (str, int, float, bool): return [type(v).__name__, v]
+    raise TypeError(f'unsupported mapping key type: {type(v).__module__}.{type(v).__qualname__}')
 def cv(v):
     if isinstance(v, enum.Enum): return v.value
     if dataclasses.is_dataclass(v): return {f.name: cv(getattr(v, f.name)) for f in dataclasses.fields(v)}
-    if isinstance(v, dict): return {str(k): cv(x) for k,x in v.items()}
-    if isinstance(v, (set, frozenset)): return sorted((cv(x) for x in v), key=str)
+    if isinstance(v, Mapping):
+        entries = [[key(k), cv(x)] for k, x in v.items()]
+        entries.sort(key=lambda item: canonical(item[0]))
+        return {'__mapping_entries__': entries}
+    if isinstance(v, (set, frozenset)): return sorted((cv(x) for x in v), key=canonical)
     if isinstance(v, (list, tuple)): return [cv(x) for x in v]
     if isinstance(v, (str, int, float, bool)) or v is None: return v
-    return repr(v)
+    raise TypeError(f'unsupported value type: {type(v).__module__}.{type(v).__qualname__}')
 def save(name, value): (out/name).write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True)+'\n')
 def proc(name, argv, stdin=None):
     p=subprocess.run(argv, input=stdin, text=True, capture_output=True)
@@ -131,17 +168,35 @@ print(codes, 'records',len(records))
 
 ```python
 import sys, pathlib, json, dataclasses, enum, hashlib
+from collections.abc import Mapping
 sys.path.insert(0, str(pathlib.Path.cwd()))
 import engine
 from srs.contracts import load_default_contracts
 root=pathlib.Path.cwd(); out=root/'docs/evaluations/migration_baseline'
+def canonical(v):
+    return json.dumps(v, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+def key(v):
+    if isinstance(v, enum.Enum):
+        return ['enum', type(v).__module__ + '.' + type(v).__qualname__, cv(v.value)]
+    if dataclasses.is_dataclass(v) and not isinstance(v, type):
+        return ['dataclass', type(v).__module__ + '.' + type(v).__qualname__,
+                [[f.name, cv(getattr(v, f.name))] for f in dataclasses.fields(v)]]
+    if isinstance(v, tuple): return ['tuple', [key(x) for x in v]]
+    if isinstance(v, frozenset): return ['frozenset', sorted((key(x) for x in v), key=canonical)]
+    if v is None: return ['none']
+    if type(v) in (str, int, float, bool): return [type(v).__name__, v]
+    raise TypeError(f'unsupported mapping key type: {type(v).__module__}.{type(v).__qualname__}')
 def cv(v):
-    if isinstance(v,enum.Enum): return v.value
-    if dataclasses.is_dataclass(v): return {f.name:cv(getattr(v,f.name)) for f in dataclasses.fields(v)}
-    if isinstance(v,dict): return {str(k):cv(x) for k,x in v.items()}
-    if isinstance(v,(list,tuple,set,frozenset)): return [cv(x) for x in v]
-    if isinstance(v,(str,int,float,bool)) or v is None: return v
-    return repr(v)
+    if isinstance(v, enum.Enum): return v.value
+    if dataclasses.is_dataclass(v): return {f.name: cv(getattr(v, f.name)) for f in dataclasses.fields(v)}
+    if isinstance(v, Mapping):
+        entries = [[key(k), cv(x)] for k, x in v.items()]
+        entries.sort(key=lambda item: canonical(item[0]))
+        return {'__mapping_entries__': entries}
+    if isinstance(v, (set, frozenset)): return sorted((cv(x) for x in v), key=canonical)
+    if isinstance(v, (list, tuple)): return [cv(x) for x in v]
+    if isinstance(v, (str, int, float, bool)) or v is None: return v
+    raise TypeError(f'unsupported value type: {type(v).__module__}.{type(v).__qualname__}')
 (out/'seed42-lrs.json').write_text(json.dumps(engine.run_commands(42, []).to_dict(),indent=2,ensure_ascii=False)+'\n')
 (out/'runtime-contracts.json').write_text(json.dumps(cv(load_default_contracts(root)),indent=2,ensure_ascii=False,sort_keys=True)+'\n')
 ```
