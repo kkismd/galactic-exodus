@@ -12,7 +12,7 @@
 
 ## 移行期間限定の Git 運用提案
 
-次は **ユーザー承認と文書 PR の main merge 後に限って有効**。それまでは現行 AGENTS.md の main 基点が適用される。#73 文書 PR 自体は main 向けとし、この例外を先行適用しない。
+次の専用 branch 名と限定例外の方針は #73 でユーザー承認済み。ただし **文書 PR の main merge および #74 正式 baseline 完了前には適用しない**。それまでは現行 AGENTS.md の main 基点が適用される。#73 文書 PR 自体は main 向けとする。
 
 1. #74 で設計承認後の最新 main SHA を取得し、環境と比較資料を固定する。その SHA を起点に `codex/72-src-migration` を作る。保存した SHA と基準結果を #72 に記録する。移行専用 branch は最終統合後も明示指示なく削除しない。
 2. #75–#80 は各前提の merge 後、移行 branch の最新 head から `codex/<issue>-<short-name>` を分岐し、PR は `base=codex/72-src-migration`, `head=codex/<issue>-<short-name>` とする。各 PR は対応 issue と採用済み仕様・実 base SHA・対象外・テストを記載し、段階別ゲートと着手前レビューを記録する。親 branch を直接 commit せず、各 PR merge はその都度ユーザーの明示指示を必要とする。各 issue の close も同様に無断で行わない。
@@ -46,6 +46,35 @@ python -m srs.run_fixture srs/fixtures/resource_cache_single_9x9.json
 
 上記 SRS の 1 件だけを全 fixture の比較としない。#74 で対象一覧を固定し各 fixture を個別実行・期待結果と照合する。LRS は 12 件と schema v1、GameLog schema v3 の正常・負例を比較する。SRS は契約 JSON 4 ファイルの内容、seed、RNG 消費順、fixture 成功/失敗、状態・イベントを比較する。実行結果と正本との不一致は別 issue に残し、移行中にゲームルールを決め直さない。
 
+### #76・#77 の fixture 依存閉包と段階別 test ID
+
+| 段階 | 移植する依存閉包 | 必須の基準 test ID / 対応先 | 未移植として別記する範囲 |
+|---|---|---|---|
+| #75 | package と discovery の骨格だけ | #74 の全 ID を固定し、実際に移植できた ID は別記 | 全ゲーム保証と fixture replay |
+| #76 | LRS model/engine/generate/topology/log、`tools.replay_phase1_reference`、現行 schema 検証に必要な `validate_phase1_spec` の部分と `ValidationError`、LRS reference JSON、テスト支援 | `test_phase1_reference_fixtures.Phase1ReferenceReplayTests` の全8件、`test_engine` と `test_simulate` の現役 LRS 各 ID を `tests/unit/lrs` または `tests/regression` へ対応付け。旧評価 CLI の2件は #65 に従い別管理 | SRS、game、統合 CLI と各支援。#65 の評価専用 ID は維持・代替・削除理由が確定するまで未移管に計上 |
+| #77 | SRS model/contracts/generate/engine/log/encounter の移植後モジュール、4 JSON、`tools.srs.run_fixture`、`render_known_map` とその純粋な呼出閉包、SRS fixture とテスト支援 | `srs.test_fixtures`、`srs.test_fixture_regression`、`srs.test_generate` の各 ID および SRS engine/model/contracts/log/encounter の現役 ID を `tests/unit/srs`・`tests/regression` に対応付け | game、統合 CLI、HUD、残りの display/イベント書式と manual evaluation。SRS 旧評価テストの未選別保証は明示 |
+| #78 | 統合 game と必要な支援 | 統合状態・遷移の各 ID を `tests/unit/game`・`tests/integration` に対応付け | CLI・残りの表示とツールの ID |
+| #79 | CLI・残表示・manual evaluation 等 | #74 の維持対象全 ID を新 ID に対応、#65 の削除・代替 ID は assertion の根拠と対応先を記録 | 実行不能・未移管の現役 ID はゼロが条件 |
+
+ID は元 ID → 新 ID → 維持/分割/統合/代替/除外 → 保証・結果・理由を記録する。#74 が取得する完全な ID 集合を母集団とし、表のクラス・モジュール指定はその全メソッドを意味する。各 PR で収集結果と台帳を照合し、移植済み集合と未移植集合の和が母集団に一致すること、各現役保証が一度だけ収集されることを検証する。削除予定でも実際の削除・代替証拠が揃うまでは未移管に含め、単純な件数一致を保証の証拠としない。
+
+現行 `replay_phase1_reference.py` は `engine`, `simulate`, archive validator を使い、`test_phase1_reference_fixtures.py` は同 validator と `test_support.REPOSITORY_ROOT` を直接 import する。#76 は schema 検証を開発支援へ移し、テストは新 validator と `tests/support` を参照し、12 fixture および schema mismatch、invalid map、生成差分・turn 差分、generation error、燃料境界を実行する。旧 CSV/仕様文書検証は移さない。archive と obsolete は import しない。
+
+現行 `srs/run_fixture.py` は `contracts`, `encounter`, `engine`, `generate`, `log`, `model` と `srs.render.render_known_map` を直接 import し、最終状態の描画を summary/expectation と照合する。`render_known_map` は `_render_known_map` → `_render_position` → `_known_cell_symbol` と記号表・model に依存するため、その閉包と必要な純粋描画テストを #77 で新 `cli.srs_render` に同時移植する。runner はその公開関数を使い、エンジンから CLI に逆依存させない。`srs/test_fixtures.py` の `srs.test_engine_movement.make_state` は `tests/support` に移しテスト間 import を廃止する。#79 は統合 CLI・残りの表示・イベント書式・manual evaluation を担当し、#77 の描画を二重実装しない。#77 のテストは render の正負例も含む。
+
+採用済みの開発用配置はリポジトリ直下 `tools/`、製品 wheel に含めない。editable install 後、開発ツールの module 発見のため明示的にリポジトリルートで実行し、fixture は明示 path で渡す。ゲーム package import と資源探索は cwd 推測や `sys.path` 書換えに依存しない。移植後の `tests/fixtures` 等の実パスは前提 PR の結果に合わせて各 issue に固定し、以下の例では実際の fixture path に置き換える。
+
+```bash
+python -m pip install -e .
+python -m tools.replay_phase1_reference --fixtures tests/fixtures/lrs/phase1_reference.json
+python -m unittest discover -s tests/unit/lrs -p 'test_*.py'
+python -m unittest discover -s tests/unit/srs -p 'test_*.py'
+python -m unittest discover -s tests/regression -p 'test_*.py'
+python -m tools.srs.run_fixture tests/fixtures/srs/resource_cache_single_9x9.json
+```
+
+#76 では LRS の上記 replay が終了0で12件、移植済み LRS unit/regression が成功し、#74 の期待状態・ログと一致すること。#77 では上記 SRS unit/regression の成功に加え、#74 が確定した runner 用 fixture 一覧の各 path を上記 module に個別に渡し、各終了0と期待状態・イベント・描画を比較する。現行参考値は runner 用37件、生成専用4件、別形式 `phase2_reference.json` 1件であり、後者5件を runner の成功件数に混ぜない。生成専用4件は `test_generate` の対応 ID を実行する。別形式は現行 `srs.test_fixtures.SrsFixtureTests.test_all_fixture_json_loads` の JSON 読込対象であり、旧 `srs.test_validate_phase2_results` と archive validator の検査対象でもある。#65/#70 で現役保証と履歴専用部分を選別し、旧評価の成功をゲーム仕様と誤認しない。fixture ごとの終了コード・出力・未実行理由を記録し、全現役対象に対する成功を求める。上記は設計コマンドであり現時点の実行結果ではない。
+
 ## #74–#81 本文への具体化案
 
 次の内容は現行 issue への反映候補であり、まだ実装許可ではない。各 issue は前提 PR merge 後に実際の API と台帳を再照合し、確認 main / 実 base SHA・残る前提・着手可否を本文に記録する。共通対象外は仕様値変更、未実装機能、他段階の先取り、無断 merge/close。詳細 API の名前・所有・失敗保証は承認済み設計を参照し、齟齬があれば再設計する。
@@ -58,20 +87,20 @@ python -m srs.run_fixture srs/fixtures/resource_cache_single_9x9.json
 
 ### #75 構造と退避（#74 完了後）
 
-- 対象: 承認済み `src/galactic_exodus/`、package 設定、tests/unit・integration・regression・fixtures・support の発見方式、専用 branch 上の旧コード・テスト退避と対応表。ゲーム実装は移植しない。
+- 対象: 採用済み最低 Python 3.12、`setuptools.build_meta`、src discovery と package data を用いる `src/galactic_exodus/`、package 設定、tests/unit・integration・regression・fixtures・support の発見方式、専用 branch 上の旧コード・テスト退避と対応表。ゲーム実装は移植しない。
 - API/回帰点: package discovery と入口は構造の検証のみ。未実装操作が成功したと見せない。現役から `obsolete/` への import、working directory や `sys.path` の書き換えに依存する暫定稼働は禁止。
 - 受け入れ/検証: 固定 SHA から退避差分を照合し復元可能、追跡ファイル全件の所属を台帳と照合、発見可能な新テストの ID と未移植 ID を別記し重複ゼロを確認。部分構造を main に単独 merge しない。
 
 ### #76 LRS（#75 merge 後、#66/#68 の実装先）
 
-- 対象: `engine.py` の LRS 状態・コマンド・ログ、`simulate.py` の現役型・生成・経路・入力検証、`replay_phase1_reference.py` と現行 fixture validator。対応テストと 12 fixture を同時移植。旧分析 CLI/旧 evaluator を移さない。
+- 対象: `engine.py` の LRS 状態・コマンド・ログ、`simulate.py` の現役型・生成・経路・入力検証、`tools.replay_phase1_reference` と現行 fixture validator・支援。対応テストと 12 fixture を同時移植。旧分析 CLI/旧 evaluator を移さない。
 - API/回帰点: `create_game`、`apply_command`、`run_commands` 相当の引数・返値・失敗時状態、実マップと既知情報、seed・RIFT・生成再試行、GameLog v3、reference schema v1。旧 validator の決定 CSV/旧仕様文書検証は移植しない。
 - 受け入れ/検証: baseline の生成・経路・コマンド・イベント・12 fixture と schema 負例が一致。archive validator の現役依存を切り離し、#65 の旧評価 assertion は保証ごとに移管または根拠付き除外。差分の件数と証拠を PR に示す。
 
 ### #77 SRS（#76 merge 後）
 
-- 対象: `srs/model.py`, `engine.py`, `contracts.py`, `generate.py`, `encounter.py`, `log.py` の現役責務と対応テスト、4 JSON。描画は #79、統合連携の所有は #78。fixture runner は最低限の回帰手段を保持して #79 で入口を整備する。
-- API/回帰点: 既存モデル・コマンド・観測・移動・生成・戦闘・遭遇・イベントの入力/出力と失敗状態、legacy 単体戦闘と統合戦闘の違い。LRS への直接依存禁止。JSON は値を変えず package resource として取得。
+- 対象: `srs/model.py`, `engine.py`, `contracts.py`, `generate.py`, `encounter.py`, `log.py` の現役責務と対応テスト、4 JSON、runner と既知 map 描画の依存閉包・支援テスト。統合連携は #78、その他の描画と CLI は #79。
+- API/回帰点: 既存モデル・コマンド・観測・移動・生成・戦闘・遭遇・イベントの入力/出力と失敗状態、legacy 単体戦闘と統合戦闘の違い。LRS への直接依存禁止。JSON は値を変えず `importlib.resources` で default 読込し、明示 Path loader を維持。
 - 受け入れ/検証: fixture・seed と RNG 順、戦闘 phase、占有、可視性、境界値・invalid input の状態、イベント payload を baseline と比較。#65 の validator は runtime が消費する項目の正負例を正式テストへ移管し、旧 profile の値を仕様と扱わない。wheel から JSON を読めることも検証する。
 
 ### #78 game 統合（#77 merge 後）
@@ -82,8 +111,8 @@ python -m srs.run_fixture srs/fixtures/resource_cache_single_9x9.json
 
 ### #79 CLI・ツール（#78 merge 後）
 
-- 対象: `integrated_play.py` の parser・I/O、`display.py`, `hud.py`, `event_format.py`, `srs/render.py`, `srs/event_format.py`、現役 fixture runner・manual evaluation・snapshot 補助と tests/support。#7/#8 の未実装機能は対象外。
-- API/回帰点: コマンド構文、stdout/stderr、終了コード、割り込み、表示と snapshot、fixture の path・schema。エンジンは CLI に依存しない。旧 script/import の互換・廃止は承認した設計の範囲で実施する。
+- 対象: `integrated_play.py` の parser・I/O、`display.py`, `hud.py`, `event_format.py`, #77 の純粋描画を除く `srs/render.py`, `srs/event_format.py`、manual evaluation・snapshot 補助と残る tests/support。#7/#8 の未実装機能は対象外。fixture runner は #76/#77 で移植済み。
+- API/回帰点: コマンド構文、stdout/stderr、終了コード、割り込み、表示と snapshot、fixture の path・schema。エンジンは CLI に依存しない。旧 CLI 入口・ルート import は最終統合で廃止し恒久 shim を設けず、README・実行例・利用テストを同期する。
 - 受け入れ/検証: baseline transcript、表示 snapshot、エラー・終了・fixture runner と支援ツールを比較。editable install 後に `python -m galactic_exodus --seed 42` と `galactic-exodus --seed 42`、標準 unittest discovery で全現役 test ID が重複なく発見されることを確認。
 
 ### #80 全体回帰・削除（#79 merge、#65/#70 の選別確定後）
@@ -103,4 +132,4 @@ python -m srs.run_fixture srs/fixtures/resource_cache_single_9x9.json
 - 子 PR の merge と最終 merge は各時点の明示指示が必要。ユーザーによる今回の文書 PR 作成指示は移行 PR の merge 許可ではない。
 - #65 の assertion 単位の選別、#70 の各データの保存要否と逆依存、正本との矛盾は完了証拠が揃うまで #80 の削除ブロッカー。#69/#71 の文書変更は別責務として直列化する。
 - #74 の baseline は設計採用後の最新 main を対象とする。main が当初 SHA から変わった場合、差分・対象・基準を更新し再レビューする。
-- `events/`・共有船体・永続化境界、公開 API、旧入口の廃止範囲、配布設定の最終決定は設計レビューで行う。未承認案を実装指示に昇格させない。
+- LRS/SRS のイベント型・log schema は独立維持し共通 `events/` は作らない。共有船体は #15、run 保存・復元は #35/#36 で設計し空 `persistence/` を作らない。Python 3.12 以上、setuptools、旧入口廃止、validator 移管と branch 名も #73 の採用済み判断である。具体的な API・責務と test ID の対応表のレビューを残し、未承認部分を実装指示に昇格させない。
