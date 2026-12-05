@@ -16,7 +16,7 @@
 | F4 | `srs_movement.md`「observation」。`srs.test_observation.SrsObservationTests.test_local_movement_nebula_reveals_3x3` は9セル観測。現行runnerの `summary.discovered_count` は出力だが、`expect.discovered_count` は比較対象ではない。追加予定 `tests.regression.test_srs_fixture_contract.SrsFixtureContractTests.test_nebula_discovered_count_in_final_state_and_summary` で `final_state.known_state.discovered_cells` の要素数と `summary.discovered_count` の実値を直接比較し、nebulaの9セル等を #74 のbaselineと照合する。未知 `expect` fieldの受理挙動はF3の予定IDで検証し、runnerに新たな拒否を追加しない。旧validatorが不一致を拒否した契約は履歴とする。 |
 | F5 | `srs_movement.md`「cost mode」「SRS turn」。既存 `srs.test_engine_movement.SrsEngineMovementTests.test_turn_only_does_not_consume_fuel`, `test_shared_fuel_consumes_ceil_raw_cost_div_10`, `test_shared_fuel_partial_blocked_counts_passable_cells_only` を維持。追加予定 `tests.regression.test_srs_fixture_contract.SrsFixtureContractTests.test_cost_modes_fuel_delta_against_fixture` は同一条件でmode別にstate/event payloadを照合する。旧reference比較器の `expected_fuel_delta` 旧schemaは履歴。#77で #74 の各mode出力・負例を比較。 |
 
-P/C/L は旧assertionの出力対象と現役保証を分離する分類であり、同じテストが二種類を含む場合は両方の条件が必要。P の未知actual map比較は、engineが所有するactual map全体の一致を求めず、拒否outcome・移動後位置・turn・公開event payloadを比較する。特に既存IDは似た保証の所在であって自動的な同値証拠ではない。すべての追加予定IDを #77 の本文へ反映し、未実行を成功扱いしない。`PolicyRunWriterTests` が継承する `PolicyRunAggregationTests` の2ケースは同じH分類だが、discovery上の親子別IDを #74 で記録する。
+P/C/L は旧assertionの出力対象と現役保証を分離する分類であり、同じテストが二種類を含む場合は両方の条件が必要。P の未知actual map比較は、同一known state・開始位置・対象と通行可能な既知経路を保ち、経路外の未知actualセルのみを変えて解決された経路の選択を比較する。実移動後の位置・turn・拒否outcome・公開event payloadの同一性は要求しない。特に既存IDは似た保証の所在であって自動的な同値証拠ではない。すべての追加予定IDを #77 の本文へ反映し、未実行を成功扱いしない。`PolicyRunWriterTests` が継承する `PolicyRunAggregationTests` の2ケースは同じH分類だが、discovery上の親子別IDを #74 で記録する。
 
 ## ケース・assertion対応
 
