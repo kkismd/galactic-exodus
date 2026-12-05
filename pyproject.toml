@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "galactic-exodus"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[project.scripts]
+galactic-exodus = "galactic_exodus.cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"galactic_exodus.data" = ["phase2_initial_values.json", "phase2_srs_elements.json", "phase2_srs_generation.json", "phase2_srs_movement.json"]
