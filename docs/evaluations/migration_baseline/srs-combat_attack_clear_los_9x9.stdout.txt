@@ -1,0 +1,11 @@
+combat_attack_clear_los_9x9
+{"activated_object_ids": [], "combat_enemy_durabilities": {"enemy-1": 3}, "combat_enemy_positions": {"enemy-1": [3, 4]}, "combat_enemy_salvage_drops": {"enemy-1": {"drop_salvage": false, "enemy_tier": "TIER1", "salvage_drop_chance": null, "salvage_drop_roll": null}}, "combat_phase": "PLAYER_ATTACK", "combat_player_durability": 100, "combat_player_energy": 6, "combat_player_torpedo_ammo": 6, "combat_turn": 0, "consumed_object_ids": [], "cost_mode": "TURN_ONLY", "discovered_count": 81, "enemy_actions": [], "enemy_presence": true, "event_count": 1, "event_types": ["COMBAT_TRANSITIONED"], "fixture_id": "combat_attack_clear_los_9x9", "fuel": 0, "max_fuel": 0, "outcome": "ACCEPTED", "player_defense": 0, "player_durability": 100, "player_energy": 6, "player_energy_capacity": 6, "player_evasion": 0, "player_phaser_power": 0, "player_photon_torpedo_power": 0, "player_position": [1, 4], "player_salvage": 0, "player_torpedo_ammo": 6, "player_torpedo_ammo_capacity": 6, "render_line_count": 9, "srs_turn": 0}
++^^^^^^^+
+<.......>
+<.......>
+<...o..$>
+<@...o..>
+<.......>
+<.......>
+<..*....>
++vvvvvvv+

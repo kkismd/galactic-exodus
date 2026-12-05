@@ -1,0 +1,6561 @@
+{
+  "base_upgrade_defense_9x9": {
+    "fixture_id": "base_upgrade_defense_9x9",
+    "final_state": {
+      "srs_turn": 1,
+      "fuel": 9,
+      "max_fuel": 9,
+      "player_position": [
+        5,
+        2
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 2,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [
+        "station-1"
+      ],
+      "discovered_count": 81,
+      "event_count": 2,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 1,
+          "event_type": "INTERACT_ACCEPTED",
+          "payload": {
+            "command_type": "INTERACT",
+            "object_id": "station-1",
+            "object_type": "STATION",
+            "interaction_range": "ADJACENT",
+            "effect": "REFUEL_TO_MAX",
+            "position": [
+              5,
+              3
+            ],
+            "fuel_before": 1,
+            "fuel_after": 9,
+            "fuel_delta": 8,
+            "outcome": "ACCEPTED",
+            "player_durability_before": 88,
+            "player_durability_after": 100,
+            "player_energy_before": 2,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 1,
+            "player_torpedo_ammo_after": 6,
+            "salvage_before": 4,
+            "salvage_after": 0,
+            "available_upgrades": [
+              "PHASER_POWER",
+              "ENERGY_CAPACITY",
+              "PHOTON_TORPEDO_AMMO_CAPACITY",
+              "DEFENSE",
+              "EVASION"
+            ],
+            "selected_upgrade": "DEFENSE",
+            "applied_upgrade": "DEFENSE",
+            "salvage_spent": 4
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "STATION_ACTIVATED",
+          "payload": {
+            "object_id": "station-1",
+            "object_type": "STATION",
+            "fuel_before": 1,
+            "fuel_after": 9,
+            "fuel_delta": 8,
+            "activated": true,
+            "reusable": true,
+            "player_durability_before": 88,
+            "player_durability_after": 100,
+            "player_energy_before": 2,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 1,
+            "player_torpedo_ammo_after": 6,
+            "salvage_before": 4,
+            "salvage_after": 0,
+            "available_upgrades": [
+              "PHASER_POWER",
+              "ENERGY_CAPACITY",
+              "PHOTON_TORPEDO_AMMO_CAPACITY",
+              "DEFENSE",
+              "EVASION"
+            ],
+            "selected_upgrade": "DEFENSE",
+            "applied_upgrade": "DEFENSE",
+            "salvage_spent": 4
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<.......>\n<.....o.>\n<.......>\n<....S..>\n<....@..>\n<*.....o>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "base_upgrade_defense_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 1,
+      "fuel": 9,
+      "max_fuel": 9,
+      "player_position": [
+        5,
+        2
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 2,
+      "player_evasion": 0,
+      "event_types": [
+        "INTERACT_ACCEPTED",
+        "STATION_ACTIVATED"
+      ],
+      "event_count": 2,
+      "consumed_object_ids": [],
+      "activated_object_ids": [
+        "station-1"
+      ],
+      "discovered_count": 81,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_attack_blocked_los_9x9": {
+    "fixture_id": "combat_attack_blocked_los_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 0,
+      "enemy_presence": true,
+      "combat_player_energy": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          3,
+          4
+        ]
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      }
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_MOVEMENT",
+            "phase_to": "ENEMY_ACTION",
+            "combat_turn_before": 0,
+            "combat_turn_after": 0,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": false,
+            "player_action": null,
+            "enemy_actions": [],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 6,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<..o....>\n<..o....>\n<@#.....>\n<.......>\n<..*....>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_attack_blocked_los_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 0,
+      "enemy_presence": true,
+      "combat_player_durability": 100,
+      "combat_player_energy": 6,
+      "combat_player_torpedo_ammo": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          3,
+          4
+        ]
+      },
+      "combat_enemy_durabilities": {
+        "enemy-1": 3
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      },
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_attack_clear_los_9x9": {
+    "fixture_id": "combat_attack_clear_los_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": "PLAYER_ATTACK",
+      "combat_turn": 0,
+      "enemy_presence": true,
+      "combat_player_energy": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          3,
+          4
+        ]
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      }
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_MOVEMENT",
+            "phase_to": "PLAYER_ATTACK",
+            "combat_turn_before": 0,
+            "combat_turn_after": 0,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": null,
+            "enemy_actions": [],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 6,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<.......>\n<...o..$>\n<@...o..>\n<.......>\n<.......>\n<..*....>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_attack_clear_los_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "PLAYER_ATTACK",
+      "combat_turn": 0,
+      "enemy_presence": true,
+      "combat_player_durability": 100,
+      "combat_player_energy": 6,
+      "combat_player_torpedo_ammo": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          3,
+          4
+        ]
+      },
+      "combat_enemy_durabilities": {
+        "enemy-1": 3
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      },
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_attack_out_of_range_9x9": {
+    "fixture_id": "combat_attack_out_of_range_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 0,
+      "enemy_presence": true,
+      "combat_player_energy": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          5,
+          4
+        ]
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      }
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_MOVEMENT",
+            "phase_to": "ENEMY_ACTION",
+            "combat_turn_before": 0,
+            "combat_turn_after": 0,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": false,
+            "player_action": null,
+            "enemy_actions": [],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 6,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<..$....>\n<.......>\n<....o..>\n<@...*..>\n<.......>\n<....o..>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_attack_out_of_range_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 0,
+      "enemy_presence": true,
+      "combat_player_durability": 100,
+      "combat_player_energy": 6,
+      "combat_player_torpedo_ammo": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          5,
+          4
+        ]
+      },
+      "combat_enemy_durabilities": {
+        "enemy-1": 3
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      },
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_core_state_9x9": {
+    "fixture_id": "combat_core_state_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        0
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 15,
+      "event_count": 4,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 1,
+      "enemy_presence": true,
+      "combat_player_energy": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          4,
+          5
+        ]
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      }
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "WARP_EXIT_REJECTED",
+          "payload": {
+            "command_type": "WARP_EXIT",
+            "exit_direction": "S",
+            "start_position": [
+              4,
+              0
+            ],
+            "warp_position": [
+              4,
+              0
+            ],
+            "sector_id": "normal-9101",
+            "generated_map_id": "normal-9101:9101",
+            "allowed_exit_edges": [
+              "N",
+              "E",
+              "S",
+              "W"
+            ],
+            "board_edge_directions": [],
+            "rift_blocked_edges": [],
+            "outcome": "REJECTED_ENEMY_PRESENCE"
+          }
+        },
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_MOVEMENT",
+            "phase_to": "ENEMY_ACTION",
+            "combat_turn_before": 0,
+            "combat_turn_after": 0,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": false,
+            "player_action": null,
+            "enemy_actions": [],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 5,
+            "player_energy_after": 5,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "ENEMY_ACTION",
+            "phase_to": "PLAYER_MOVEMENT",
+            "combat_turn_before": 0,
+            "combat_turn_after": 1,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": false,
+            "player_action": null,
+            "enemy_actions": [
+              {
+                "enemy_id": "enemy-1",
+                "start_position": [
+                  4,
+                  8
+                ],
+                "target_attackable_position": [
+                  4,
+                  2
+                ],
+                "planned_path": [
+                  [
+                    4,
+                    7
+                  ],
+                  [
+                    4,
+                    6
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    2
+                  ]
+                ],
+                "moved_path": [
+                  [
+                    4,
+                    7
+                  ],
+                  [
+                    4,
+                    6
+                  ],
+                  [
+                    4,
+                    5
+                  ]
+                ],
+                "final_position": [
+                  4,
+                  5
+                ],
+                "movement_power": 3,
+                "movement_cost": 60,
+                "attacked_player": false,
+                "can_attack_before_move": false,
+                "can_attack_after_move": false,
+                "reaction": null
+              }
+            ],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 5,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_MOVEMENT",
+            "phase_to": "ENEMY_ACTION",
+            "combat_turn_before": 1,
+            "combat_turn_after": 1,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": false,
+            "player_action": null,
+            "enemy_actions": [],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 6,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "?????????\n?????????\n?????????\n?????????\n?????????\n?????????\n??.....??\n??.....??\n??vv@vv??",
+    "summary": {
+      "fixture_id": "combat_core_state_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        0
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "WARP_EXIT_REJECTED",
+        "COMBAT_TRANSITIONED",
+        "COMBAT_TRANSITIONED",
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 4,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 15,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 1,
+      "enemy_presence": true,
+      "combat_player_durability": 100,
+      "combat_player_energy": 6,
+      "combat_player_torpedo_ammo": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          4,
+          5
+        ]
+      },
+      "combat_enemy_durabilities": {
+        "enemy-1": 3
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      },
+      "enemy_actions": [
+        {
+          "enemy_id": "enemy-1",
+          "start_position": [
+            4,
+            8
+          ],
+          "target_attackable_position": [
+            4,
+            2
+          ],
+          "planned_path": [
+            [
+              4,
+              7
+            ],
+            [
+              4,
+              6
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              2
+            ]
+          ],
+          "moved_path": [
+            [
+              4,
+              7
+            ],
+            [
+              4,
+              6
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "final_position": [
+            4,
+            5
+          ],
+          "movement_power": 3,
+          "movement_cost": 60,
+          "attacked_player": false,
+          "can_attack_before_move": false,
+          "can_attack_after_move": false,
+          "reaction": null
+        }
+      ],
+      "outcome": "REJECTED_ENEMY_PRESENCE",
+      "render_line_count": 9
+    }
+  },
+  "combat_counterattack_salvage_drop_object_tier2_9x9": {
+    "fixture_id": "combat_counterattack_salvage_drop_object_tier2_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 93,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 1,
+      "enemy_presence": false,
+      "combat_player_energy": 6,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "ENEMY_ACTION",
+            "phase_to": "PLAYER_MOVEMENT",
+            "combat_turn_before": 0,
+            "combat_turn_after": 1,
+            "enemy_presence": true,
+            "target_available": false,
+            "target_attackable": false,
+            "player_action": null,
+            "enemy_actions": [
+              {
+                "enemy_id": "enemy-2",
+                "start_position": [
+                  2,
+                  4
+                ],
+                "target_attackable_position": [
+                  2,
+                  4
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  2,
+                  4
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "COUNTERATTACK",
+                  "counterattack_available": true,
+                  "fallback_to_defend": false,
+                  "damage_to_player": 7,
+                  "counterattack_damage": 1,
+                  "enemy_destroyed": true,
+                  "salvage_drop": {
+                    "reward_source": "ENEMY_DROP",
+                    "object_id": "enemy-drop-salvage-enemy-2",
+                    "position": [
+                      2,
+                      4
+                    ],
+                    "enemy_id": "enemy-2",
+                    "enemy_tier": "TIER2",
+                    "salvage_value": 1,
+                    "spawned": true
+                  }
+                }
+              }
+            ],
+            "player_durability_before": 100,
+            "player_durability_after": 93,
+            "player_energy_before": 6,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<.......>\n<.......>\n<@$.....>\n<...o...>\n<.......>\n<...*.$o>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_counterattack_salvage_drop_object_tier2_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 93,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 1,
+      "enemy_presence": false,
+      "combat_player_durability": 93,
+      "combat_player_energy": 6,
+      "combat_player_torpedo_ammo": 6,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [
+        {
+          "enemy_id": "enemy-2",
+          "start_position": [
+            2,
+            4
+          ],
+          "target_attackable_position": [
+            2,
+            4
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            2,
+            4
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "COUNTERATTACK",
+            "counterattack_available": true,
+            "fallback_to_defend": false,
+            "damage_to_player": 7,
+            "counterattack_damage": 1,
+            "enemy_destroyed": true,
+            "salvage_drop": {
+              "reward_source": "ENEMY_DROP",
+              "object_id": "enemy-drop-salvage-enemy-2",
+              "position": [
+                2,
+                4
+              ],
+              "enemy_id": "enemy-2",
+              "enemy_tier": "TIER2",
+              "salvage_value": 1,
+              "spawned": true
+            }
+          }
+        }
+      ],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_encounter_spawn_cap_9x9": {
+    "fixture_id": "combat_encounter_spawn_cap_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 0,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 0,
+      "enemy_presence": true,
+      "combat_player_energy": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          1,
+          0
+        ],
+        "enemy-2": [
+          2,
+          0
+        ],
+        "enemy-3": [
+          3,
+          0
+        ]
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": 0.25,
+          "salvage_drop_roll": 0.9978751120979634,
+          "drop_salvage": false
+        },
+        "enemy-2": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": 0.25,
+          "salvage_drop_roll": 0.35529620005192497,
+          "drop_salvage": false
+        },
+        "enemy-3": {
+          "enemy_tier": "TIER2",
+          "salvage_drop_chance": 0.35,
+          "salvage_drop_roll": 0.5111271963184837,
+          "drop_salvage": false
+        }
+      }
+    },
+    "log": {
+      "events": []
+    },
+    "render": "#########\n#.......>\n#......*>\n#....o.$>\n#...@.o.>\n#.......>\n#.......>\n#.......>\n#vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_encounter_spawn_cap_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [],
+      "event_count": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 0,
+      "enemy_presence": true,
+      "combat_player_durability": 100,
+      "combat_player_energy": 6,
+      "combat_player_torpedo_ammo": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          1,
+          0
+        ],
+        "enemy-2": [
+          2,
+          0
+        ],
+        "enemy-3": [
+          3,
+          0
+        ]
+      },
+      "combat_enemy_durabilities": {
+        "enemy-1": 3,
+        "enemy-2": 3,
+        "enemy-3": 5
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": 0.25,
+          "salvage_drop_roll": 0.9978751120979634,
+          "drop_salvage": false
+        },
+        "enemy-2": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": 0.25,
+          "salvage_drop_roll": 0.35529620005192497,
+          "drop_salvage": false
+        },
+        "enemy-3": {
+          "enemy_tier": "TIER2",
+          "salvage_drop_chance": 0.35,
+          "salvage_drop_roll": 0.5111271963184837,
+          "drop_salvage": false
+        }
+      },
+      "enemy_actions": [],
+      "outcome": null,
+      "render_line_count": 9
+    }
+  },
+  "combat_encounter_wait_base_docked_9x9": {
+    "fixture_id": "combat_encounter_wait_base_docked_9x9",
+    "final_state": {
+      "srs_turn": 1,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        3,
+        1
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 1,
+          "event_type": "WAIT_ACCEPTED",
+          "payload": {
+            "command_type": "WAIT",
+            "start_position": [
+              3,
+              1
+            ],
+            "end_position": [
+              3,
+              1
+            ],
+            "fuel_delta": 0,
+            "fuel_before": 0,
+            "fuel_after": 0,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<..*....>\n<.....o.>\n<.......>\n<o.....S>\n<.......>\n<.......>\n<..@....>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_encounter_wait_base_docked_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 1,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        3,
+        1
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "WAIT_ACCEPTED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_encounter_wait_nebula_9x9": {
+    "fixture_id": "combat_encounter_wait_nebula_9x9",
+    "final_state": {
+      "srs_turn": 1,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        7
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 2,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 0,
+      "enemy_presence": true,
+      "combat_player_energy": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          0,
+          0
+        ]
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER2",
+          "salvage_drop_chance": 0.35,
+          "salvage_drop_roll": 0.4346763120373218,
+          "drop_salvage": false
+        }
+      }
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 1,
+          "event_type": "WAIT_ACCEPTED",
+          "payload": {
+            "command_type": "WAIT",
+            "start_position": [
+              4,
+              7
+            ],
+            "end_position": [
+              4,
+              7
+            ],
+            "fuel_delta": 0,
+            "fuel_before": 0,
+            "fuel_after": 0,
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "ENCOUNTER_ROLLED",
+          "payload": {
+            "command_type": "WAIT",
+            "terrain": "NEBULA",
+            "terrain_modifier": 0.7,
+            "base_encounter_chance_per_srs_turn": 0.18,
+            "actual_encounter_chance": 0.126,
+            "roll_result": "success",
+            "danger_score": 2,
+            "composition": [
+              "TIER2"
+            ],
+            "enemy_spawned": true,
+            "spawned_enemy_ids": [
+              "enemy-1"
+            ],
+            "spawned_enemies": [
+              {
+                "enemy_id": "enemy-1",
+                "enemy_tier": "TIER2",
+                "position": [
+                  0,
+                  0
+                ],
+                "salvage_drop_chance": 0.35,
+                "salvage_drop_roll": 0.4346763120373218,
+                "drop_salvage": false
+              }
+            ],
+            "outcome": "ENCOUNTER_STARTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<...@...>\n<.......>\n<.......>\n<....o..>\n<.......>\n<....*o.>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_encounter_wait_nebula_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 1,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        7
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "WAIT_ACCEPTED",
+        "ENCOUNTER_ROLLED"
+      ],
+      "event_count": 2,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 0,
+      "enemy_presence": true,
+      "combat_player_durability": 100,
+      "combat_player_energy": 6,
+      "combat_player_torpedo_ammo": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          0,
+          0
+        ]
+      },
+      "combat_enemy_durabilities": {
+        "enemy-1": 5
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER2",
+          "salvage_drop_chance": 0.35,
+          "salvage_drop_roll": 0.4346763120373218,
+          "drop_salvage": false
+        }
+      },
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_enemy_counterattack_9x9": {
+    "fixture_id": "combat_enemy_counterattack_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 94,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 1,
+      "enemy_presence": true,
+      "combat_player_energy": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          2,
+          4
+        ]
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      }
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "ENEMY_ACTION",
+            "phase_to": "PLAYER_MOVEMENT",
+            "combat_turn_before": 0,
+            "combat_turn_after": 1,
+            "enemy_presence": true,
+            "target_available": false,
+            "target_attackable": false,
+            "player_action": null,
+            "enemy_actions": [
+              {
+                "enemy_id": "enemy-1",
+                "start_position": [
+                  2,
+                  4
+                ],
+                "target_attackable_position": [
+                  2,
+                  4
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  2,
+                  4
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "COUNTERATTACK",
+                  "counterattack_available": true,
+                  "fallback_to_defend": false,
+                  "damage_to_player": 6,
+                  "counterattack_damage": 1,
+                  "enemy_destroyed": false
+                }
+              }
+            ],
+            "player_durability_before": 100,
+            "player_durability_after": 94,
+            "player_energy_before": 6,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<.......>\n<.......>\n<@......>\n<...o...>\n<.......>\n<...*.$o>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_enemy_counterattack_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 94,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 1,
+      "enemy_presence": true,
+      "combat_player_durability": 94,
+      "combat_player_energy": 6,
+      "combat_player_torpedo_ammo": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          2,
+          4
+        ]
+      },
+      "combat_enemy_durabilities": {
+        "enemy-1": 2
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      },
+      "enemy_actions": [
+        {
+          "enemy_id": "enemy-1",
+          "start_position": [
+            2,
+            4
+          ],
+          "target_attackable_position": [
+            2,
+            4
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            2,
+            4
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "COUNTERATTACK",
+            "counterattack_available": true,
+            "fallback_to_defend": false,
+            "damage_to_player": 6,
+            "counterattack_damage": 1,
+            "enemy_destroyed": false
+          }
+        }
+      ],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_enemy_counterattack_fallback_energy_9x9": {
+    "fixture_id": "combat_enemy_counterattack_fallback_energy_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 97,
+      "player_energy": 1,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 1,
+      "enemy_presence": true,
+      "combat_player_energy": 1,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          2,
+          4
+        ]
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      }
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "ENEMY_ACTION",
+            "phase_to": "PLAYER_MOVEMENT",
+            "combat_turn_before": 0,
+            "combat_turn_after": 1,
+            "enemy_presence": true,
+            "target_available": false,
+            "target_attackable": false,
+            "player_action": null,
+            "enemy_actions": [
+              {
+                "enemy_id": "enemy-1",
+                "start_position": [
+                  2,
+                  4
+                ],
+                "target_attackable_position": [
+                  2,
+                  4
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  2,
+                  4
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "DEFEND",
+                  "counterattack_available": false,
+                  "fallback_to_defend": true,
+                  "damage_to_player": 3,
+                  "counterattack_damage": 0,
+                  "enemy_destroyed": false
+                }
+              }
+            ],
+            "player_durability_before": 100,
+            "player_durability_after": 97,
+            "player_energy_before": 0,
+            "player_energy_after": 1,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<.......>\n<$...o.*>\n<@.o....>\n<.......>\n<.......>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_enemy_counterattack_fallback_energy_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 97,
+      "player_energy": 1,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 1,
+      "enemy_presence": true,
+      "combat_player_durability": 97,
+      "combat_player_energy": 1,
+      "combat_player_torpedo_ammo": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          2,
+          4
+        ]
+      },
+      "combat_enemy_durabilities": {
+        "enemy-1": 3
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      },
+      "enemy_actions": [
+        {
+          "enemy_id": "enemy-1",
+          "start_position": [
+            2,
+            4
+          ],
+          "target_attackable_position": [
+            2,
+            4
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            2,
+            4
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "DEFEND",
+            "counterattack_available": false,
+            "fallback_to_defend": true,
+            "damage_to_player": 3,
+            "counterattack_damage": 0,
+            "enemy_destroyed": false
+          }
+        }
+      ],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_enemy_defend_9x9": {
+    "fixture_id": "combat_enemy_defend_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        4
+      ],
+      "player_durability": 96,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 1,
+      "enemy_presence": true,
+      "combat_player_energy": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          4,
+          5
+        ]
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER2",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      }
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "ENEMY_ACTION",
+            "phase_to": "PLAYER_MOVEMENT",
+            "combat_turn_before": 0,
+            "combat_turn_after": 1,
+            "enemy_presence": true,
+            "target_available": false,
+            "target_attackable": false,
+            "player_action": null,
+            "enemy_actions": [
+              {
+                "enemy_id": "enemy-1",
+                "start_position": [
+                  4,
+                  5
+                ],
+                "target_attackable_position": [
+                  4,
+                  5
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  4,
+                  5
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "DEFEND",
+                  "resolved_reaction": "DEFEND",
+                  "counterattack_available": true,
+                  "fallback_to_defend": false,
+                  "damage_to_player": 4,
+                  "counterattack_damage": 0,
+                  "enemy_destroyed": false
+                }
+              }
+            ],
+            "player_durability_before": 100,
+            "player_durability_after": 96,
+            "player_energy_before": 6,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.*.....>\n<.......>\n<..o$...>\n<o..@...>\n<.......>\n<.......>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_enemy_defend_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        4
+      ],
+      "player_durability": 96,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 1,
+      "enemy_presence": true,
+      "combat_player_durability": 96,
+      "combat_player_energy": 6,
+      "combat_player_torpedo_ammo": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          4,
+          5
+        ]
+      },
+      "combat_enemy_durabilities": {
+        "enemy-1": 5
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER2",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      },
+      "enemy_actions": [
+        {
+          "enemy_id": "enemy-1",
+          "start_position": [
+            4,
+            5
+          ],
+          "target_attackable_position": [
+            4,
+            5
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            4,
+            5
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "DEFEND",
+            "resolved_reaction": "DEFEND",
+            "counterattack_available": true,
+            "fallback_to_defend": false,
+            "damage_to_player": 4,
+            "counterattack_damage": 0,
+            "enemy_destroyed": false
+          }
+        }
+      ],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_enemy_movement_tiebreak_9x9": {
+    "fixture_id": "combat_enemy_movement_tiebreak_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        6,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 1,
+      "enemy_presence": true,
+      "combat_player_energy": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          2,
+          5
+        ]
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      }
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "ENEMY_ACTION",
+            "phase_to": "PLAYER_MOVEMENT",
+            "combat_turn_before": 0,
+            "combat_turn_after": 1,
+            "enemy_presence": true,
+            "target_available": false,
+            "target_attackable": false,
+            "player_action": null,
+            "enemy_actions": [
+              {
+                "enemy_id": "enemy-1",
+                "start_position": [
+                  0,
+                  4
+                ],
+                "target_attackable_position": [
+                  4,
+                  5
+                ],
+                "planned_path": [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    5
+                  ]
+                ],
+                "moved_path": [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    5
+                  ]
+                ],
+                "final_position": [
+                  2,
+                  5
+                ],
+                "movement_power": 3,
+                "movement_cost": 50,
+                "attacked_player": false,
+                "can_attack_before_move": false,
+                "can_attack_after_move": false,
+                "reaction": null
+              }
+            ],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 6,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<$......>\n<.......>\n<####.@.>\n<.*.....>\n<o......>\n<......o>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_enemy_movement_tiebreak_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        6,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 1,
+      "enemy_presence": true,
+      "combat_player_durability": 100,
+      "combat_player_energy": 6,
+      "combat_player_torpedo_ammo": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          2,
+          5
+        ]
+      },
+      "combat_enemy_durabilities": {
+        "enemy-1": 3
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      },
+      "enemy_actions": [
+        {
+          "enemy_id": "enemy-1",
+          "start_position": [
+            0,
+            4
+          ],
+          "target_attackable_position": [
+            4,
+            5
+          ],
+          "planned_path": [
+            [
+              0,
+              5
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              5
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "moved_path": [
+            [
+              0,
+              5
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              2,
+              5
+            ]
+          ],
+          "final_position": [
+            2,
+            5
+          ],
+          "movement_power": 3,
+          "movement_cost": 50,
+          "attacked_player": false,
+          "can_attack_before_move": false,
+          "can_attack_after_move": false,
+          "reaction": null
+        }
+      ],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_energy_pressure_danger3_9x9": {
+    "fixture_id": "combat_energy_pressure_danger3_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 59,
+      "player_energy": 1,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 5,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 2,
+      "enemy_presence": true,
+      "combat_player_energy": 1,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          0,
+          4
+        ],
+        "enemy-2": [
+          1,
+          3
+        ],
+        "enemy-4": [
+          2,
+          4
+        ]
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        },
+        "enemy-2": {
+          "enemy_tier": "TIER2",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        },
+        "enemy-4": {
+          "enemy_tier": "TIER4",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      }
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_ATTACK",
+            "phase_to": "ENEMY_ACTION",
+            "combat_turn_before": 0,
+            "combat_turn_after": 0,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": {
+              "selected_action": "ATTACK",
+              "selected_weapon": "PHASER",
+              "target_enemy_id": "enemy-4",
+              "attack_executed": true,
+              "damage_applied": 1,
+              "resource_cost": 1,
+              "resource_type": "ENERGY",
+              "target_destroyed": false,
+              "target_remaining_durability": 11
+            },
+            "enemy_actions": [],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 6,
+            "player_energy_after": 5,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "ENEMY_ACTION",
+            "phase_to": "PLAYER_MOVEMENT",
+            "combat_turn_before": 0,
+            "combat_turn_after": 1,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": null,
+            "enemy_actions": [
+              {
+                "enemy_id": "enemy-1",
+                "start_position": [
+                  0,
+                  4
+                ],
+                "target_attackable_position": [
+                  0,
+                  4
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  0,
+                  4
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "COUNTERATTACK",
+                  "counterattack_available": true,
+                  "fallback_to_defend": false,
+                  "damage_to_player": 6,
+                  "counterattack_damage": 1,
+                  "enemy_destroyed": false
+                }
+              },
+              {
+                "enemy_id": "enemy-2",
+                "start_position": [
+                  1,
+                  3
+                ],
+                "target_attackable_position": [
+                  1,
+                  3
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  1,
+                  3
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "COUNTERATTACK",
+                  "counterattack_available": true,
+                  "fallback_to_defend": false,
+                  "damage_to_player": 7,
+                  "counterattack_damage": 1,
+                  "enemy_destroyed": false
+                }
+              },
+              {
+                "enemy_id": "enemy-4",
+                "start_position": [
+                  2,
+                  4
+                ],
+                "target_attackable_position": [
+                  2,
+                  4
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  2,
+                  4
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "COUNTERATTACK",
+                  "counterattack_available": true,
+                  "fallback_to_defend": false,
+                  "damage_to_player": 10,
+                  "counterattack_damage": 1,
+                  "enemy_destroyed": false
+                }
+              }
+            ],
+            "player_durability_before": 100,
+            "player_durability_after": 77,
+            "player_energy_before": 5,
+            "player_energy_after": 3,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_MOVEMENT",
+            "phase_to": "PLAYER_ATTACK",
+            "combat_turn_before": 1,
+            "combat_turn_after": 1,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": null,
+            "enemy_actions": [],
+            "player_durability_before": 77,
+            "player_durability_after": 77,
+            "player_energy_before": 3,
+            "player_energy_after": 3,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_ATTACK",
+            "phase_to": "ENEMY_ACTION",
+            "combat_turn_before": 1,
+            "combat_turn_after": 1,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": {
+              "selected_action": "ATTACK",
+              "selected_weapon": "PHASER",
+              "target_enemy_id": "enemy-4",
+              "attack_executed": true,
+              "damage_applied": 1,
+              "resource_cost": 1,
+              "resource_type": "ENERGY",
+              "target_destroyed": false,
+              "target_remaining_durability": 9
+            },
+            "enemy_actions": [],
+            "player_durability_before": 77,
+            "player_durability_after": 77,
+            "player_energy_before": 3,
+            "player_energy_after": 2,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "ENEMY_ACTION",
+            "phase_to": "PLAYER_MOVEMENT",
+            "combat_turn_before": 1,
+            "combat_turn_after": 2,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": null,
+            "enemy_actions": [
+              {
+                "enemy_id": "enemy-1",
+                "start_position": [
+                  0,
+                  4
+                ],
+                "target_attackable_position": [
+                  0,
+                  4
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  0,
+                  4
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "COUNTERATTACK",
+                  "counterattack_available": true,
+                  "fallback_to_defend": false,
+                  "damage_to_player": 6,
+                  "counterattack_damage": 1,
+                  "enemy_destroyed": false
+                }
+              },
+              {
+                "enemy_id": "enemy-2",
+                "start_position": [
+                  1,
+                  3
+                ],
+                "target_attackable_position": [
+                  1,
+                  3
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  1,
+                  3
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "COUNTERATTACK",
+                  "counterattack_available": true,
+                  "fallback_to_defend": false,
+                  "damage_to_player": 7,
+                  "counterattack_damage": 1,
+                  "enemy_destroyed": false
+                }
+              },
+              {
+                "enemy_id": "enemy-4",
+                "start_position": [
+                  2,
+                  4
+                ],
+                "target_attackable_position": [
+                  2,
+                  4
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  2,
+                  4
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "DEFEND",
+                  "counterattack_available": false,
+                  "fallback_to_defend": true,
+                  "damage_to_player": 5,
+                  "counterattack_damage": 0,
+                  "enemy_destroyed": false
+                }
+              }
+            ],
+            "player_durability_before": 77,
+            "player_durability_after": 59,
+            "player_energy_before": 2,
+            "player_energy_after": 1,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<o.....$>\n<.......>\n<@......>\n<......o>\n<.......>\n<....*..>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_energy_pressure_danger3_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 59,
+      "player_energy": 1,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED",
+        "COMBAT_TRANSITIONED",
+        "COMBAT_TRANSITIONED",
+        "COMBAT_TRANSITIONED",
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 5,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 2,
+      "enemy_presence": true,
+      "combat_player_durability": 59,
+      "combat_player_energy": 1,
+      "combat_player_torpedo_ammo": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          0,
+          4
+        ],
+        "enemy-2": [
+          1,
+          3
+        ],
+        "enemy-4": [
+          2,
+          4
+        ]
+      },
+      "combat_enemy_durabilities": {
+        "enemy-1": 1,
+        "enemy-2": 3,
+        "enemy-4": 9
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        },
+        "enemy-2": {
+          "enemy_tier": "TIER2",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        },
+        "enemy-4": {
+          "enemy_tier": "TIER4",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      },
+      "enemy_actions": [
+        {
+          "enemy_id": "enemy-1",
+          "start_position": [
+            0,
+            4
+          ],
+          "target_attackable_position": [
+            0,
+            4
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            0,
+            4
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "COUNTERATTACK",
+            "counterattack_available": true,
+            "fallback_to_defend": false,
+            "damage_to_player": 6,
+            "counterattack_damage": 1,
+            "enemy_destroyed": false
+          }
+        },
+        {
+          "enemy_id": "enemy-2",
+          "start_position": [
+            1,
+            3
+          ],
+          "target_attackable_position": [
+            1,
+            3
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            1,
+            3
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "COUNTERATTACK",
+            "counterattack_available": true,
+            "fallback_to_defend": false,
+            "damage_to_player": 7,
+            "counterattack_damage": 1,
+            "enemy_destroyed": false
+          }
+        },
+        {
+          "enemy_id": "enemy-4",
+          "start_position": [
+            2,
+            4
+          ],
+          "target_attackable_position": [
+            2,
+            4
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            2,
+            4
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "COUNTERATTACK",
+            "counterattack_available": true,
+            "fallback_to_defend": false,
+            "damage_to_player": 10,
+            "counterattack_damage": 1,
+            "enemy_destroyed": false
+          }
+        },
+        {
+          "enemy_id": "enemy-1",
+          "start_position": [
+            0,
+            4
+          ],
+          "target_attackable_position": [
+            0,
+            4
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            0,
+            4
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "COUNTERATTACK",
+            "counterattack_available": true,
+            "fallback_to_defend": false,
+            "damage_to_player": 6,
+            "counterattack_damage": 1,
+            "enemy_destroyed": false
+          }
+        },
+        {
+          "enemy_id": "enemy-2",
+          "start_position": [
+            1,
+            3
+          ],
+          "target_attackable_position": [
+            1,
+            3
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            1,
+            3
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "COUNTERATTACK",
+            "counterattack_available": true,
+            "fallback_to_defend": false,
+            "damage_to_player": 7,
+            "counterattack_damage": 1,
+            "enemy_destroyed": false
+          }
+        },
+        {
+          "enemy_id": "enemy-4",
+          "start_position": [
+            2,
+            4
+          ],
+          "target_attackable_position": [
+            2,
+            4
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            2,
+            4
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "DEFEND",
+            "counterattack_available": false,
+            "fallback_to_defend": true,
+            "damage_to_player": 5,
+            "counterattack_damage": 0,
+            "enemy_destroyed": false
+          }
+        }
+      ],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_energy_pressure_danger4_9x9": {
+    "fixture_id": "combat_energy_pressure_danger4_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 50,
+      "player_energy": 1,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 5,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 2,
+      "enemy_presence": true,
+      "combat_player_energy": 1,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          0,
+          4
+        ],
+        "enemy-2": [
+          1,
+          3
+        ],
+        "enemy-3": [
+          2,
+          3
+        ],
+        "enemy-4": [
+          2,
+          4
+        ]
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        },
+        "enemy-2": {
+          "enemy_tier": "TIER2",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        },
+        "enemy-3": {
+          "enemy_tier": "TIER3",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        },
+        "enemy-4": {
+          "enemy_tier": "TIER4",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      }
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_ATTACK",
+            "phase_to": "ENEMY_ACTION",
+            "combat_turn_before": 0,
+            "combat_turn_after": 0,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": {
+              "selected_action": "ATTACK",
+              "selected_weapon": "PHASER",
+              "target_enemy_id": "enemy-4",
+              "attack_executed": true,
+              "damage_applied": 1,
+              "resource_cost": 1,
+              "resource_type": "ENERGY",
+              "target_destroyed": false,
+              "target_remaining_durability": 11
+            },
+            "enemy_actions": [],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 6,
+            "player_energy_after": 5,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "ENEMY_ACTION",
+            "phase_to": "PLAYER_MOVEMENT",
+            "combat_turn_before": 0,
+            "combat_turn_after": 1,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": null,
+            "enemy_actions": [
+              {
+                "enemy_id": "enemy-1",
+                "start_position": [
+                  0,
+                  4
+                ],
+                "target_attackable_position": [
+                  0,
+                  4
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  0,
+                  4
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "COUNTERATTACK",
+                  "counterattack_available": true,
+                  "fallback_to_defend": false,
+                  "damage_to_player": 6,
+                  "counterattack_damage": 1,
+                  "enemy_destroyed": false
+                }
+              },
+              {
+                "enemy_id": "enemy-2",
+                "start_position": [
+                  1,
+                  3
+                ],
+                "target_attackable_position": [
+                  1,
+                  3
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  1,
+                  3
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "COUNTERATTACK",
+                  "counterattack_available": true,
+                  "fallback_to_defend": false,
+                  "damage_to_player": 7,
+                  "counterattack_damage": 1,
+                  "enemy_destroyed": false
+                }
+              },
+              {
+                "enemy_id": "enemy-3",
+                "start_position": [
+                  2,
+                  3
+                ],
+                "target_attackable_position": [
+                  2,
+                  3
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  2,
+                  3
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "COUNTERATTACK",
+                  "counterattack_available": true,
+                  "fallback_to_defend": false,
+                  "damage_to_player": 8,
+                  "counterattack_damage": 1,
+                  "enemy_destroyed": false
+                }
+              },
+              {
+                "enemy_id": "enemy-4",
+                "start_position": [
+                  2,
+                  4
+                ],
+                "target_attackable_position": [
+                  2,
+                  4
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  2,
+                  4
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "COUNTERATTACK",
+                  "counterattack_available": true,
+                  "fallback_to_defend": false,
+                  "damage_to_player": 10,
+                  "counterattack_damage": 1,
+                  "enemy_destroyed": false
+                }
+              }
+            ],
+            "player_durability_before": 100,
+            "player_durability_after": 69,
+            "player_energy_before": 5,
+            "player_energy_after": 2,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_MOVEMENT",
+            "phase_to": "PLAYER_ATTACK",
+            "combat_turn_before": 1,
+            "combat_turn_after": 1,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": null,
+            "enemy_actions": [],
+            "player_durability_before": 69,
+            "player_durability_after": 69,
+            "player_energy_before": 2,
+            "player_energy_after": 2,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_ATTACK",
+            "phase_to": "ENEMY_ACTION",
+            "combat_turn_before": 1,
+            "combat_turn_after": 1,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": {
+              "selected_action": "ATTACK",
+              "selected_weapon": "PHASER",
+              "target_enemy_id": "enemy-4",
+              "attack_executed": true,
+              "damage_applied": 1,
+              "resource_cost": 1,
+              "resource_type": "ENERGY",
+              "target_destroyed": false,
+              "target_remaining_durability": 9
+            },
+            "enemy_actions": [],
+            "player_durability_before": 69,
+            "player_durability_after": 69,
+            "player_energy_before": 2,
+            "player_energy_after": 1,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "ENEMY_ACTION",
+            "phase_to": "PLAYER_MOVEMENT",
+            "combat_turn_before": 1,
+            "combat_turn_after": 2,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": null,
+            "enemy_actions": [
+              {
+                "enemy_id": "enemy-1",
+                "start_position": [
+                  0,
+                  4
+                ],
+                "target_attackable_position": [
+                  0,
+                  4
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  0,
+                  4
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "COUNTERATTACK",
+                  "counterattack_available": true,
+                  "fallback_to_defend": false,
+                  "damage_to_player": 6,
+                  "counterattack_damage": 1,
+                  "enemy_destroyed": false
+                }
+              },
+              {
+                "enemy_id": "enemy-2",
+                "start_position": [
+                  1,
+                  3
+                ],
+                "target_attackable_position": [
+                  1,
+                  3
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  1,
+                  3
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "DEFEND",
+                  "counterattack_available": false,
+                  "fallback_to_defend": true,
+                  "damage_to_player": 4,
+                  "counterattack_damage": 0,
+                  "enemy_destroyed": false
+                }
+              },
+              {
+                "enemy_id": "enemy-3",
+                "start_position": [
+                  2,
+                  3
+                ],
+                "target_attackable_position": [
+                  2,
+                  3
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  2,
+                  3
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "DEFEND",
+                  "counterattack_available": false,
+                  "fallback_to_defend": true,
+                  "damage_to_player": 4,
+                  "counterattack_damage": 0,
+                  "enemy_destroyed": false
+                }
+              },
+              {
+                "enemy_id": "enemy-4",
+                "start_position": [
+                  2,
+                  4
+                ],
+                "target_attackable_position": [
+                  2,
+                  4
+                ],
+                "planned_path": [],
+                "moved_path": [],
+                "final_position": [
+                  2,
+                  4
+                ],
+                "movement_power": 3,
+                "movement_cost": 0,
+                "attacked_player": true,
+                "can_attack_before_move": true,
+                "can_attack_after_move": true,
+                "reaction": {
+                  "selected_reaction": "COUNTERATTACK",
+                  "resolved_reaction": "DEFEND",
+                  "counterattack_available": false,
+                  "fallback_to_defend": true,
+                  "damage_to_player": 5,
+                  "counterattack_damage": 0,
+                  "enemy_destroyed": false
+                }
+              }
+            ],
+            "player_durability_before": 69,
+            "player_durability_after": 50,
+            "player_energy_before": 1,
+            "player_energy_after": 1,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<.......>\n<.o*....>\n<@....o.>\n<..$....>\n<.......>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_energy_pressure_danger4_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 50,
+      "player_energy": 1,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED",
+        "COMBAT_TRANSITIONED",
+        "COMBAT_TRANSITIONED",
+        "COMBAT_TRANSITIONED",
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 5,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 2,
+      "enemy_presence": true,
+      "combat_player_durability": 50,
+      "combat_player_energy": 1,
+      "combat_player_torpedo_ammo": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          0,
+          4
+        ],
+        "enemy-2": [
+          1,
+          3
+        ],
+        "enemy-3": [
+          2,
+          3
+        ],
+        "enemy-4": [
+          2,
+          4
+        ]
+      },
+      "combat_enemy_durabilities": {
+        "enemy-1": 1,
+        "enemy-2": 4,
+        "enemy-3": 7,
+        "enemy-4": 9
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER1",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        },
+        "enemy-2": {
+          "enemy_tier": "TIER2",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        },
+        "enemy-3": {
+          "enemy_tier": "TIER3",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        },
+        "enemy-4": {
+          "enemy_tier": "TIER4",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      },
+      "enemy_actions": [
+        {
+          "enemy_id": "enemy-1",
+          "start_position": [
+            0,
+            4
+          ],
+          "target_attackable_position": [
+            0,
+            4
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            0,
+            4
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "COUNTERATTACK",
+            "counterattack_available": true,
+            "fallback_to_defend": false,
+            "damage_to_player": 6,
+            "counterattack_damage": 1,
+            "enemy_destroyed": false
+          }
+        },
+        {
+          "enemy_id": "enemy-2",
+          "start_position": [
+            1,
+            3
+          ],
+          "target_attackable_position": [
+            1,
+            3
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            1,
+            3
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "COUNTERATTACK",
+            "counterattack_available": true,
+            "fallback_to_defend": false,
+            "damage_to_player": 7,
+            "counterattack_damage": 1,
+            "enemy_destroyed": false
+          }
+        },
+        {
+          "enemy_id": "enemy-3",
+          "start_position": [
+            2,
+            3
+          ],
+          "target_attackable_position": [
+            2,
+            3
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            2,
+            3
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "COUNTERATTACK",
+            "counterattack_available": true,
+            "fallback_to_defend": false,
+            "damage_to_player": 8,
+            "counterattack_damage": 1,
+            "enemy_destroyed": false
+          }
+        },
+        {
+          "enemy_id": "enemy-4",
+          "start_position": [
+            2,
+            4
+          ],
+          "target_attackable_position": [
+            2,
+            4
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            2,
+            4
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "COUNTERATTACK",
+            "counterattack_available": true,
+            "fallback_to_defend": false,
+            "damage_to_player": 10,
+            "counterattack_damage": 1,
+            "enemy_destroyed": false
+          }
+        },
+        {
+          "enemy_id": "enemy-1",
+          "start_position": [
+            0,
+            4
+          ],
+          "target_attackable_position": [
+            0,
+            4
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            0,
+            4
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "COUNTERATTACK",
+            "counterattack_available": true,
+            "fallback_to_defend": false,
+            "damage_to_player": 6,
+            "counterattack_damage": 1,
+            "enemy_destroyed": false
+          }
+        },
+        {
+          "enemy_id": "enemy-2",
+          "start_position": [
+            1,
+            3
+          ],
+          "target_attackable_position": [
+            1,
+            3
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            1,
+            3
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "DEFEND",
+            "counterattack_available": false,
+            "fallback_to_defend": true,
+            "damage_to_player": 4,
+            "counterattack_damage": 0,
+            "enemy_destroyed": false
+          }
+        },
+        {
+          "enemy_id": "enemy-3",
+          "start_position": [
+            2,
+            3
+          ],
+          "target_attackable_position": [
+            2,
+            3
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            2,
+            3
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "DEFEND",
+            "counterattack_available": false,
+            "fallback_to_defend": true,
+            "damage_to_player": 4,
+            "counterattack_damage": 0,
+            "enemy_destroyed": false
+          }
+        },
+        {
+          "enemy_id": "enemy-4",
+          "start_position": [
+            2,
+            4
+          ],
+          "target_attackable_position": [
+            2,
+            4
+          ],
+          "planned_path": [],
+          "moved_path": [],
+          "final_position": [
+            2,
+            4
+          ],
+          "movement_power": 3,
+          "movement_cost": 0,
+          "attacked_player": true,
+          "can_attack_before_move": true,
+          "can_attack_after_move": true,
+          "reaction": {
+            "selected_reaction": "COUNTERATTACK",
+            "resolved_reaction": "DEFEND",
+            "counterattack_available": false,
+            "fallback_to_defend": true,
+            "damage_to_player": 5,
+            "counterattack_damage": 0,
+            "enemy_destroyed": false
+          }
+        }
+      ],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_phaser_attack_damage_9x9": {
+    "fixture_id": "combat_phaser_attack_damage_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 5,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 0,
+      "enemy_presence": true,
+      "combat_player_energy": 5,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          2,
+          4
+        ]
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER2",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      }
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_ATTACK",
+            "phase_to": "ENEMY_ACTION",
+            "combat_turn_before": 0,
+            "combat_turn_after": 0,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": {
+              "selected_action": "ATTACK",
+              "selected_weapon": "PHASER",
+              "target_enemy_id": "enemy-1",
+              "attack_executed": true,
+              "damage_applied": 1,
+              "resource_cost": 1,
+              "resource_type": "ENERGY",
+              "target_destroyed": false,
+              "target_remaining_durability": 4
+            },
+            "enemy_actions": [],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 6,
+            "player_energy_after": 5,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<o..*...>\n<.......>\n<@......>\n<.......>\n<..$o...>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_phaser_attack_damage_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 5,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 0,
+      "enemy_presence": true,
+      "combat_player_durability": 100,
+      "combat_player_energy": 5,
+      "combat_player_torpedo_ammo": 6,
+      "combat_enemy_positions": {
+        "enemy-1": [
+          2,
+          4
+        ]
+      },
+      "combat_enemy_durabilities": {
+        "enemy-1": 4
+      },
+      "combat_enemy_salvage_drops": {
+        "enemy-1": {
+          "enemy_tier": "TIER2",
+          "salvage_drop_chance": null,
+          "salvage_drop_roll": null,
+          "drop_salvage": false
+        }
+      },
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_salvage_drop_object_tier3_9x9": {
+    "fixture_id": "combat_salvage_drop_object_tier3_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 3,
+      "player_torpedo_ammo": 5,
+      "player_salvage": 1,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 0,
+      "enemy_presence": false,
+      "combat_player_energy": 3,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_ATTACK",
+            "phase_to": "ENEMY_ACTION",
+            "combat_turn_before": 0,
+            "combat_turn_after": 0,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": {
+              "selected_action": "ATTACK",
+              "selected_weapon": "PHOTON_TORPEDO",
+              "target_enemy_id": "enemy-3",
+              "attack_executed": true,
+              "damage_applied": 3,
+              "resource_cost": 1,
+              "resource_type": "PHOTON_TORPEDO_AMMO",
+              "target_destroyed": true,
+              "salvage_drop": {
+                "reward_source": "ENEMY_DROP",
+                "object_id": "enemy-drop-salvage-enemy-3",
+                "position": [
+                  3,
+                  4
+                ],
+                "enemy_id": "enemy-3",
+                "enemy_tier": "TIER3",
+                "salvage_value": 2,
+                "spawned": true
+              }
+            },
+            "enemy_actions": [],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 3,
+            "player_energy_after": 3,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 5,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<....*..>\n<.o.....>\n<@.$....>\n<.....$.>\n<...o...>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_salvage_drop_object_tier3_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 3,
+      "player_torpedo_ammo": 5,
+      "player_salvage": 1,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 0,
+      "enemy_presence": false,
+      "combat_player_durability": 100,
+      "combat_player_energy": 3,
+      "combat_player_torpedo_ammo": 5,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_salvage_drop_occupied_cell_skip_9x9": {
+    "fixture_id": "combat_salvage_drop_occupied_cell_skip_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        3
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 5,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 0,
+      "enemy_presence": false,
+      "combat_player_energy": 6,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_ATTACK",
+            "phase_to": "ENEMY_ACTION",
+            "combat_turn_before": 0,
+            "combat_turn_after": 0,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": {
+              "selected_action": "ATTACK",
+              "selected_weapon": "PHOTON_TORPEDO",
+              "target_enemy_id": "enemy-1",
+              "attack_executed": true,
+              "damage_applied": 3,
+              "resource_cost": 1,
+              "resource_type": "PHOTON_TORPEDO_AMMO",
+              "target_destroyed": true,
+              "salvage_drop": {
+                "reward_source": "ENEMY_DROP",
+                "object_id": "enemy-drop-salvage-enemy-1",
+                "position": [
+                  3,
+                  3
+                ],
+                "enemy_id": "enemy-1",
+                "enemy_tier": "TIER1",
+                "salvage_value": 1,
+                "spawned": false,
+                "skip_reason": "OCCUPIED_CELL"
+              }
+            },
+            "enemy_actions": [],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 6,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 5,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<.......>\n<.o*....>\n<.....o.>\n<@.$....>\n<.......>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_salvage_drop_occupied_cell_skip_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        3
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 5,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 0,
+      "enemy_presence": false,
+      "combat_player_durability": 100,
+      "combat_player_energy": 6,
+      "combat_player_torpedo_ammo": 5,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_salvage_drop_then_interact_9x9": {
+    "fixture_id": "combat_salvage_drop_then_interact_9x9",
+    "final_state": {
+      "srs_turn": 2,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        3,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 5,
+      "player_salvage": 3,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [
+        "enemy-drop-salvage-enemy-3"
+      ],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 6,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 0,
+      "enemy_presence": false,
+      "combat_player_energy": 6,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_ATTACK",
+            "phase_to": "ENEMY_ACTION",
+            "combat_turn_before": 0,
+            "combat_turn_after": 0,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": {
+              "selected_action": "ATTACK",
+              "selected_weapon": "PHOTON_TORPEDO",
+              "target_enemy_id": "enemy-3",
+              "attack_executed": true,
+              "damage_applied": 3,
+              "resource_cost": 1,
+              "resource_type": "PHOTON_TORPEDO_AMMO",
+              "target_destroyed": true,
+              "salvage_drop": {
+                "reward_source": "ENEMY_DROP",
+                "object_id": "enemy-drop-salvage-enemy-3",
+                "position": [
+                  3,
+                  4
+                ],
+                "enemy_id": "enemy-3",
+                "enemy_tier": "TIER3",
+                "salvage_value": 2,
+                "spawned": true
+              }
+            },
+            "enemy_actions": [],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 3,
+            "player_energy_after": 3,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 5,
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "MOVE_ACCEPTED",
+          "payload": {
+            "command_type": "MOVE_ROUTE",
+            "movement_rule": "MOVEMENT_POINTS",
+            "cost_mode": "TURN_ONLY",
+            "start_position": [
+              1,
+              4
+            ],
+            "end_position": [
+              3,
+              4
+            ],
+            "entered_cells": [
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            "blocked_position": null,
+            "movement_raw_cost": 20,
+            "fuel_delta": 0,
+            "fuel_before": 0,
+            "fuel_after": 0,
+            "observation_updates": [
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "OBSERVATION_UPDATED",
+          "payload": {
+            "center": [
+              2,
+              4
+            ],
+            "newly_discovered_count": 0,
+            "total_discovered_count": 81
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "OBSERVATION_UPDATED",
+          "payload": {
+            "center": [
+              3,
+              4
+            ],
+            "newly_discovered_count": 0,
+            "total_discovered_count": 81
+          }
+        },
+        {
+          "srs_turn": 2,
+          "event_type": "INTERACT_ACCEPTED",
+          "payload": {
+            "command_type": "INTERACT",
+            "object_id": "enemy-drop-salvage-enemy-3",
+            "object_type": "SALVAGE",
+            "interaction_range": "SAME_CELL",
+            "effect": "DEFERRED_PLACEHOLDER",
+            "position": [
+              3,
+              4
+            ],
+            "fuel_before": 0,
+            "fuel_after": 0,
+            "fuel_delta": 0,
+            "outcome": "ACCEPTED",
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 3,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 5,
+            "player_torpedo_ammo_after": 5,
+            "salvage_before": 1,
+            "salvage_after": 3,
+            "reward_source": "ENEMY_DROP",
+            "salvage_value": 2,
+            "selected_salvage_choice": "RECOVER_ENERGY",
+            "durability_before": 100,
+            "durability_after": 100,
+            "durability_delta": 0,
+            "energy_before": 3,
+            "energy_after": 6,
+            "energy_delta": 3,
+            "photon_torpedo_ammo_before": 5,
+            "photon_torpedo_ammo_after": 5,
+            "photon_torpedo_ammo_delta": 0
+          }
+        },
+        {
+          "srs_turn": 2,
+          "event_type": "OBJECT_CONSUMED",
+          "payload": {
+            "object_id": "enemy-drop-salvage-enemy-3",
+            "object_type": "SALVAGE",
+            "consumed": true,
+            "outcome": "ACCEPTED",
+            "reward_source": "ENEMY_DROP",
+            "salvage_value": 2,
+            "salvage_before": 1,
+            "salvage_after": 3,
+            "selected_salvage_choice": "RECOVER_ENERGY",
+            "durability_before": 100,
+            "durability_after": 100,
+            "durability_delta": 0,
+            "energy_before": 3,
+            "energy_after": 6,
+            "energy_delta": 3,
+            "photon_torpedo_ammo_before": 5,
+            "photon_torpedo_ammo_after": 5,
+            "photon_torpedo_ammo_delta": 0
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<....*..>\n<.o.....>\n<..@....>\n<.....$.>\n<...o...>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_salvage_drop_then_interact_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 2,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        3,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 5,
+      "player_salvage": 3,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED",
+        "MOVE_ACCEPTED",
+        "OBSERVATION_UPDATED",
+        "OBSERVATION_UPDATED",
+        "INTERACT_ACCEPTED",
+        "OBJECT_CONSUMED"
+      ],
+      "event_count": 6,
+      "consumed_object_ids": [
+        "enemy-drop-salvage-enemy-3"
+      ],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 0,
+      "enemy_presence": false,
+      "combat_player_durability": 100,
+      "combat_player_energy": 6,
+      "combat_player_torpedo_ammo": 5,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_salvage_no_drop_tier1_9x9": {
+    "fixture_id": "combat_salvage_no_drop_tier1_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 5,
+      "player_salvage": 2,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 0,
+      "enemy_presence": false,
+      "combat_player_energy": 6,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_ATTACK",
+            "phase_to": "ENEMY_ACTION",
+            "combat_turn_before": 0,
+            "combat_turn_after": 0,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": {
+              "selected_action": "ATTACK",
+              "selected_weapon": "PHOTON_TORPEDO",
+              "target_enemy_id": "enemy-1",
+              "attack_executed": true,
+              "damage_applied": 3,
+              "resource_cost": 1,
+              "resource_type": "PHOTON_TORPEDO_AMMO",
+              "target_destroyed": true
+            },
+            "enemy_actions": [],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 6,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 5,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<o.....$>\n<.......>\n<@......>\n<......o>\n<.......>\n<....*..>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_salvage_no_drop_tier1_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 5,
+      "player_salvage": 2,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "ENEMY_ACTION",
+      "combat_turn": 0,
+      "enemy_presence": false,
+      "combat_player_durability": 100,
+      "combat_player_energy": 6,
+      "combat_player_torpedo_ammo": 5,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "combat_torpedo_destroy_no_counterattack_9x9": {
+    "fixture_id": "combat_torpedo_destroy_no_counterattack_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 5,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 2,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 1,
+      "enemy_presence": false,
+      "combat_player_energy": 6,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "PLAYER_ATTACK",
+            "phase_to": "ENEMY_ACTION",
+            "combat_turn_before": 0,
+            "combat_turn_after": 0,
+            "enemy_presence": true,
+            "target_available": true,
+            "target_attackable": true,
+            "player_action": {
+              "selected_action": "ATTACK",
+              "selected_weapon": "PHOTON_TORPEDO",
+              "target_enemy_id": "enemy-1",
+              "attack_executed": true,
+              "damage_applied": 3,
+              "resource_cost": 1,
+              "resource_type": "PHOTON_TORPEDO_AMMO",
+              "target_destroyed": true
+            },
+            "enemy_actions": [],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 6,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 5,
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 0,
+          "event_type": "COMBAT_TRANSITIONED",
+          "payload": {
+            "command_type": "COMBAT_STEP",
+            "phase_from": "ENEMY_ACTION",
+            "phase_to": "PLAYER_MOVEMENT",
+            "combat_turn_before": 0,
+            "combat_turn_after": 1,
+            "enemy_presence": false,
+            "target_available": false,
+            "target_attackable": false,
+            "player_action": null,
+            "enemy_actions": [],
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 6,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 5,
+            "player_torpedo_ammo_after": 5,
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<.......>\n<.$.....>\n<@.....*>\n<.....o.>\n<.......>\n<......o>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "combat_torpedo_destroy_no_counterattack_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        1,
+        4
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 5,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "COMBAT_TRANSITIONED",
+        "COMBAT_TRANSITIONED"
+      ],
+      "event_count": 2,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": "PLAYER_MOVEMENT",
+      "combat_turn": 1,
+      "enemy_presence": false,
+      "combat_player_durability": 100,
+      "combat_player_energy": 6,
+      "combat_player_torpedo_ammo": 5,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "discovered_cells_restore_9x9": {
+    "fixture_id": "discovered_cells_restore_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        7
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 4,
+      "event_count": 0,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": []
+    },
+    "render": "?????????\n????@????\n???...???\n?????????\n?????????\n?????????\n?????????\n?????????\n?????????",
+    "summary": {
+      "fixture_id": "discovered_cells_restore_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        7
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [],
+      "event_count": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 4,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": null,
+      "render_line_count": 9
+    }
+  },
+  "move_route_basic_9x9": {
+    "fixture_id": "move_route_basic_9x9",
+    "final_state": {
+      "srs_turn": 1,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        1
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 20,
+      "event_count": 2,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 1,
+          "event_type": "MOVE_ACCEPTED",
+          "payload": {
+            "command_type": "MOVE_ROUTE",
+            "movement_rule": "MOVEMENT_POINTS",
+            "cost_mode": "TURN_ONLY",
+            "start_position": [
+              4,
+              0
+            ],
+            "end_position": [
+              4,
+              1
+            ],
+            "entered_cells": [
+              [
+                4,
+                1
+              ]
+            ],
+            "blocked_position": null,
+            "movement_raw_cost": 10,
+            "fuel_delta": 0,
+            "fuel_before": 0,
+            "fuel_after": 0,
+            "observation_updates": [
+              [
+                4,
+                1
+              ]
+            ],
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "OBSERVATION_UPDATED",
+          "payload": {
+            "center": [
+              4,
+              1
+            ],
+            "newly_discovered_count": 20,
+            "total_discovered_count": 20
+          }
+        }
+      ]
+    },
+    "render": "?????????\n?????????\n?????????\n?????????\n?????????\n??.....??\n??...o.??\n??..@..??\n??vvvvv??",
+    "summary": {
+      "fixture_id": "move_route_basic_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 1,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        1
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "MOVE_ACCEPTED",
+        "OBSERVATION_UPDATED"
+      ],
+      "event_count": 2,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 20,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "move_to_known_9x9": {
+    "fixture_id": "move_to_known_9x9",
+    "final_state": {
+      "srs_turn": 1,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        2
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 3,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 1,
+          "event_type": "MOVE_ACCEPTED",
+          "payload": {
+            "command_type": "MOVE_TO",
+            "movement_rule": "MOVEMENT_POINTS",
+            "cost_mode": "TURN_ONLY",
+            "start_position": [
+              4,
+              0
+            ],
+            "end_position": [
+              4,
+              2
+            ],
+            "entered_cells": [
+              [
+                4,
+                1
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "blocked_position": null,
+            "movement_raw_cost": 20,
+            "fuel_delta": 0,
+            "fuel_before": 0,
+            "fuel_after": 0,
+            "observation_updates": [
+              [
+                4,
+                1
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "outcome": "ACCEPTED",
+            "target_position": [
+              4,
+              2
+            ],
+            "resolved_route": [
+              "N",
+              "N"
+            ]
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "OBSERVATION_UPDATED",
+          "payload": {
+            "center": [
+              4,
+              1
+            ],
+            "newly_discovered_count": 0,
+            "total_discovered_count": 81
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "OBSERVATION_UPDATED",
+          "payload": {
+            "center": [
+              4,
+              2
+            ],
+            "newly_discovered_count": 0,
+            "total_discovered_count": 81
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<o.*....>\n<.......>\n<......$>\n<.......>\n<.......>\n<...@o..>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "move_to_known_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 1,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        2
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "MOVE_ACCEPTED",
+        "OBSERVATION_UPDATED",
+        "OBSERVATION_UPDATED"
+      ],
+      "event_count": 3,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "nebula_observation_3x3_9x9": {
+    "fixture_id": "nebula_observation_3x3_9x9",
+    "final_state": {
+      "srs_turn": 1,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        1
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 9,
+      "event_count": 2,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 1,
+          "event_type": "MOVE_ACCEPTED",
+          "payload": {
+            "command_type": "MOVE_ROUTE",
+            "movement_rule": "MOVEMENT_POINTS",
+            "cost_mode": "TURN_ONLY",
+            "start_position": [
+              4,
+              0
+            ],
+            "end_position": [
+              4,
+              1
+            ],
+            "entered_cells": [
+              [
+                4,
+                1
+              ]
+            ],
+            "blocked_position": null,
+            "movement_raw_cost": 20,
+            "fuel_delta": 0,
+            "fuel_before": 0,
+            "fuel_after": 0,
+            "observation_updates": [
+              [
+                4,
+                1
+              ]
+            ],
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "OBSERVATION_UPDATED",
+          "payload": {
+            "center": [
+              4,
+              1
+            ],
+            "newly_discovered_count": 9,
+            "total_discovered_count": 9
+          }
+        }
+      ]
+    },
+    "render": "?????????\n?????????\n?????????\n?????????\n?????????\n?????????\n???*o.???\n???.@.???\n???vvv???",
+    "summary": {
+      "fixture_id": "nebula_observation_3x3_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 1,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        1
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "MOVE_ACCEPTED",
+        "OBSERVATION_UPDATED"
+      ],
+      "event_count": 2,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 9,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "resource_cache_single_9x9": {
+    "fixture_id": "resource_cache_single_9x9",
+    "final_state": {
+      "srs_turn": 1,
+      "fuel": 5,
+      "max_fuel": 9,
+      "player_position": [
+        2,
+        6
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [
+        "resource-cache-1"
+      ],
+      "activated_object_ids": [],
+      "discovered_count": 4,
+      "event_count": 2,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 1,
+          "event_type": "INTERACT_ACCEPTED",
+          "payload": {
+            "command_type": "INTERACT",
+            "object_id": "resource-cache-1",
+            "object_type": "RESOURCE_CACHE",
+            "interaction_range": "SAME_CELL",
+            "effect": "REFUEL_PARTIAL",
+            "position": [
+              2,
+              6
+            ],
+            "fuel_before": 2,
+            "fuel_after": 5,
+            "fuel_delta": 3,
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "OBJECT_CONSUMED",
+          "payload": {
+            "object_id": "resource-cache-1",
+            "object_type": "RESOURCE_CACHE",
+            "fuel_restore": 3,
+            "fuel_before": 2,
+            "fuel_after": 5,
+            "fuel_delta": 3,
+            "consumed": true
+          }
+        }
+      ]
+    },
+    "render": "?????????\n?????????\n?.@.?????\n??.??????\n?????????\n?????????\n?????????\n?????????\n?????????",
+    "summary": {
+      "fixture_id": "resource_cache_single_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 1,
+      "fuel": 5,
+      "max_fuel": 9,
+      "player_position": [
+        2,
+        6
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "INTERACT_ACCEPTED",
+        "OBJECT_CONSUMED"
+      ],
+      "event_count": 2,
+      "consumed_object_ids": [
+        "resource-cache-1"
+      ],
+      "activated_object_ids": [],
+      "discovered_count": 4,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "revisit_resource_consumed_9x9": {
+    "fixture_id": "revisit_resource_consumed_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 2,
+      "max_fuel": 9,
+      "player_position": [
+        2,
+        6
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [
+        "resource-cache-1"
+      ],
+      "activated_object_ids": [],
+      "discovered_count": 4,
+      "event_count": 1,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "INTERACT_REJECTED",
+          "payload": {
+            "command_type": "INTERACT",
+            "object_id": "resource-cache-1",
+            "object_type": "RESOURCE_CACHE",
+            "interaction_range": null,
+            "effect": null,
+            "position": [
+              2,
+              6
+            ],
+            "fuel_before": 2,
+            "fuel_after": 2,
+            "fuel_delta": 0,
+            "outcome": "REJECTED_ALREADY_CONSUMED"
+          }
+        }
+      ]
+    },
+    "render": "?????????\n?????????\n?.@.?????\n??.??????\n?????????\n?????????\n?????????\n?????????\n?????????",
+    "summary": {
+      "fixture_id": "revisit_resource_consumed_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 2,
+      "max_fuel": 9,
+      "player_position": [
+        2,
+        6
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "INTERACT_REJECTED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [
+        "resource-cache-1"
+      ],
+      "activated_object_ids": [],
+      "discovered_count": 4,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "REJECTED_ALREADY_CONSUMED",
+      "render_line_count": 9
+    }
+  },
+  "rift_blocked_n_9x9": {
+    "fixture_id": "rift_blocked_n_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        0
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "WARP_EXIT_REJECTED",
+          "payload": {
+            "command_type": "WARP_EXIT",
+            "exit_direction": "N",
+            "start_position": [
+              4,
+              0
+            ],
+            "warp_position": [
+              4,
+              0
+            ],
+            "sector_id": "rift-4001",
+            "generated_map_id": "rift-4001:4001",
+            "allowed_exit_edges": [
+              "E",
+              "S",
+              "W"
+            ],
+            "board_edge_directions": [],
+            "rift_blocked_edges": [
+              "N"
+            ],
+            "outcome": "REJECTED_BLOCKED_EDGE"
+          }
+        }
+      ]
+    },
+    "render": "#########\n<...o.$.>\n<.......>\n<.......>\n<.*.....>\n<..o....>\n<.......>\n<.......>\n+vvv@vvv+",
+    "summary": {
+      "fixture_id": "rift_blocked_n_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        0
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "WARP_EXIT_REJECTED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "REJECTED_BLOCKED_EDGE",
+      "render_line_count": 9
+    }
+  },
+  "salvage_placeholder_9x9": {
+    "fixture_id": "salvage_placeholder_9x9",
+    "final_state": {
+      "srs_turn": 1,
+      "fuel": 2,
+      "max_fuel": 9,
+      "player_position": [
+        7,
+        5
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 1,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [
+        "salvage-1"
+      ],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 2,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 1,
+          "event_type": "INTERACT_ACCEPTED",
+          "payload": {
+            "command_type": "INTERACT",
+            "object_id": "salvage-1",
+            "object_type": "SALVAGE",
+            "interaction_range": "SAME_CELL",
+            "effect": "DEFERRED_PLACEHOLDER",
+            "position": [
+              7,
+              5
+            ],
+            "fuel_before": 2,
+            "fuel_after": 2,
+            "fuel_delta": 0,
+            "outcome": "ACCEPTED",
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 6,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "salvage_before": 0,
+            "salvage_after": 1,
+            "reward_source": "MAP_PICKUP",
+            "salvage_value": 1,
+            "selected_salvage_choice": "STORE_ONLY",
+            "durability_before": 100,
+            "durability_after": 100,
+            "durability_delta": 0,
+            "energy_before": 6,
+            "energy_after": 6,
+            "energy_delta": 0,
+            "photon_torpedo_ammo_before": 6,
+            "photon_torpedo_ammo_after": 6,
+            "photon_torpedo_ammo_delta": 0
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "OBJECT_CONSUMED",
+          "payload": {
+            "object_id": "salvage-1",
+            "object_type": "SALVAGE",
+            "consumed": true,
+            "outcome": "ACCEPTED",
+            "reward_source": "MAP_PICKUP",
+            "salvage_value": 1,
+            "salvage_before": 0,
+            "salvage_after": 1,
+            "selected_salvage_choice": "STORE_ONLY",
+            "durability_before": 100,
+            "durability_after": 100,
+            "durability_delta": 0,
+            "energy_before": 6,
+            "energy_after": 6,
+            "energy_delta": 0,
+            "photon_torpedo_ammo_before": 6,
+            "photon_torpedo_ammo_after": 6,
+            "photon_torpedo_ammo_delta": 0
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<o.*....>\n<.......>\n<......@>\n<.......>\n<.......>\n<....o..>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "salvage_placeholder_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 1,
+      "fuel": 2,
+      "max_fuel": 9,
+      "player_position": [
+        7,
+        5
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 1,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "INTERACT_ACCEPTED",
+        "OBJECT_CONSUMED"
+      ],
+      "event_count": 2,
+      "consumed_object_ids": [
+        "salvage-1"
+      ],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "salvage_recover_energy_9x9": {
+    "fixture_id": "salvage_recover_energy_9x9",
+    "final_state": {
+      "srs_turn": 1,
+      "fuel": 2,
+      "max_fuel": 9,
+      "player_position": [
+        7,
+        5
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 1,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [
+        "salvage-1"
+      ],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 2,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 1,
+          "event_type": "INTERACT_ACCEPTED",
+          "payload": {
+            "command_type": "INTERACT",
+            "object_id": "salvage-1",
+            "object_type": "SALVAGE",
+            "interaction_range": "SAME_CELL",
+            "effect": "DEFERRED_PLACEHOLDER",
+            "position": [
+              7,
+              5
+            ],
+            "fuel_before": 2,
+            "fuel_after": 2,
+            "fuel_delta": 0,
+            "outcome": "ACCEPTED",
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 5,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 6,
+            "player_torpedo_ammo_after": 6,
+            "salvage_before": 0,
+            "salvage_after": 1,
+            "reward_source": "MAP_PICKUP",
+            "salvage_value": 1,
+            "selected_salvage_choice": "RECOVER_ENERGY",
+            "durability_before": 100,
+            "durability_after": 100,
+            "durability_delta": 0,
+            "energy_before": 5,
+            "energy_after": 6,
+            "energy_delta": 1,
+            "photon_torpedo_ammo_before": 6,
+            "photon_torpedo_ammo_after": 6,
+            "photon_torpedo_ammo_delta": 0
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "OBJECT_CONSUMED",
+          "payload": {
+            "object_id": "salvage-1",
+            "object_type": "SALVAGE",
+            "consumed": true,
+            "outcome": "ACCEPTED",
+            "reward_source": "MAP_PICKUP",
+            "salvage_value": 1,
+            "salvage_before": 0,
+            "salvage_after": 1,
+            "selected_salvage_choice": "RECOVER_ENERGY",
+            "durability_before": 100,
+            "durability_after": 100,
+            "durability_delta": 0,
+            "energy_before": 5,
+            "energy_after": 6,
+            "energy_delta": 1,
+            "photon_torpedo_ammo_before": 6,
+            "photon_torpedo_ammo_after": 6,
+            "photon_torpedo_ammo_delta": 0
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<o.*....>\n<.......>\n<......@>\n<.......>\n<.......>\n<....o..>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "salvage_recover_energy_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 1,
+      "fuel": 2,
+      "max_fuel": 9,
+      "player_position": [
+        7,
+        5
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 1,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "INTERACT_ACCEPTED",
+        "OBJECT_CONSUMED"
+      ],
+      "event_count": 2,
+      "consumed_object_ids": [
+        "salvage-1"
+      ],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "salvage_recover_photon_torpedo_ammo_9x9": {
+    "fixture_id": "salvage_recover_photon_torpedo_ammo_9x9",
+    "final_state": {
+      "srs_turn": 1,
+      "fuel": 2,
+      "max_fuel": 9,
+      "player_position": [
+        7,
+        5
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 1,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [
+        "salvage-1"
+      ],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 2,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 1,
+          "event_type": "INTERACT_ACCEPTED",
+          "payload": {
+            "command_type": "INTERACT",
+            "object_id": "salvage-1",
+            "object_type": "SALVAGE",
+            "interaction_range": "SAME_CELL",
+            "effect": "DEFERRED_PLACEHOLDER",
+            "position": [
+              7,
+              5
+            ],
+            "fuel_before": 2,
+            "fuel_after": 2,
+            "fuel_delta": 0,
+            "outcome": "ACCEPTED",
+            "player_durability_before": 100,
+            "player_durability_after": 100,
+            "player_energy_before": 6,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 5,
+            "player_torpedo_ammo_after": 6,
+            "salvage_before": 0,
+            "salvage_after": 1,
+            "reward_source": "MAP_PICKUP",
+            "salvage_value": 1,
+            "selected_salvage_choice": "RECOVER_PHOTON_TORPEDO_AMMO",
+            "durability_before": 100,
+            "durability_after": 100,
+            "durability_delta": 0,
+            "energy_before": 6,
+            "energy_after": 6,
+            "energy_delta": 0,
+            "photon_torpedo_ammo_before": 5,
+            "photon_torpedo_ammo_after": 6,
+            "photon_torpedo_ammo_delta": 1
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "OBJECT_CONSUMED",
+          "payload": {
+            "object_id": "salvage-1",
+            "object_type": "SALVAGE",
+            "consumed": true,
+            "outcome": "ACCEPTED",
+            "reward_source": "MAP_PICKUP",
+            "salvage_value": 1,
+            "salvage_before": 0,
+            "salvage_after": 1,
+            "selected_salvage_choice": "RECOVER_PHOTON_TORPEDO_AMMO",
+            "durability_before": 100,
+            "durability_after": 100,
+            "durability_delta": 0,
+            "energy_before": 6,
+            "energy_after": 6,
+            "energy_delta": 0,
+            "photon_torpedo_ammo_before": 5,
+            "photon_torpedo_ammo_after": 6,
+            "photon_torpedo_ammo_delta": 1
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<o.*....>\n<.......>\n<......@>\n<.......>\n<.......>\n<....o..>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "salvage_recover_photon_torpedo_ammo_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 1,
+      "fuel": 2,
+      "max_fuel": 9,
+      "player_position": [
+        7,
+        5
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 1,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "INTERACT_ACCEPTED",
+        "OBJECT_CONSUMED"
+      ],
+      "event_count": 2,
+      "consumed_object_ids": [
+        "salvage-1"
+      ],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "salvage_reject_recover_durability_9x9": {
+    "fixture_id": "salvage_reject_recover_durability_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 2,
+      "max_fuel": 9,
+      "player_position": [
+        7,
+        5
+      ],
+      "player_durability": 92,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "INTERACT_REJECTED",
+          "payload": {
+            "command_type": "INTERACT",
+            "object_id": "salvage-1",
+            "object_type": "SALVAGE",
+            "interaction_range": null,
+            "effect": null,
+            "position": [
+              7,
+              5
+            ],
+            "fuel_before": 2,
+            "fuel_after": 2,
+            "fuel_delta": 0,
+            "outcome": "REJECTED_UNSUPPORTED_SALVAGE_CHOICE"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<o.*....>\n<.......>\n<......@>\n<.......>\n<.......>\n<....o..>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "salvage_reject_recover_durability_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 2,
+      "max_fuel": 9,
+      "player_position": [
+        7,
+        5
+      ],
+      "player_durability": 92,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "INTERACT_REJECTED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "REJECTED_UNSUPPORTED_SALVAGE_CHOICE",
+      "render_line_count": 9
+    }
+  },
+  "shared_fuel_cost_9x9": {
+    "fixture_id": "shared_fuel_cost_9x9",
+    "final_state": {
+      "srs_turn": 1,
+      "fuel": 7,
+      "max_fuel": 9,
+      "player_position": [
+        4,
+        2
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 3,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 1,
+          "event_type": "MOVE_ACCEPTED",
+          "payload": {
+            "command_type": "MOVE_ROUTE",
+            "movement_rule": "MOVEMENT_POINTS",
+            "cost_mode": "SHARED_FUEL",
+            "start_position": [
+              4,
+              0
+            ],
+            "end_position": [
+              4,
+              2
+            ],
+            "entered_cells": [
+              [
+                4,
+                1
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "blocked_position": null,
+            "movement_raw_cost": 20,
+            "fuel_delta": -2,
+            "fuel_before": 9,
+            "fuel_after": 7,
+            "observation_updates": [
+              [
+                4,
+                1
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "OBSERVATION_UPDATED",
+          "payload": {
+            "center": [
+              4,
+              1
+            ],
+            "newly_discovered_count": 0,
+            "total_discovered_count": 81
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "OBSERVATION_UPDATED",
+          "payload": {
+            "center": [
+              4,
+              2
+            ],
+            "newly_discovered_count": 0,
+            "total_discovered_count": 81
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<o.*....>\n<.......>\n<......$>\n<.......>\n<.......>\n<...@o..>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "shared_fuel_cost_9x9",
+      "cost_mode": "SHARED_FUEL",
+      "srs_turn": 1,
+      "fuel": 7,
+      "max_fuel": 9,
+      "player_position": [
+        4,
+        2
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "MOVE_ACCEPTED",
+        "OBSERVATION_UPDATED",
+        "OBSERVATION_UPDATED"
+      ],
+      "event_count": 3,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "station_refuel_9x9": {
+    "fixture_id": "station_refuel_9x9",
+    "final_state": {
+      "srs_turn": 1,
+      "fuel": 9,
+      "max_fuel": 9,
+      "player_position": [
+        5,
+        2
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [
+        "station-1"
+      ],
+      "discovered_count": 81,
+      "event_count": 2,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 1,
+          "event_type": "INTERACT_ACCEPTED",
+          "payload": {
+            "command_type": "INTERACT",
+            "object_id": "station-1",
+            "object_type": "STATION",
+            "interaction_range": "ADJACENT",
+            "effect": "REFUEL_TO_MAX",
+            "position": [
+              5,
+              3
+            ],
+            "fuel_before": 2,
+            "fuel_after": 9,
+            "fuel_delta": 7,
+            "outcome": "ACCEPTED",
+            "player_durability_before": 91,
+            "player_durability_after": 100,
+            "player_energy_before": 2,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 1,
+            "player_torpedo_ammo_after": 6,
+            "salvage_before": 0,
+            "salvage_after": 0,
+            "available_upgrades": [],
+            "selected_upgrade": null,
+            "applied_upgrade": null,
+            "salvage_spent": 0
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "STATION_ACTIVATED",
+          "payload": {
+            "object_id": "station-1",
+            "object_type": "STATION",
+            "fuel_before": 2,
+            "fuel_after": 9,
+            "fuel_delta": 7,
+            "activated": true,
+            "reusable": true,
+            "player_durability_before": 91,
+            "player_durability_after": 100,
+            "player_energy_before": 2,
+            "player_energy_after": 6,
+            "player_torpedo_ammo_before": 1,
+            "player_torpedo_ammo_after": 6,
+            "salvage_before": 0,
+            "salvage_after": 0,
+            "available_upgrades": [],
+            "selected_upgrade": null,
+            "applied_upgrade": null,
+            "salvage_spent": 0
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<.......>\n<.......>\n<.....o.>\n<.......>\n<....S..>\n<....@..>\n<*.....o>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "station_refuel_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 1,
+      "fuel": 9,
+      "max_fuel": 9,
+      "player_position": [
+        5,
+        2
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "INTERACT_ACCEPTED",
+        "STATION_ACTIVATED"
+      ],
+      "event_count": 2,
+      "consumed_object_ids": [],
+      "activated_object_ids": [
+        "station-1"
+      ],
+      "discovered_count": 81,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "turn_only_cost_9x9": {
+    "fixture_id": "turn_only_cost_9x9",
+    "final_state": {
+      "srs_turn": 1,
+      "fuel": 9,
+      "max_fuel": 9,
+      "player_position": [
+        4,
+        2
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 3,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 1,
+          "event_type": "MOVE_ACCEPTED",
+          "payload": {
+            "command_type": "MOVE_ROUTE",
+            "movement_rule": "MOVEMENT_POINTS",
+            "cost_mode": "TURN_ONLY",
+            "start_position": [
+              4,
+              0
+            ],
+            "end_position": [
+              4,
+              2
+            ],
+            "entered_cells": [
+              [
+                4,
+                1
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "blocked_position": null,
+            "movement_raw_cost": 20,
+            "fuel_delta": 0,
+            "fuel_before": 9,
+            "fuel_after": 9,
+            "observation_updates": [
+              [
+                4,
+                1
+              ],
+              [
+                4,
+                2
+              ]
+            ],
+            "outcome": "ACCEPTED"
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "OBSERVATION_UPDATED",
+          "payload": {
+            "center": [
+              4,
+              1
+            ],
+            "newly_discovered_count": 0,
+            "total_discovered_count": 81
+          }
+        },
+        {
+          "srs_turn": 1,
+          "event_type": "OBSERVATION_UPDATED",
+          "payload": {
+            "center": [
+              4,
+              2
+            ],
+            "newly_discovered_count": 0,
+            "total_discovered_count": 81
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<o.*....>\n<.......>\n<......$>\n<.......>\n<.......>\n<...@o..>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "turn_only_cost_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 1,
+      "fuel": 9,
+      "max_fuel": 9,
+      "player_position": [
+        4,
+        2
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "MOVE_ACCEPTED",
+        "OBSERVATION_UPDATED",
+        "OBSERVATION_UPDATED"
+      ],
+      "event_count": 3,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  },
+  "warp_exit_rejected_no_flag_9x9": {
+    "fixture_id": "warp_exit_rejected_no_flag_9x9",
+    "final_state": {
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        7
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 0,
+          "event_type": "WARP_EXIT_REJECTED",
+          "payload": {
+            "command_type": "WARP_EXIT",
+            "exit_direction": "N",
+            "start_position": [
+              4,
+              7
+            ],
+            "warp_position": [
+              4,
+              7
+            ],
+            "sector_id": "normal-1001",
+            "generated_map_id": "normal-1001:1001",
+            "allowed_exit_edges": [
+              "N",
+              "E",
+              "S",
+              "W"
+            ],
+            "board_edge_directions": [],
+            "rift_blocked_edges": [],
+            "outcome": "REJECTED_NO_WARP_FLAG"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<o.*@...>\n<.......>\n<......$>\n<.......>\n<.......>\n<....o..>\n<.......>\n+vvvvvvv+",
+    "summary": {
+      "fixture_id": "warp_exit_rejected_no_flag_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 0,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        7
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "WARP_EXIT_REJECTED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "REJECTED_NO_WARP_FLAG",
+      "render_line_count": 9
+    }
+  },
+  "warp_exit_s_9x9": {
+    "fixture_id": "warp_exit_s_9x9",
+    "final_state": {
+      "srs_turn": 1,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        0
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "event_count": 1,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_energy": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {}
+    },
+    "log": {
+      "events": [
+        {
+          "srs_turn": 1,
+          "event_type": "WARP_EXIT_ACCEPTED",
+          "payload": {
+            "command_type": "WARP_EXIT",
+            "exit_direction": "S",
+            "start_position": [
+              4,
+              0
+            ],
+            "warp_position": [
+              4,
+              0
+            ],
+            "sector_id": "normal-1001",
+            "generated_map_id": "normal-1001:1001",
+            "allowed_exit_edges": [
+              "N",
+              "E",
+              "S",
+              "W"
+            ],
+            "board_edge_directions": [],
+            "rift_blocked_edges": [],
+            "outcome": "ACCEPTED"
+          }
+        }
+      ]
+    },
+    "render": "+^^^^^^^+\n<o.*....>\n<.......>\n<......$>\n<.......>\n<.......>\n<....o..>\n<.......>\n+vvv@vvv+",
+    "summary": {
+      "fixture_id": "warp_exit_s_9x9",
+      "cost_mode": "TURN_ONLY",
+      "srs_turn": 1,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_position": [
+        4,
+        0
+      ],
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_torpedo_ammo": 6,
+      "player_salvage": 0,
+      "player_energy_capacity": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_defense": 0,
+      "player_evasion": 0,
+      "event_types": [
+        "WARP_EXIT_ACCEPTED"
+      ],
+      "event_count": 1,
+      "consumed_object_ids": [],
+      "activated_object_ids": [],
+      "discovered_count": 81,
+      "combat_phase": null,
+      "combat_turn": null,
+      "enemy_presence": false,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_enemy_positions": {},
+      "combat_enemy_durabilities": {},
+      "combat_enemy_salvage_drops": {},
+      "enemy_actions": [],
+      "outcome": "ACCEPTED",
+      "render_line_count": 9
+    }
+  }
+}

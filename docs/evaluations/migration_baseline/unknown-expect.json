@@ -1,0 +1,130 @@
+{
+  "accepted": true,
+  "changed_expect_discovered_count": 999,
+  "fixture": "srs/fixtures/nebula_observation_3x3_9x9.json",
+  "result": {
+    "final_state": {
+      "activated_object_ids": [],
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {},
+      "combat_phase": null,
+      "combat_player_energy": null,
+      "combat_turn": null,
+      "consumed_object_ids": [],
+      "discovered_count": 9,
+      "enemy_presence": false,
+      "event_count": 2,
+      "fuel": 0,
+      "max_fuel": 0,
+      "player_defense": 0,
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_energy_capacity": 6,
+      "player_evasion": 0,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_position": [
+        4,
+        1
+      ],
+      "player_salvage": 0,
+      "player_torpedo_ammo": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "srs_turn": 1
+    },
+    "fixture_id": "nebula_observation_3x3_9x9",
+    "log": {
+      "events": [
+        {
+          "event_type": "MOVE_ACCEPTED",
+          "payload": {
+            "blocked_position": null,
+            "command_type": "MOVE_ROUTE",
+            "cost_mode": "TURN_ONLY",
+            "end_position": [
+              4,
+              1
+            ],
+            "entered_cells": [
+              [
+                4,
+                1
+              ]
+            ],
+            "fuel_after": 0,
+            "fuel_before": 0,
+            "fuel_delta": 0,
+            "movement_raw_cost": 20,
+            "movement_rule": "MOVEMENT_POINTS",
+            "observation_updates": [
+              [
+                4,
+                1
+              ]
+            ],
+            "outcome": "ACCEPTED",
+            "start_position": [
+              4,
+              0
+            ]
+          },
+          "srs_turn": 1
+        },
+        {
+          "event_type": "OBSERVATION_UPDATED",
+          "payload": {
+            "center": [
+              4,
+              1
+            ],
+            "newly_discovered_count": 9,
+            "total_discovered_count": 9
+          },
+          "srs_turn": 1
+        }
+      ]
+    },
+    "render": "?????????\n?????????\n?????????\n?????????\n?????????\n?????????\n???*o.???\n???.@.???\n???vvv???",
+    "summary": {
+      "activated_object_ids": [],
+      "combat_enemy_durabilities": {},
+      "combat_enemy_positions": {},
+      "combat_enemy_salvage_drops": {},
+      "combat_phase": null,
+      "combat_player_durability": null,
+      "combat_player_energy": null,
+      "combat_player_torpedo_ammo": null,
+      "combat_turn": null,
+      "consumed_object_ids": [],
+      "cost_mode": "TURN_ONLY",
+      "discovered_count": 9,
+      "enemy_actions": [],
+      "enemy_presence": false,
+      "event_count": 2,
+      "event_types": [
+        "MOVE_ACCEPTED",
+        "OBSERVATION_UPDATED"
+      ],
+      "fixture_id": "nebula_observation_3x3_9x9",
+      "fuel": 0,
+      "max_fuel": 0,
+      "outcome": "ACCEPTED",
+      "player_defense": 0,
+      "player_durability": 100,
+      "player_energy": 6,
+      "player_energy_capacity": 6,
+      "player_evasion": 0,
+      "player_phaser_power": 0,
+      "player_photon_torpedo_power": 0,
+      "player_position": [
+        4,
+        1
+      ],
+      "player_salvage": 0,
+      "player_torpedo_ammo": 6,
+      "player_torpedo_ammo_capacity": 6,
+      "render_line_count": 9,
+      "srs_turn": 1
+    }
+  }
+}

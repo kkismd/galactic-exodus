@@ -1,0 +1,690 @@
+{
+  "schema_version": 3,
+  "settings": {
+    "width": 8,
+    "height": 8,
+    "start_position": {
+      "x": 1,
+      "y": 1
+    },
+    "goal_position": {
+      "x": 8,
+      "y": 8
+    },
+    "rift_density": 0.1,
+    "initial_fuel": 16,
+    "max_fuel": 16,
+    "resource_count": 3,
+    "resource_supply": 5
+  },
+  "requested_seed": 42,
+  "effective_seed": 42,
+  "reroll_count": 0,
+  "initial_state": {
+    "actual_map": {
+      "cells": [
+        {
+          "position": {
+            "x": 1,
+            "y": 1
+          },
+          "symbol": "S"
+        },
+        {
+          "position": {
+            "x": 1,
+            "y": 2
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 1,
+            "y": 3
+          },
+          "symbol": "A"
+        },
+        {
+          "position": {
+            "x": 1,
+            "y": 4
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 1,
+            "y": 5
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 1,
+            "y": 6
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 1,
+            "y": 7
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 1,
+            "y": 8
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 2,
+            "y": 1
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 2,
+            "y": 2
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 2,
+            "y": 3
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 2,
+            "y": 4
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 2,
+            "y": 5
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 2,
+            "y": 6
+          },
+          "symbol": "@"
+        },
+        {
+          "position": {
+            "x": 2,
+            "y": 7
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 2,
+            "y": 8
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 3,
+            "y": 1
+          },
+          "symbol": "R"
+        },
+        {
+          "position": {
+            "x": 3,
+            "y": 2
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 3,
+            "y": 3
+          },
+          "symbol": "R"
+        },
+        {
+          "position": {
+            "x": 3,
+            "y": 4
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 3,
+            "y": 5
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 3,
+            "y": 6
+          },
+          "symbol": "A"
+        },
+        {
+          "position": {
+            "x": 3,
+            "y": 7
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 3,
+            "y": 8
+          },
+          "symbol": "@"
+        },
+        {
+          "position": {
+            "x": 4,
+            "y": 1
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 4,
+            "y": 2
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 4,
+            "y": 3
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 4,
+            "y": 4
+          },
+          "symbol": "B"
+        },
+        {
+          "position": {
+            "x": 4,
+            "y": 5
+          },
+          "symbol": "A"
+        },
+        {
+          "position": {
+            "x": 4,
+            "y": 6
+          },
+          "symbol": "A"
+        },
+        {
+          "position": {
+            "x": 4,
+            "y": 7
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 4,
+            "y": 8
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 5,
+            "y": 1
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 5,
+            "y": 2
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 5,
+            "y": 3
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 5,
+            "y": 4
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 5,
+            "y": 5
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 5,
+            "y": 6
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 5,
+            "y": 7
+          },
+          "symbol": "R"
+        },
+        {
+          "position": {
+            "x": 5,
+            "y": 8
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 6,
+            "y": 1
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 6,
+            "y": 2
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 6,
+            "y": 3
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 6,
+            "y": 4
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 6,
+            "y": 5
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 6,
+            "y": 6
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 6,
+            "y": 7
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 6,
+            "y": 8
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 7,
+            "y": 1
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 7,
+            "y": 2
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 7,
+            "y": 3
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 7,
+            "y": 4
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 7,
+            "y": 5
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 7,
+            "y": 6
+          },
+          "symbol": "A"
+        },
+        {
+          "position": {
+            "x": 7,
+            "y": 7
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 7,
+            "y": 8
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 8,
+            "y": 1
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 8,
+            "y": 2
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 8,
+            "y": 3
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 8,
+            "y": 4
+          },
+          "symbol": "@"
+        },
+        {
+          "position": {
+            "x": 8,
+            "y": 5
+          },
+          "symbol": "N"
+        },
+        {
+          "position": {
+            "x": 8,
+            "y": 6
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 8,
+            "y": 7
+          },
+          "symbol": "."
+        },
+        {
+          "position": {
+            "x": 8,
+            "y": 8
+          },
+          "symbol": "H"
+        }
+      ],
+      "rift_edges": [
+        {
+          "from": {
+            "x": 1,
+            "y": 3
+          },
+          "to": {
+            "x": 1,
+            "y": 4
+          }
+        },
+        {
+          "from": {
+            "x": 1,
+            "y": 7
+          },
+          "to": {
+            "x": 1,
+            "y": 8
+          }
+        },
+        {
+          "from": {
+            "x": 3,
+            "y": 1
+          },
+          "to": {
+            "x": 3,
+            "y": 2
+          }
+        },
+        {
+          "from": {
+            "x": 4,
+            "y": 1
+          },
+          "to": {
+            "x": 5,
+            "y": 1
+          }
+        },
+        {
+          "from": {
+            "x": 5,
+            "y": 1
+          },
+          "to": {
+            "x": 5,
+            "y": 2
+          }
+        },
+        {
+          "from": {
+            "x": 5,
+            "y": 2
+          },
+          "to": {
+            "x": 5,
+            "y": 3
+          }
+        },
+        {
+          "from": {
+            "x": 5,
+            "y": 3
+          },
+          "to": {
+            "x": 5,
+            "y": 4
+          }
+        },
+        {
+          "from": {
+            "x": 5,
+            "y": 4
+          },
+          "to": {
+            "x": 6,
+            "y": 4
+          }
+        },
+        {
+          "from": {
+            "x": 6,
+            "y": 3
+          },
+          "to": {
+            "x": 7,
+            "y": 3
+          }
+        },
+        {
+          "from": {
+            "x": 6,
+            "y": 4
+          },
+          "to": {
+            "x": 7,
+            "y": 4
+          }
+        },
+        {
+          "from": {
+            "x": 8,
+            "y": 3
+          },
+          "to": {
+            "x": 8,
+            "y": 4
+          }
+        }
+      ],
+      "base_position": {
+        "x": 4,
+        "y": 4
+      },
+      "resource_positions": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 7
+        }
+      ]
+    },
+    "known_cells": [
+      {
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "symbol": "S"
+      },
+      {
+        "position": {
+          "x": 1,
+          "y": 2
+        },
+        "symbol": "."
+      },
+      {
+        "position": {
+          "x": 2,
+          "y": 1
+        },
+        "symbol": "."
+      },
+      {
+        "position": {
+          "x": 2,
+          "y": 2
+        },
+        "symbol": "N"
+      },
+      {
+        "position": {
+          "x": 8,
+          "y": 8
+        },
+        "symbol": "H"
+      }
+    ],
+    "visited_cells": [
+      {
+        "x": 1,
+        "y": 1
+      }
+    ],
+    "known_routes": [],
+    "player_position": {
+      "x": 1,
+      "y": 1
+    },
+    "remaining_fuel": 16,
+    "max_fuel": 16,
+    "used_resource_positions": [],
+    "base_visit_count": 0,
+    "base_refuel_count": 0,
+    "resource_visit_count": 0,
+    "resource_refuel_count": 0,
+    "last_supply_source": null,
+    "turn_count": 0,
+    "game_status": "IN_PROGRESS",
+    "requested_seed": 42,
+    "effective_seed": 42,
+    "reroll_count": 0
+  },
+  "events": [],
+  "final_summary": {
+    "outcome": "ABORTED_NO_POLICY_ACTION",
+    "turn_count": 0,
+    "remaining_fuel": 16,
+    "max_fuel": 16,
+    "used_resource_positions": [],
+    "base_visit_count": 0,
+    "base_refuel_count": 0,
+    "resource_visit_count": 0,
+    "resource_refuel_count": 0,
+    "last_supply_source": null,
+    "rift_attempts": 0,
+    "invalid_or_rejected_actions": 0,
+    "path": [
+      {
+        "x": 1,
+        "y": 1
+      }
+    ]
+  },
+  "generation_error": null
+}

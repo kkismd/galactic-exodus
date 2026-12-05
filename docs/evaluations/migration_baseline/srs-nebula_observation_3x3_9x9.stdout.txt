@@ -1,0 +1,11 @@
+nebula_observation_3x3_9x9
+{"activated_object_ids": [], "combat_enemy_durabilities": {}, "combat_enemy_positions": {}, "combat_enemy_salvage_drops": {}, "combat_phase": null, "combat_player_durability": null, "combat_player_energy": null, "combat_player_torpedo_ammo": null, "combat_turn": null, "consumed_object_ids": [], "cost_mode": "TURN_ONLY", "discovered_count": 9, "enemy_actions": [], "enemy_presence": false, "event_count": 2, "event_types": ["MOVE_ACCEPTED", "OBSERVATION_UPDATED"], "fixture_id": "nebula_observation_3x3_9x9", "fuel": 0, "max_fuel": 0, "outcome": "ACCEPTED", "player_defense": 0, "player_durability": 100, "player_energy": 6, "player_energy_capacity": 6, "player_evasion": 0, "player_phaser_power": 0, "player_photon_torpedo_power": 0, "player_position": [4, 1], "player_salvage": 0, "player_torpedo_ammo": 6, "player_torpedo_ammo_capacity": 6, "render_line_count": 9, "srs_turn": 1}
+?????????
+?????????
+?????????
+?????????
+?????????
+?????????
+???*o.???
+???.@.???
+???vvv???

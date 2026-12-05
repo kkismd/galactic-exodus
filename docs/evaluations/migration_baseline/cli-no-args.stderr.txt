@@ -1,0 +1,7 @@
+usage: integrated_play.py [-h] [--seed SEED]
+
+Play the Galactic Exodus integrated command-response prototype.
+
+options:
+  -h, --help   show this help message and exit
+  --seed SEED  Requested seed.

@@ -29,6 +29,10 @@
    - 文書の役割: 手動根拠と自動根拠を decision issue へ渡す評価メモ
    - 主な関連issue: #1162, #1081, #1163
 
+## 移行 baseline
+
+- [`migration_baseline/README.md`](migration_baseline/README.md): #74 の基準 SHA、テスト、fixture、CLI の比較証拠。
+
 ## Reproduction policy
 
 - Markdown は評価レポート本体である。
