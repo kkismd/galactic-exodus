@@ -41,7 +41,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 class SrsEncounterTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.contracts = load_default_contracts(REPO_ROOT)
+        cls.contracts = load_default_contracts()
 
     def test_group_costs_and_budget_ranges_use_issue_1201_fixed_values(self) -> None:
         self.assertEqual(enemy_group_cost(SrsEnemyTier.TIER1), 1)

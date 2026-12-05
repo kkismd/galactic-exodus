@@ -53,7 +53,7 @@ def candidate_summary(state) -> dict[str, int]:
 class SrsEncounterBalanceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.contracts = load_default_contracts(REPO_ROOT)
+        cls.contracts = load_default_contracts()
 
     def test_all_floor_center_player_candidate_distribution_after_warp_flag_expansion(self) -> None:
         state = replace(make_state(), player_position=Position(4, 4))

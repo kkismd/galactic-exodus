@@ -32,7 +32,7 @@ def make_state(
     blocked_edges: frozenset[Direction] = frozenset(),
     player_position: Position | None = None,
 ) -> SrsGameState:
-    contracts = load_default_contracts(REPO_ROOT)
+    contracts = load_default_contracts()
     descriptor = SectorDescriptor(
         sector_id=f"{sector_type.value.lower()}-{sector_seed}",
         sector_type=sector_type,
@@ -74,7 +74,7 @@ def replace_cell(
 class SrsEngineWarpTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.contracts = load_default_contracts(REPO_ROOT)
+        cls.contracts = load_default_contracts()
 
     def test_warp_exit_requires_exit_direction(self) -> None:
         with self.assertRaisesRegex(ValueError, "WARP_EXIT requires an exit_direction"):

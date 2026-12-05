@@ -27,7 +27,6 @@ from galactic_exodus.srs.model import (
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-SRS_DIR = REPO_ROOT / "srs"
 FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures" / "srs"
 
 
@@ -96,7 +95,7 @@ def _edge_positions(state: SrsGameState, direction: Direction) -> list[Position]
 class SrsGenerateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.contracts = load_default_contracts(REPO_ROOT)
+        cls.contracts = load_default_contracts()
 
     def test_spawn_and_board_edge_are_independent_of_exit_permission(self) -> None:
         descriptor = SectorDescriptor(

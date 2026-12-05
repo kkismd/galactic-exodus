@@ -42,7 +42,7 @@ def make_state(
     entry_edge: Direction = Direction.S,
     blocked_edges: frozenset[Direction] = frozenset(),
 ) -> SrsGameState:
-    contracts = load_default_contracts(REPO_ROOT)
+    contracts = load_default_contracts()
     descriptor = SectorDescriptor(
         sector_id=f"{sector_type.value.lower()}-{sector_seed}",
         sector_type=sector_type,
@@ -89,7 +89,7 @@ def replace_cell_terrain(
 class SrsObservationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.contracts = load_default_contracts(REPO_ROOT)
+        cls.contracts = load_default_contracts()
 
     def test_observation_size_for_floor_is_5(self) -> None:
         self.assertEqual(

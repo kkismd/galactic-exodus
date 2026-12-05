@@ -29,7 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 class SrsEngineInteractionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.contracts = load_default_contracts(REPO_ROOT)
+        cls.contracts = load_default_contracts()
 
     def test_resource_cache_refuels_and_consumes(self) -> None:
         state = place_object(make_state(fuel=2, max_fuel=9), Position(4, 0), SrsObjectType.RESOURCE_CACHE, "resource-cache-1")

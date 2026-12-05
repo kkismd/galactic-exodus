@@ -65,7 +65,7 @@ REQUIRED_FIXTURES = {
 class SrsFixtureTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.contracts = load_default_contracts(REPO_ROOT)
+        cls.contracts = load_default_contracts()
 
     def test_all_fixture_json_loads(self) -> None:
         for path in sorted(FIXTURES_DIR.glob("*.json")):

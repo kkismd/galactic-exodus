@@ -48,7 +48,7 @@ from tests.support.srs_state import make_state, replace_cell_terrain, place_obje
 class SrsEngineMovementTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.contracts = load_default_contracts(REPO_ROOT)
+        cls.contracts = load_default_contracts()
 
     def test_step_position_moves_north_by_increasing_y(self) -> None:
         self.assertEqual(_step_position(Position(4, 0), Direction.N), Position(4, 1))

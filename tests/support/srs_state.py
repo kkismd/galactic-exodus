@@ -18,7 +18,7 @@ def make_state(
     fuel: int = 0,
     max_fuel: int = 0,
 ) -> SrsGameState:
-    contracts = load_default_contracts(REPO_ROOT)
+    contracts = load_default_contracts()
     descriptor = SectorDescriptor(
         sector_id=f"{sector_type.value.lower()}-{sector_seed}",
         sector_type=sector_type,

@@ -37,7 +37,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 class SrsEngineCombatTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.contracts = load_default_contracts(REPO_ROOT)
+        cls.contracts = load_default_contracts()
 
     def test_combat_step_moves_to_attack_phase_when_target_available(self) -> None:
         state = make_state()

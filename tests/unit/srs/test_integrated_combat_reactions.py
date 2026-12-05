@@ -15,7 +15,7 @@ from tests.support.srs_combat import combat_state, enemy
 class IntegratedCombatReactionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.contracts = load_default_contracts(Path(__file__).resolve().parents[3])
+        cls.contracts = load_default_contracts()
 
     def apply(self, state, command):
         return apply_integrated_combat_command(state, command, contracts=self.contracts)
