@@ -1,0 +1,106 @@
+# 完成版アーキテクチャ移行計画（レビュー案）
+
+調査基準: main `811bf95b1134dec0c4f4801a00c4f6baad4a90d6`、[#72](https://github.com/kkismd/galactic-exodus/issues/72)、[#73](https://github.com/kkismd/galactic-exodus/issues/73)。本書は移行作業の指示ではなく、設計レビュー用の提案である。ゲーム仕様の正本は [docs/specs/](../specs/README.md)。[設計](architecture.md)・[台帳](migration_inventory.md)と共にレビューし、差異・未決事項を解消して承認し main に反映するまで子実装 issue は着手保留とする。#74 の正式 baseline は本調査の実行記録と別に固定する。
+
+## 今回の参考実行結果
+
+- Python 3.12.3、`python -m unittest discover tests`: 732件成功。同じ discovery のテストIDは732件・重複0件。
+- `python replay_phase1_reference.py --fixtures fixtures/phase1_reference.json`: 終了0、12件。正式baselineではない。
+- `python -m srs.run_fixture` を `phase2_reference.json` 以外の41件に各々実行: 37件終了0、4件は `fixture_id` 不在で拒否。4件は `test_generate.py` 用の生成fixtureでありrunner形式ではない。`phase2_reference.json` も別形式。標準suiteでそれらの関連テストは成功したが、同じrunnerで全42件を再生したとは扱わない。
+- 仕様と現状の差: セクター再訪の保存・復元などは仕様にあるが現行統合実装で未完了。移行で先取りせず対応issueで扱う。仕様索引には旧 `experiments/galactic_exodus/` パス表記が残るため現行の `docs/specs/` と区別する。
+- 追跡176ファイルを機械列挙。個別責務・実呼出・仕様根拠・テスト保証の人手確認は未完了であり、[台帳](migration_inventory.md) の候補は承認や削除根拠ではない。
+
+## 移行期間限定の Git 運用提案
+
+次は **ユーザー承認と文書 PR の main merge 後に限って有効**。それまでは現行 AGENTS.md の main 基点が適用される。#73 文書 PR 自体は main 向けとし、この例外を先行適用しない。
+
+1. #74 で設計承認後の最新 main SHA を取得し、環境と比較資料を固定する。その SHA を起点に `codex/72-src-migration` を作る。保存した SHA と基準結果を #72 に記録する。移行専用 branch は最終統合後も明示指示なく削除しない。
+2. #75–#80 は各前提の merge 後、移行 branch の最新 head から `codex/<issue>-<short-name>` を分岐し、PR は `base=codex/72-src-migration`, `head=codex/<issue>-<short-name>` とする。各 PR は対応 issue と採用済み仕様・実 base SHA・対象外・テストを記載し、段階別ゲートと着手前レビューを記録する。親 branch を直接 commit せず、各 PR merge はその都度ユーザーの明示指示を必要とする。各 issue の close も同様に無断で行わない。
+3. #81 で `base=main`, `head=codex/72-src-migration` の最終 PR を作成し、移行全体の差分と baseline をレビューする。子 PR の merge は main への反映を意味しない。最終 merge も明示指示まで行わない。#81 の主 PR は `Closes #81` を含めるか、issue の完了条件とユーザー指示を照合して決定する。自動 close を意図しない子 PR は参照形式を使う。
+4. 移行中は競合するゲーム実装を停止し、設計・調査は並行可能。#69/#71 と共有文書を変更する場合は直列化する。main に緊急変更が入ったら内容・影響・baseline 更新要否を評価し、必要な取り込みを通常の merge commit で移行 branch 上に提案・検証する。履歴改変や force push はしない。base と head を取り直して差分確認する。
+5. 問題のある子 PR は merge 前なら修正して再検証、merge 後なら移行 branch に revert PR を作る。基準 SHA と旧コードは Git 履歴および移行中 `obsolete/` に残す。最終 main merge 後にロールバックが必要なら影響と復元対象を示す revert PR を用い、無断で実施しない。
+
+`obsolete/` は #75 の退避元 SHA と対応台帳を固定し、一時的な参照元としてのみ使う。現役コードの import、`sys.path` 追加や実行時依存を禁止する。旧テストの発見から消えたことを移植完了としない。現行 `replay_phase1_reference.py` と `test_phase1_reference_fixtures.py` は `archive/evaluation/phase1_lrs/validate_phase1_spec.py` に直接依存するため、#76 で現行 fixture 契約の検証を独立化し、12 件と schema 負例の同等性を確認する。#80 ではこの依存の解消を含め、対象ごとの保証・データ・利用者を照合し、旧評価 19 Python ファイルおよび obsolete の逆依存がゼロ、必要な履歴リンクが固定 SHA で残り、#65/#70 の判断と全回帰が確認できるまで削除しない。削除は #80 のレビュー対象に含める。
+
+## 段階と比較ゲート
+
+| 順序 | 担当 | 開始条件 | 終了ゲート |
+|---|---|---|---|
+| 0 | #73 | 調査可能 | 設計・台帳・運用をレビューし、重要判断を承認、文書 PR を main に merge |
+| 1 | #74 | 0 | 環境・SHA・テスト件数/結果・fixture・代表 seed・ログ・CLI を記録し、既知差分の扱いを承認 |
+| 2 | #75 | 1 | 分岐・退避の再現可能性、package と discovery の骨格、未移植一覧 |
+| 3 | #76 → #77 → #78 → #79 | 直前の PR merge と再レビュー | 対象と対応テストの同時移植、契約別差分比較、未移植保証の台帳更新 |
+| 4 | #80 | #79 merge、#65/#70 の調査・選別確定 | 全体回帰・配布・依存監査・obsolete 削除の条件を満たす |
+| 5 | #81 | #80 merge | 最終 PR の main merge、main で再検証、既存 issue ごとの契約更新・着手前再レビュー |
+
+各 PR で `git diff --check`、ステージ済みなら `git diff --cached --check`、取得済み実 base に対する `git diff --check <base>...HEAD` を実行する。#81 は最新 `origin/main...HEAD` で確認する。部分移行時は新構造で移植済み領域の単体・回帰テストと対応 fixture を実行し、未移植の件数・保証・実行不能理由を PR に列挙する。旧 suite は参照用に固定 SHA から独立環境で実行し、新 suite の代替や両方を加算した完了件数としない。#79 以降は `python -m unittest discover tests` を全現役テストの重複なし収集で実行する。前段の失敗や欠落を成功扱いせず、対象 issue へ追跡する。
+
+正式 baseline には Python/OS・依存・コマンド・exit code・収集テスト ID と件数・結果・出力および生成物の hash を記録する。たとえば現行ルートで以下を用いる。統合 CLI は標準入力と終了方法を固定した transcript も採る。
+
+```bash
+python -m unittest discover tests
+python integrated_play.py --seed 42
+python replay_phase1_reference.py --fixtures fixtures/phase1_reference.json
+python -m srs.run_fixture srs/fixtures/resource_cache_single_9x9.json
+```
+
+上記 SRS の 1 件だけを全 fixture の比較としない。#74 で対象一覧を固定し各 fixture を個別実行・期待結果と照合する。LRS は 12 件と schema v1、GameLog schema v3 の正常・負例を比較する。SRS は契約 JSON 4 ファイルの内容、seed、RNG 消費順、fixture 成功/失敗、状態・イベントを比較する。実行結果と正本との不一致は別 issue に残し、移行中にゲームルールを決め直さない。
+
+## #74–#81 本文への具体化案
+
+次の内容は現行 issue への反映候補であり、まだ実装許可ではない。各 issue は前提 PR merge 後に実際の API と台帳を再照合し、確認 main / 実 base SHA・残る前提・着手可否を本文に記録する。共通対象外は仕様値変更、未実装機能、他段階の先取り、無断 merge/close。詳細 API の名前・所有・失敗保証は承認済み設計を参照し、齟齬があれば再設計する。
+
+### #74 baseline 固定（#73 merge 後）
+
+- 対象: `engine.py`, `simulate.py`, `integrated_play.py`, `srs/` の実行結果、全現行 test ID、LRS/SRS fixture、実行時 4 JSON、表示 snapshot、seed と環境。公式値と不整合を識別して別 issue に記録する。
+- API/回帰点: `engine.create_game`, `apply_command`, `run_commands`、SRS fixture runner と統合 CLI の現行動作・失敗状態・イベント payload。生成失敗や invalid command を含め、stdout/stderr と終了コードも固定。
+- 受け入れ/検証: 上記 baseline コマンド、全 SRS fixture と schema 負例、代表操作 transcript、再現手順と結果をレビュー可能に保存し承認。未取得があれば #75 に進まない。対象外はコード移植や #73 調査結果を正式 baseline と見なすこと。
+
+### #75 構造と退避（#74 完了後）
+
+- 対象: 承認済み `src/galactic_exodus/`、package 設定、tests/unit・integration・regression・fixtures・support の発見方式、専用 branch 上の旧コード・テスト退避と対応表。ゲーム実装は移植しない。
+- API/回帰点: package discovery と入口は構造の検証のみ。未実装操作が成功したと見せない。現役から `obsolete/` への import、working directory や `sys.path` の書き換えに依存する暫定稼働は禁止。
+- 受け入れ/検証: 固定 SHA から退避差分を照合し復元可能、追跡ファイル全件の所属を台帳と照合、発見可能な新テストの ID と未移植 ID を別記し重複ゼロを確認。部分構造を main に単独 merge しない。
+
+### #76 LRS（#75 merge 後、#66/#68 の実装先）
+
+- 対象: `engine.py` の LRS 状態・コマンド・ログ、`simulate.py` の現役型・生成・経路・入力検証、`replay_phase1_reference.py` と現行 fixture validator。対応テストと 12 fixture を同時移植。旧分析 CLI/旧 evaluator を移さない。
+- API/回帰点: `create_game`、`apply_command`、`run_commands` 相当の引数・返値・失敗時状態、実マップと既知情報、seed・RIFT・生成再試行、GameLog v3、reference schema v1。旧 validator の決定 CSV/旧仕様文書検証は移植しない。
+- 受け入れ/検証: baseline の生成・経路・コマンド・イベント・12 fixture と schema 負例が一致。archive validator の現役依存を切り離し、#65 の旧評価 assertion は保証ごとに移管または根拠付き除外。差分の件数と証拠を PR に示す。
+
+### #77 SRS（#76 merge 後）
+
+- 対象: `srs/model.py`, `engine.py`, `contracts.py`, `generate.py`, `encounter.py`, `log.py` の現役責務と対応テスト、4 JSON。描画は #79、統合連携の所有は #78。fixture runner は最低限の回帰手段を保持して #79 で入口を整備する。
+- API/回帰点: 既存モデル・コマンド・観測・移動・生成・戦闘・遭遇・イベントの入力/出力と失敗状態、legacy 単体戦闘と統合戦闘の違い。LRS への直接依存禁止。JSON は値を変えず package resource として取得。
+- 受け入れ/検証: fixture・seed と RNG 順、戦闘 phase、占有、可視性、境界値・invalid input の状態、イベント payload を baseline と比較。#65 の validator は runtime が消費する項目の正負例を正式テストへ移管し、旧 profile の値を仕様と扱わない。wheel から JSON を読めることも検証する。
+
+### #78 game 統合（#77 merge 後）
+
+- 対象: `integrated_play.py` のゲーム状態・コマンド・LRS/SRS 遷移、共有状態と統合戦闘呼び出しの責務。文字列生成と入出力は #79。#15/#19/#30/#35 の未実装仕様は対象外。
+- API/回帰点: 統合状態と command 実行の公開契約・所有者・失敗時状態、既知情報と実マップの境界、RNG とイベント順、SRS への入退場と共有値の同期。CLI から LRS 状態を直接変更しない形に移し、表示内容は保持する。
+- 受け入れ/検証: 統合操作・遷移の正常/異常・再訪・seed・イベントを baseline と比較。CLI 非依存のテストで所有と状態保証を検証、未実装機能を増やさない。
+
+### #79 CLI・ツール（#78 merge 後）
+
+- 対象: `integrated_play.py` の parser・I/O、`display.py`, `hud.py`, `event_format.py`, `srs/render.py`, `srs/event_format.py`、現役 fixture runner・manual evaluation・snapshot 補助と tests/support。#7/#8 の未実装機能は対象外。
+- API/回帰点: コマンド構文、stdout/stderr、終了コード、割り込み、表示と snapshot、fixture の path・schema。エンジンは CLI に依存しない。旧 script/import の互換・廃止は承認した設計の範囲で実施する。
+- 受け入れ/検証: baseline transcript、表示 snapshot、エラー・終了・fixture runner と支援ツールを比較。editable install 後に `python -m galactic_exodus --seed 42` と `galactic-exodus --seed 42`、標準 unittest discovery で全現役 test ID が重複なく発見されることを確認。
+
+### #80 全体回帰・削除（#79 merge、#65/#70 の選別確定後）
+
+- 対象: #67 の obsolete と旧評価 Python 19 件削除、現役 import・subprocess・動的ロード・文書リンクの逆依存、履歴の固定 SHA 参照、README/AGENTS の実パス同期、配布物。4 runtime JSON と fixture は保護する。
+- API/回帰点: 正式 baseline との状態・RNG・イベント・CLI・schema、インストール後 resource 読み込み、旧評価の各 assertion の維持/除外根拠。評価結果は #70 が根拠と利用先を確認するまで削除しない。
+- 受け入れ/検証: 全 suite・全対象 fixture・代表 seed・CLI の比較、旧依存ゼロ、リンク検査、wheel を別環境・別 cwd に install して入口と 4 JSON を検証。旧テストの消失だけで保証維持としない。削除前後の内容・件数差と未解決事項を PR に記録。
+
+### #81 最終統合・再開（#80 merge 後）
+
+- 対象: 最終 PR の実 base/head・全差分と main 変更の確認、baseline・全検証・残課題・rollback を提示。main merge は明示指示後。merge 後の main を再検証する。
+- API/回帰点: 全公開契約・旧入口方針・データ・テスト発見と台帳の整合。#7/#8/#15/#19/#22/#23/#27/#30/#32/#35/#36/#40、実測 #41 の旧着手許可は移行後に持ち越さない。
+- 受け入れ/検証: main で全 suite・fixture・入口・配布物・差分を再検証し、各既存 issue を新パスと実 API・依存に基づいて再具体化し着手前レビュー。個別に着手可能となるまで通常開発を再開しない。設計調査のみの #3/#26/#37 は #72 に従って並行可能。
+
+## 判断・保留事項
+
+- 子 PR の merge と最終 merge は各時点の明示指示が必要。ユーザーによる今回の文書 PR 作成指示は移行 PR の merge 許可ではない。
+- #65 の assertion 単位の選別、#70 の各データの保存要否と逆依存、正本との矛盾は完了証拠が揃うまで #80 の削除ブロッカー。#69/#71 の文書変更は別責務として直列化する。
+- #74 の baseline は設計採用後の最新 main を対象とする。main が当初 SHA から変わった場合、差分・対象・基準を更新し再レビューする。
+- `events/`・共有船体・永続化境界、公開 API、旧入口の廃止範囲、配布設定の最終決定は設計レビューで行う。未承認案を実装指示に昇格させない。
