@@ -2,7 +2,7 @@
 
 対象: main `811bf95b1134dec0c4f4801a00c4f6baad4a90d6`。#73 / #65–#70 のレビュー用。ゲーム仕様は `docs/specs/`、動作事実はコード・テストを優先する。この台帳はレビュー対象であり、#74の正式baseline・削除の承認を意味しない。
 
-追跡176件・Python 77件。AST原表（171型、1600関数/メソッド、752 test_メソッド、2256 assertion）は [補助資料](migration_inventory_raw.md)。静的同名検索には偽陽性・見逃しがある。以下の分類は移行・削除のレビュー候補であり、**全 assertion と動的参照の意味検証はまだ終わっていない**。未判定は保持する。
+追跡176件・Python 77件。AST原表（171型、1600関数/メソッド、752 test_メソッド、2256 assertion）は [補助資料](migration_inventory_raw.md)。#65 の最終的な設計分類と移管先は [LRS選別](migration_lrs_coverage.md)、[SRS評価選別](migration_srs_evaluation_coverage.md)、[SRS validator選別](migration_srs_validator_coverage.md) を参照。静的参照は動的・外部利用の網羅証明ではなく、未判定資産は保持する。分類・予定テストは設計であり、移管・比較の実行結果ではない。
 
 ## ファイル全件
 
@@ -259,17 +259,17 @@
 | `AnalysisAndOutputTests` 436–538（4 `test_format_output_*`）、`CliDefaultsTests` 753–763 | `format_output`・旧分析CLIのパラメータ表示と旧推奨値。#68 の旧分析除外に従い履歴へ。製品CLIのseed・引数の現役保証は `test_integrated_play.IntegratedPlayCliTests.test_script_entrypoint_starts_with_seed_42` 等を #74 baseline で照合して #79 に移す。旧表示を製品CLIに追加しない。 |
 | `FuelAnalysisTests` 564–737 全14ケース | `analyze_fuel` の経路候補・最小補給計算を現役へ移さず履歴。現行ゲームの別契約であるゼロ燃料到着・補給・LOST_FUEL は `test_engine.ApplyCommandTests.test_arriving_at_home_with_zero_fuel_is_a_win`、`test_resource_supply_can_apply_after_arriving_with_zero_fuel`、`test_actual_map_controls_lost_fuel_detection`、正本 `lrs_gameplay.md` §10–12 を #76 で維持。分析の出力全体がこれらと等価とは主張しない。 |
 | `ReadmeCommandTests.test_readme_standard_metrics_command_runs` 824、`test_readme_standard_fuel_metrics_command_runs` 840 | #65 が明示する旧評価CLI 2件。終了コード・旧stdout・出力ファイルは履歴保証として #76–#80 で除外し、現行回帰を失わないことを別途確認。 |
-| `ReadmeCommandTests.test_readme_standard_simulate_command_runs` 803 | **未決・着手前ブロッカー**。#65 は通常simulate CLI確認の維持を要求し、#68 は旧分析CLIの移植除外を要求する。A: 旧simulate CLIも移し旧出力を保護、B: 旧CLIは除外して新CLI起動/引数の保証に限定して代替、の選択肢がある。推奨はB（#72の旧分析除外・重複CLI回避に沿う）が旧 `MAP ID` 等の出力保証を放棄するため、#65/#68 の契約調整と承認前に確定しない。承認・代替テスト実行まで元ケースを未移管として保持する。 |
+| `ReadmeCommandTests.test_readme_standard_simulate_command_runs` 803 | #65/#68/#73の承認済み判断B: 旧分析CLIと `MAP ID`・分析値・verdict等の出力は固定SHAの履歴とし、完成版へ移さない。#76で生成・経路・入力検証等を保持、#79で製品CLIの起動・引数・終了を新入口のテストへ移管する。新CLIの検証は旧分析出力との同一性を意味しない。#74 baselineとの比較・後続PRでの実行を条件に旧ケースを除外する。 |
 
 ## #65 削除・変更テストの assertion 台帳
 
-分類記号: **E** 旧 evaluator/出力の検査（現行仕様ではない。現行保証に必要な副作用がないことを照合してから削除候補）、**F** fixtureの読み込み・schema・replay 保証（#76/#77へ対応テスト移管）、**C** runtime loaderまたは現行ゲームの振る舞いに関係する可能性（正本と現行消費箇所を確認し肯定・否定テストへ移管）、**H** 旧文書/CSV/validator CLI自身の契約（歴史的出力として削除候補）、**U** 未分類（削除不可）。記号は下表での一次仕分けであり、テストの削除許可ではない。旧 validator の schemaそのものと現役 runtime API の拒否契約は異なる。原表には assertion の正確な式と全箇所がある。
+以下は調査時の一次仕分け記録。**E** 旧 evaluator/出力、**F** fixture、**C** runtime/ゲーム関連候補、**H** 旧文書/CSV/validator、**U** 当時の未判定を表す。現在の設計分類・具体的な移管先は冒頭の3資料を優先し、旧記号を未解決の最終判断と扱わない。実際の移管・削除を承認するものではない。旧 validator schema と現役 runtime API の拒否契約は異なる。原表には assertion の正確な式と全箇所がある。
 
 - `test_validate_phase1_spec.py` の重複fixture名・RIFT順序はfixture validatorの負例（F）、decision CSV は旧評価（H）。`validate_all` の無例外成功は両者に跨るため U。`test_phase1_reference_fixtures.py` は保護し、#66/#76で現役部分を独立化。
 - `srs/test_validate_phase2_results.py` のfixture不在、未知field、discovered count、燃料差は #77 の fixture replay/regression に必要な保証を個別対応させる（F）。19件という歴史 reference の case_count や archive CLI の文言は H として扱い、比較対象の存在自体は維持要否を再確認。
 - generation/movement validator の assertRaises は、旧 validator が特定の旧 JSON 変更を拒否することを示す。現行 loader は4 JSON全体を検査しない。現行 `load_srs_generation` が直接検証するのは `generation_schema_version`, `map_sizes`、movement は schema、directions、baseline、cost_units、observation 等。rawに保持して後続生成処理が使う項目も追跡する。既存 `srs/test_contracts.py` の適合例・legacy拒否・不正JSON等は保護。C を旧 validator のメッセージのまま移さない。
 - 特に `test_salvage_effect_not_deferred_is_rejected` は旧 SALVAGE placeholder の制約であり、現行 `docs/specs/srs_objects.md` の回収機能と異なるため旧拒否を移植しない。ゲーム側の現行回収は `srs/test_engine_interaction.py`・fixture で保護する。
-- `test_simulate.py` の生成/経路テストは維持する。通常simulate CLI確認と #68 の旧CLI除外の矛盾は上記に記載し、未承認の代替を完了扱いしない。旧評価CLI 2件のstdout・出力ファイルと共通 `run_command` の終了確認は削除前に比較する。
+- `test_simulate.py` の生成/経路テストは維持し、承認済み判断Bに従い旧simulate・metrics・fuel_metrics CLIの分析専用出力を履歴に分類する。製品CLIの起動・引数・終了は #79 の別契約で検証し、旧出力の代替と混同しない。
 
 ### C/F の照合と残る証拠（#76 / #77）
 
@@ -649,11 +649,11 @@
 | `test_fuel_metrics.py:475` / `CollectionAndCsvTests.test_format_markdown_report_includes_comparison_sections` | `self.assertIn('## Base Supply Comparison', report)` | E | 旧評価器の policy/集計/出力。副作用としてゲーム回帰が含まれないか照合 |
 | `test_fuel_metrics.py:476` / `CollectionAndCsvTests.test_format_markdown_report_includes_comparison_sections` | `self.assertIn('## Resource Count Comparison', report)` | E | 旧評価器の policy/集計/出力。副作用としてゲーム回帰が含まれないか照合 |
 | `test_fuel_metrics.py:477` / `CollectionAndCsvTests.test_format_markdown_report_includes_comparison_sections` | `self.assertIn('\| initial \| direct \| any \| still \|', report)` | E | 旧評価器の policy/集計/出力。副作用としてゲーム回帰が含まれないか照合 |
-| `test_simulate.py:837` / `ReadmeCommandTests.test_readme_standard_metrics_command_runs` | `self.assertIn('PHASE 0 METRICS', result.stdout)` | H | 旧評価CLI出力の検査。現役simulate CLIは別ケースで保護 |
-| `test_simulate.py:838` / `ReadmeCommandTests.test_readme_standard_metrics_command_runs` | `self.assertIn('rift_density: 0.10', result.stdout)` | H | 旧評価CLI出力の検査。現役simulate CLIは別ケースで保護 |
-| `test_simulate.py:868` / `ReadmeCommandTests.test_readme_standard_fuel_metrics_command_runs` | `self.assertIn('FUEL COMPARISON', result.stdout)` | H | 旧評価CLI出力の検査。現役simulate CLIは別ケースで保護 |
-| `test_simulate.py:869` / `ReadmeCommandTests.test_readme_standard_fuel_metrics_command_runs` | `self.assertTrue(csv_output.exists())` | H | 旧評価CLI出力の検査。現役simulate CLIは別ケースで保護 |
-| `test_simulate.py:870` / `ReadmeCommandTests.test_readme_standard_fuel_metrics_command_runs` | `self.assertTrue(markdown_output.exists())` | H | 旧評価CLI出力の検査。現役simulate CLIは別ケースで保護 |
+| `test_simulate.py:837` / `ReadmeCommandTests.test_readme_standard_metrics_command_runs` | `self.assertIn('PHASE 0 METRICS', result.stdout)` | H | 旧評価CLI出力は履歴。製品CLI起動・引数・終了は #79 の別契約 |
+| `test_simulate.py:838` / `ReadmeCommandTests.test_readme_standard_metrics_command_runs` | `self.assertIn('rift_density: 0.10', result.stdout)` | H | 旧評価CLI出力は履歴。製品CLI起動・引数・終了は #79 の別契約 |
+| `test_simulate.py:868` / `ReadmeCommandTests.test_readme_standard_fuel_metrics_command_runs` | `self.assertIn('FUEL COMPARISON', result.stdout)` | H | 旧評価CLI出力は履歴。製品CLI起動・引数・終了は #79 の別契約 |
+| `test_simulate.py:869` / `ReadmeCommandTests.test_readme_standard_fuel_metrics_command_runs` | `self.assertTrue(csv_output.exists())` | H | 旧評価CLI出力は履歴。製品CLI起動・引数・終了は #79 の別契約 |
+| `test_simulate.py:870` / `ReadmeCommandTests.test_readme_standard_fuel_metrics_command_runs` | `self.assertTrue(markdown_output.exists())` | H | 旧評価CLI出力は履歴。製品CLI起動・引数・終了は #79 の別契約 |
 | `test_validate_phase1_spec.py:121` / `Phase1SpecValidationTests.test_deferred_decision_requires_issue` | `self.assertRaisesRegex(validator.ValidationError, 'deferred_issue')` | H | 旧 decisions CSV 検証。履歴に残し現行テストから選別 |
 | `test_validate_phase1_spec.py:132` / `Phase1SpecValidationTests.test_missing_finding_is_rejected` | `self.assertRaisesRegex(validator.ValidationError, 'findings not processed')` | H | 旧 decisions CSV 検証。履歴に残し現行テストから選別 |
 | `test_validate_phase1_spec.py:139` / `Phase1SpecValidationTests.test_duplicate_fixture_name_is_rejected` | `self.assertRaisesRegex(validator.ValidationError, 'duplicate fixture name')` | F | #76 fixture validator の負例に移管し、旧 validator を除去 |
@@ -667,11 +667,11 @@
 | `srs/test_validate_phase2_srs_generation.py:29 test_valid_contract_is_accepted` | 旧 generation validator が無例外。**U**。runtime loader と生成が消費する範囲の正例を現行仕様と比較。 |
 | `srs/test_validate_phase2_srs_movement.py:34 test_valid_contract_is_accepted` | 旧 movement validator が無例外。**U**。runtime loader の正例と分離して対照。 |
 
-ケース全体の参照名と、旧 validator/loader の実装を照合した結果、現役状態・既知情報・燃料などを使う旧 evaluator テストは E から U に変更した。残る E も旧評価器の出力・アルゴリズムの assertion として一次分類しただけで、実際の移管先テストIDとの照合は未完である。C は現行消費を**未確認**の広い候補を含み、F も同等な現役テストの存在を証明しない。下の各行に記された命題をすべて手作業で正本照合したわけではない。
+上表は旧一次仕分けを残した参照表で、E/U/C/F はそれ自体では最終判断を示さない。後記の領域別選別資料を優先する。旧validatorの期待がそのまま現行仕様や同等テストの証拠となるわけではなく、実際の移管・削除比較は後続issueで検証する。
 
 ### #65 で残るゲート
 
-上表の E/H は分類候補であって削除を承認しない。C/F/U の各保証を実際の移管先テストID、正本の節、baseline実行差分、重複の証明に対応付ける必要がある。`assert_invalid` など helper が持つ間接検証は呼び出しを含めて照合し、assertionを持たない無例外テストも失わない。テスト単に非発見化しない。#65 と #70 の調査が済み、#76–#79 で必要保証が移管されるまで #80 は削除しない。
+上表の一次記号は機械抽出の参照用であり、最終的な分類・移管先・担当・検証条件は [LRS選別](migration_lrs_coverage.md)、[SRS評価選別](migration_srs_evaluation_coverage.md)、[SRS validator選別](migration_srs_validator_coverage.md) を優先する。`assert_invalid` など helper の間接検証は呼び出しを含めて照合し、無例外テストも失わない。テストを単に非発見化しない。#74 baselineを固定し、#76–#79で移管・比較証拠を取得するまで #80 は削除しない。
 
 ## #70 実行時データ・履歴資産と動的参照
 
@@ -764,6 +764,6 @@
 
 ## 未完了
 
-- #65 の上記 C/F/U と E/H の副作用照合を完了し、各行と現行移管先テストIDの一対一または多対一の証拠、削除前後の保証差分を作る。現時点では保証喪失がないことは未証明。
+- #65 の設計上の選別と各移管先は上記3資料に記録する。実際の代替テスト実装、baseline比較、削除前後の保証差分は #76–#80 のゲートであり、現時点では実行済みでも保証喪失なしの証明でもない。
 - #70 は静的ファイル名の参照を提示したが、glob・引数・外部利用・歴史評価の再現需要は未完了。外部利用を網羅的に証明できない資産は **現位置で保持** し、#80 の無条件削除対象にしない。将来の個別判断では、既知利用者・固定SHAリンク・現行正本への参照維持・対象テスト・復元方法を明記した後続issue/PRによってのみ削除を検討する。
 - 公開API・テストの責務単位の検証と #74 baseline、#76–#81 の着手前レビューは前提merge後。未実装機能と旧評価を現行仕様として実装しない。

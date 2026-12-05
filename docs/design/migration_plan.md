@@ -100,13 +100,15 @@ python -m tools.srs.run_fixture tests/fixtures/srs/resource_cache_single_9x9.jso
 - 対象: `engine.py` の LRS 状態・コマンド・ログ、`simulate.py` の現役型・生成・経路・入力検証、`tools.replay_phase1_reference` と現行 fixture validator・支援。対応テストと 12 fixture を同時移植。旧分析 CLI/旧 evaluator を移さない。
 - API/回帰点: `create_game`、`apply_command`、`run_commands` 相当の引数・返値・失敗時状態、実マップと既知情報、seed・RIFT・生成再試行、GameLog v3、reference schema v1。旧 validator の決定 CSV/旧仕様文書検証は移植しない。
 - 受け入れ/検証: baseline の生成・経路・コマンド・イベント・12 fixture と schema 負例が一致。archive validator の現役依存を切り離し、#65 の旧評価 assertion は保証ごとに移管または根拠付き除外。差分の件数と証拠を PR に示す。
-- #68 の旧分析機能除外に合わせ、`test_simulate.py` のケース別分類は [台帳](migration_inventory.md) を適用する。通常 simulate CLI テストについては #65 の維持指示と #68 の旧 CLI 除外が矛盾するため、両issueの契約調整・承認と代替保証の検証が済むまで #76 を着手可能にせず、元テストを保持する。現行回帰の欠落を旧評価削除の理由にしない。
+- [LRS選別](migration_lrs_coverage.md) の旧policy/集計・validator別分類に従い、予定の重複fixture名・逆順edge・resource_count=0生成の負例/境界を実装し、現役IDとの対応と #74 の結果を比較する。旧policyの選択順・旧CSVは履歴とする。
+- #65/#68/#73 の採用済み判断Bに従い、旧simulate分析CLIと `MAP ID`・分析値・verdict等の専用出力は固定SHAの履歴とする。`test_simulate.py` は [台帳](migration_inventory.md) に従い現役生成・経路・入力検証を #76 へ移し、製品CLI起動・引数・終了は #79 で検証する。後者を旧分析出力の同一性と扱わない。削除前後の比較は #74 baseline に基づき #76–#80 で取得し、現行回帰を失わない。
 
 ### #77 SRS（#76 merge 後）
 
 - 対象: `srs/model.py`, `engine.py`, `contracts.py`, `generate.py`, `encounter.py`, `log.py` の現役責務と対応テスト、4 JSON、runner と既知 map 描画の依存閉包・支援テスト。統合連携は #78、その他の描画と CLI は #79。
 - API/回帰点: 既存モデル・コマンド・観測・移動・生成・戦闘・遭遇・イベントの入力/出力と失敗状態、legacy 単体戦闘と統合戦闘の違い。LRS への直接依存禁止。JSON は値を変えず `importlib.resources` で default 読込し、明示 Path loader を維持。
 - 受け入れ/検証: fixture・seed と RNG 順、戦闘 phase、占有、可視性、境界値・invalid input の状態、イベント payload を baseline と比較。`cli.srs_render` と分割した純粋描画テストが未移植CLI/helperなしで実行できることを確認。#65 の validator は runtime が消費する項目の正負例を正式テストへ移管し、旧 profile の値を仕様と扱わない。wheel から JSON を読めることも検証する。
+- [SRS評価選別](migration_srs_evaluation_coverage.md) と [validator選別](migration_srs_validator_coverage.md) の各ID・追加予定の正負例・event/state比較を実施し、旧評価固有の規則と現行保証を混同しない。旧fixture schemaを現行runnerの拒否仕様に格上げしない。
 
 ### #78 game 統合（#77 merge 後）
 
