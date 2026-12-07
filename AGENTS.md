@@ -93,6 +93,6 @@ python -m unittest discover tests
 
 git diff --check は未ステージ差分の検査であり、ステージ済み差分は git diff --cached --check で確認する。コミット済みPR全体は最新のbase/headを取得したうえで git diff --check origin/main...HEAD （PRのbaseが異なる場合は対応ref）で検査する。
 
-統合CLIの手動確認が必要な場合は python integrated_play.py --seed 42 を使用する。必要に応じて README のfixture runner・再現コマンドを利用する。文書のみの変更ではリンク・記述・差分の確認を中心とし、テストを省略した場合は理由を明記する。変更契約ごとの検証を設計し、単に既存テストが通るだけで新契約の充足を判断しない。実行結果と未実行理由をPRに記録する。
+統合CLIの手動確認が必要な場合は python -m galactic_exodus --seed 42 を使用する。必要に応じて README のfixture runner・再現コマンドを利用する。文書のみの変更ではリンク・記述・差分の確認を中心とし、テストを省略した場合は理由を明記する。変更契約ごとの検証を設計し、単に既存テストが通るだけで新契約の充足を判断しない。実行結果と未実行理由をPRに記録する。
 
 ChatGPTプロジェクト用の入口は [docs/project-instructions.md](docs/project-instructions.md)。

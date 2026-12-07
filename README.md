@@ -11,16 +11,17 @@ Galactic Exodus is a Python text/ASCII space roguelite under active development.
 
 - LRS gameplay engine: available
 - SRS gameplay engine / fixtures: available
-- `integrated_play.py`: integrated game CLI
+- `galactic-exodus`: integrated game CLI
 - Phase 1 LRS-only `play.py` and completed evaluation scripts: archived under `archive/evaluation/`
 - Development is ongoing; completion criteria and remaining work are tracked in GitHub issues.
 
 ## Quick start
 
-Run these commands from the repository root:
+Install Python 3.12 or newer, then run these commands from the repository root:
 
 ```bash
-python integrated_play.py --seed 42
+python -m pip install -e .
+python -m galactic_exodus --seed 42
 python -m unittest discover tests
 ```
 
@@ -28,50 +29,56 @@ python -m unittest discover tests
 
 ### Integrated LRS / SRS CLI
 
-- Script: [`integrated_play.py`](integrated_play.py)
+- Entrypoints: `python -m galactic_exodus` and `galactic-exodus`
 - Summary: command-response game CLI that combines LRS, SRS, and HUD flows
 - Specification: [`docs/specs/integrated_cli.md`](docs/specs/integrated_cli.md)
 
 Example:
 
 ```bash
-python integrated_play.py --seed 42
+python -m galactic_exodus --seed 42
 ```
 
 ### Non-interactive LRS engine
 
-- Module: `engine`
+- Module: `galactic_exodus.lrs.engine`
 - Main APIs: `create_game`, `apply_command`, `run_commands`
 - Specification: [`docs/specs/lrs_gameplay.md`](docs/specs/lrs_gameplay.md)
 
 ### Phase 1 reference fixture replay
 
-- Script: [`replay_phase1_reference.py`](replay_phase1_reference.py)
-- Fixtures: [`fixtures/phase1_reference.json`](fixtures/phase1_reference.json)
+- Module: `tools.replay_phase1_reference`
+- Fixtures: [`tests/fixtures/lrs/phase1_reference.json`](tests/fixtures/lrs/phase1_reference.json)
 - Implementation history: [`docs/archive/phase1_reference_fixture_plan.md`](docs/archive/phase1_reference_fixture_plan.md)
 
 Example:
 
 ```bash
-python replay_phase1_reference.py \
-  --fixtures fixtures/phase1_reference.json
+python -m tools.replay_phase1_reference \
+  --fixtures tests/fixtures/lrs/phase1_reference.json
 ```
 
 ### SRS fixture runner
 
-- Module entrypoint: `srs.run_fixture`
-- Fixtures: [`srs/fixtures/`](srs/fixtures/)
+- Module entrypoint: `tools.srs.run_fixture`
+- Fixtures: [`tests/fixtures/srs/`](tests/fixtures/srs/)
 
 Example:
 
 ```bash
-python -m srs.run_fixture \
-  srs/fixtures/resource_cache_single_9x9.json
+python -m tools.srs.run_fixture \
+  tests/fixtures/srs/resource_cache_single_9x9.json
+```
+
+### SRS manual evaluation
+
+```bash
+python -m tools.srs.run_manual_eval resource_cache_single_9x9.json --output /tmp/srs-evaluation.md
 ```
 
 ### Map generation and historical evaluation
 
-- [`simulate.py`](simulate.py): current deterministic LRS map generation helper used by the engine.
+- `galactic_exodus.lrs.generate`: deterministic LRS map generation.
 - [`docs/evaluations/README.md`](docs/evaluations/README.md): historical evaluation evidence. Archived scripts are not current gameplay implementations or specification authorities.
 
 ## Tests
@@ -123,10 +130,10 @@ python -m unittest discover tests
 
 | Path | Purpose |
 |---|---|
-| `engine.py` / `integrated_play.py` | LRS engine and current integrated game entrypoint |
-| `simulate.py` | Current deterministic Phase 1 map generation helper |
-| `fixtures/` | Phase 1 reference fixtures |
-| `srs/` | SRS implementation, fixtures, and tests |
+| `src/galactic_exodus/` | Game engine, CLI, and runtime data |
+| `tests/fixtures/` | LRS and SRS fixtures |
+| `tools/` | Fixture runners and manual evaluation support |
+| `obsolete/` | Temporarily retained migration sources |
 | `archive/evaluation/` | Completed evaluation support scripts retained for reference |
 | `docs/specs/` | Current gameplay specifications |
 | `docs/evaluations/` | Evaluation reports and reproduction notes |
