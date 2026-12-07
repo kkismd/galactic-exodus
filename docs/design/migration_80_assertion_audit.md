@@ -2,15 +2,29 @@
 
 ## 最新の判定（2026-12-08）
 
-**監査は未完了、削除保留。** 監査対象は旧732 ID。判定の正本は [判定台帳](migration_80_assertion_status.tsv)、資産・参照の調査は [資産台帳](migration_80_inventory.tsv)。判定件数は確認済み538、履歴除外妥当169、不足あり15、未確認10（合計732）。不足あり15 IDは確定不足7項目に対応し、同じ不足が複数IDに及ぶ。
+**監査は未完了、削除保留。** 監査対象は旧732 ID。判定の正本は [判定台帳](migration_80_assertion_status.tsv)、資産・参照の調査は [資産台帳](migration_80_inventory.tsv)。判定件数は確認済み544、履歴除外妥当169、不足あり19、未確認0（合計732）。不足あり19 IDは確定不足10項目に対応し、同じ不足が複数IDに及ぶ。
 
 同じ旧assert・fixtureを現行に複製する必要性を自動的には仮定しない。採用済み契約に必要な同等の公開保証が分割テストで成立するかを区別する。下記の「過去」「再評価前」「旧暫定」は過去の候補と調査履歴であり、その不足判定・件数は最新判断ではない。最新の確定不足は次節、個別行は判定台帳を優先する。例として旧 `exit x` のrawや2 station逆順を同じ形でassertしない点は直ちに確定不足とせず、意味的な保証を検討したうえで個別判定する。
 
-残る未確認10 ID: 統合CLI5、SRS movement validator4、LRS validator1。各台帳行に必要な解消条件を記載した。旧assertionが旧評価器固有の場合の除外判断と、対応表で独立に要求された現行保証を区別し、fixture・helper・mock・対象API・例外を照合する。動的pathや外部利用は網羅できず、削除前後検証・残る意味監査を要する。
+旧732 IDの判定上の未確認は0。旧評価固有の履歴除外と、対応表が別途要求する現役保証を分けて再照合し、61 ID（旧分類代替60・統合1）の旧評価assertionは履歴除外妥当とした。ただし #65 Cの現役独立保証について G-SRS-002 を別途特定した。互換性の受容、動的path・外部利用、保持する履歴CSVの案内、削除前後の実行検証は未決または未実施のため監査全体は完了としない。
 
 一時的な旧SHA・現行実装の比較と、恒久テストのassert範囲は別証拠である。旧/新loaderの不存在fixture診断と、WARP拒否→成功時の正規化state/eventの一時比較は一致したが、WARPテストは全payload/成功後stateを恒久assertしていない。旧injected逆順edge・現行7×7 loaderは手動で拒否することを確認したが、当該入力条件の恒久保証は別に判定する。
 
 PR #91は資料レビュー用、Issue #80の実装・削除・完了を意味しない。資産台帳の「削除予定」は採用された候補であり、実施済みや削除許可ではない。旧root指定loaderは任意rootの契約を維持する一方、旧repo rootの旧位置JSON削除後はその入力資源が存在しなくなる。互換性・動的/外部利用は独断せず後続ゲートで扱う。
+
+### 旧root指定loaderの互換性・判断対象
+
+現行 `galactic_exodus.srs.contracts.load_default_contracts(root: Path | None = None)` は、root省略時にpackage dataの4 JSON、明示root時には常に `<root>/srs/` の4 JSONを読み、契約間の整合性も検査する。`tests.unit.srs.test_contracts.SrsContractTests.test_explicit_root_loads_copied_resources_and_rejects_mismatch` は任意の一時rootに4資源を配置した正常系と不整合拒否を確認する。Issue #80と #70 は明示rootの入力契約を維持し、旧配置47 JSONは重複削除候補とする方針である。
+
+旧repo rootをrootとして渡す利用者は、そのrootに旧 `srs/phase2_*.json` がある間は読めるが、旧位置の4 JSONが削除されると同じ呼出は失敗する。`src/`・`tests/`・`tools/`の静的呼出では実際のroot指定は一時rootの契約テストに限られ、製品CLI・runnerはroot省略でpackage dataを利用する。ただし外部利用者、動的な呼出・渡されるrootは未確認であり、公開利用がないと断定できない。
+
+| 対応案 | 効果・影響と必要な判断 |
+|---|---|
+| A: 採用済み候補どおり旧位置を削除し、呼出元をroot省略または4 JSONを含む明示rootへ移行する | 引数の意味は維持し、旧repo rootを渡す既存呼出に入力資源廃止の互換性影響が生じる。影響を明記し、root省略・一時root・旧root失敗とwheel/外cwdを検証。外部互換性の受容・周知の扱いは未判断。 |
+| B: 旧位置4 JSONを保持する | 旧repo root指定も継続可能。#80の削除境界と採用済み重複削除方針を変更するため、Issueの契約更新・判断が先に必要。同期/保守責務も残る。 |
+| C: loaderにfallback・旧root解釈変更などを追加する | 利用者の移行負担を減らせる可能性がある一方、明示rootのデータ指定・不整合拒否の意味や失敗条件を変え得る。API/優先順位・欠落/不整合時を別途設計・判断し、仕様・テストに反映する必要がある。現時点では選択していない。 |
+
+候補Aは既存の削除計画の説明であり、この監査による互換性承認ではない。選択・方針変更・旧資産の削除は行っていない。
 
 資産台帳の今回追加した静的参照列は、PR #91のclean checkoutにおける追跡済み `.py`・`.md`・`.toml`・`.json`・`.csv`・`.yaml`・`.yml` から、候補ごとの基点または削除前フルパス文字列を検索した結果で、最大8ファイルを表示する。`obsolete/` と固定baselineを検索対象から除外し、固定SHAを含む履歴台帳・歴史資料の文字列参照は含む。短縮名、import、相対path、動的構築、未追跡ファイル、外部利用の不存在を証明しない。以前の相対Markdownリンク0件という調査は、文書修正を含む元作業treeでの結果であり、PR #91のclean checkoutで同じ結果を得たという主張ではない。clean checkoutで旧現役参照を含む文書は別途更新・検証が必要。
 
@@ -19,6 +33,26 @@ PR #91は資料レビュー用、Issue #80の実装・削除・完了を意味�
 - 旧ID `srs.test_validate_phase2_srs_generation.Phase2SrsGenerationValidationTests.test_7x7_is_rejected`: `map_sizes=[[7,7],[9,9]]` に対する旧validator拒否。旧validatorの文言や例外型は歴史であり現行契約に移さない。
 - 採用済み契約: `docs/design/migration_srs_validator_coverage.md` のgeneration Rは、同入力の現行loaderが `SrsContractError` を返す自動テストを明記。現行 `tests.unit.srs.test_contracts.SrsContractTests.test_generation_rejects_invalid_map_sizes` は当該入力を含まない。
 - 修正候補: `tests/unit/srs/test_contracts.py`。package資源のgeneration JSONの `map_sizes` を指定値へ変更し、loaderが `SrsContractError` で拒否することを確認。個別テストと両標準discoveryを実行。依存: なし。現行loaderの拒否は一時JSONで実測済みだが、自動回帰の代替ではない。
+
+### 確定不足 G-SRS-002: 復元後のactivated ID集合
+
+- 旧ID: `srs.test_evaluate_policies.EvaluationCaseTests.test_revisit_case_restores_deterministic_persistent_state` は旧evaluation caseのvisited、consumed ID・object等をassert。旧case固有の燃料値は履歴。#65のC分類はこの旧assertと別にdiscovered・consumed/activatedの現役復元保証を要求する。関連するCの旧評価metadata等8 IDの履歴除外は妥当であり、この独立保証まで除外したことにはならない。
+- 正本: `docs/specs/srs_movement.md` のpersistent stateに `activated_object_ids` を維持対象として明記し、`docs/design/migration_srs_evaluation_coverage.md` Cは復元を指定。
+- 現行: `tests.unit.srs.test_restored_state.RestoredStateTests.test_known_and_persistent_state_round_trip` は非空IDでrestore後objectのactivated flagを確認するが、返却stateのpersistent ID集合は比較しない。復元stateのpersistent全体を比較する別testは非空activated IDの条件ではない。通常station操作のID確認はrestoreではない。
+- 実測: restore返却値の非空activated IDだけを空にするプロセス内wrapperを関連56 testへ注入したところ、3呼出に変異を適用しても全56 testが成功。製品・testファイルは変更していない。これは現行実装の不具合の証明ではなく、試した3経路におけるテストの検出力の証拠であり、全外部利用までの証明ではない。再現手順は末尾の61 ID再監査を参照。
+- 修正候補: `tests/unit/srs/test_restored_state.py` で非空activated IDをsnapshot→restoreし、返却stateの集合を入力と等値比較し同じ結果のobject flagも確認。対象testと両標準discoveryを実行。依存: INT-04は操作後のflagであり本項目はrestore境界なので別保証。
+
+### 確定不足 GAME-01: profile別SRS生成後descriptor
+
+- 旧ID `test_integrated_play.IntegratedPlayCliTests.test_all_symbols_keep_profiles_with_rift_edges` は8記号のdescriptorとgame経由で生成したSRS descriptorのtype・rift edgesを確認。#78契約は記号別profileとactual topologyに基づく生成を要求。
+- 現行 `tests.unit.game.test_sector.SectorTests.test_all_symbols_keep_profiles_with_rift_edges` は生成前descriptor、`tests.unit.srs.test_generate.SrsGenerateTests.test_all_profiles_preserve_objects_with_mixed_boundaries` はSRS直接生成のterrain/object/warpを確認。game→SRS生成後のdescriptor保持の組合せは確認しない。
+- 修正候補 `tests/unit/game/test_sector.py`: 各必要profileでactual riftを含むdescriptorをgame APIから生成し、返却SRS descriptorのtypeとrift edgesを入力topologyと比較。個別testと両標準discoveryを実行。依存: INT-05の実EXIT先検証と異なる生成境界であり、重複しない範囲で組み合わせ可能。
+
+### 確定不足 GAME-02: entryによるactual topologyの不変性
+
+- 旧ID `test_integrated_play.IntegratedPlayCliTests.test_descriptors_follow_actual_topology_and_are_symmetric` はingress指定時のallowed_exit_edgesが同じ位置の省略時と一致することを確認。#78契約はallowed/board/riftをactual topologyから構成し対称性を維持すると規定する。
+- 現行 `tests.unit.game.test_sector.SectorTests.test_descriptors_follow_actual_topology_and_are_symmetric` はingressなしで全edge対称性、`test_generation_observation_reproducibility_and_ship_carryover` はentry別spawnを確認するが、entry変更による接続不変を同じtopologyで確認しない。
+- 修正候補 `tests/unit/game/test_sector.py`: 境界・内部の代表actual topologyでentryの違いがallowed/board/riftを変えないことを比較し、対象testと両標準discoveryを実行。依存: GAME-01・INT-05と接続するがdescriptor作成境界の独立保証。
 
 
 確認対象: 移行base `cf5169d0d173a0e66d146de2c1e16c13fbf5ada3`、旧実装 `obsolete/`、`migration_75_test_ids.tsv`、#65 の3対応表。旧コードを削除せずに実施した静的監査であり、この資料は削除許可ではない。
@@ -63,17 +97,17 @@ PR #91は資料レビュー用、Issue #80の実装・削除・完了を意味�
 - 個別検証: `python -m unittest tests.unit.cli.test_main.CliTests.test_mixed_sector_entry_hides_unknown_rift tests.unit.game.test_sector_mixed` と両標準discovery。依存: INT-02/04とは独立。
 
 ## INT-06 game状態とCLI結果の統合境界
-- 旧ID: `test_exit_rejected_without_matching_warp_flag`, `test_exit_accepted_moves_lrs_east_and_enters_new_srs_from_west`, `test_interact_rejected_without_object_or_position_change`, `test_resource_cache_interact_accepted_without_changing_lrs`, `test_station_interact_accepted_without_changing_lrs`, `test_exit_preserves_ship_state_and_generation_failure_is_atomic`。
+- 旧ID: `test_exit_rejected_without_matching_warp_flag`, `test_exit_accepted_moves_lrs_east_and_enters_new_srs_from_west`, `test_interact_rejected_without_object_or_position_change`, `test_resource_cache_interact_accepted_without_changing_lrs`, `test_station_interact_accepted_without_changing_lrs`, `test_exit_preserves_ship_state_and_generation_failure_is_atomic`, `test_interact_candidate_order_and_consumed_no_fallback`。
 - 旧assert: 実CLI操作の受理/拒否・表示と、操作後のLRS/SRS位置、object/persistent flag、ship stateまたは例外時の状態不変を同一sessionで確認。
 - 契約: #79「game状態をCLIで直接書換えない」「acceptedと前後座標変化はgame結果から独立取得」「型付き統合13観測のCLI summary/last/quit比較」および `docs/design/architecture.md` のgame状態所有、CLI表示分離。`docs/specs/integrated_cli.md` のEXITとINTERACTの状態遷移・拒否不変。
 - 現行証拠と不足: `tests.regression.test_game_baseline.IntegratedBaselineTests.test_fixed_integrated_observations` はgame APIでbefore/afterのLRS/SRS全状態を固定観測と比較し、`tests.unit.cli.test_main.CliTests.test_fixed_game_observation_summaries` は同じseed/fixture条件の実CLI呼出結果・last・quitを比較するが、CLI呼出後の`session.game`は検査しない。別実行の2テストは各層を検証するが、CLI側がgame返却後に誤って状態を書き換える統合境界の回帰を検出できない。単に旧コードと同じmockを追加する必要はなく、同一操作前後の状態・結果を比較することが目的。
-- 対象: `tests/unit/cli/test_main.py`、必要に応じ共通の型付きbaseline比較helperを `tests/support/` に切り出す。成功・拒否・生成失敗の実CLI操作後、記録のafterとLRS/SRS stateを比較し、例外時はbeforeとlast不変を確認する。fixtureやJSON baselineは変更しない。
+- 対象: `tests/unit/cli/test_main.py`、必要に応じ共通の型付きbaseline比較helperを `tests/support/` に切り出す。成功・拒否・生成失敗の実CLI操作後、記録のafterとLRS/SRS stateを比較し、例外時はbeforeとlast不変を確認する。さらに消費済cache＋隣接stationの競合で実CLI拒否後にLRS/SRS全stateが不変でfallbackしないことを同操作で確認。fixtureやJSON baselineは変更しない。
 - 個別検証: `python -m unittest tests.unit.cli.test_main.CliTests.test_fixed_game_observation_summaries tests.regression.test_game_baseline.IntegratedBaselineTests.test_fixed_integrated_observations`、両標準discovery。依存: INT-02の結果field検証と重なり得るため、同ケースへの重複assertより一括比較を優先。
 
 ### INT-02 対象追加・意味再評価
 `test_exit_bounds_defense_rejects_even_if_warp_engine_accepts` ではgame側で境界でのreasonと生成非呼出を検証し、CLI側で `LRS_OUT_OF_BOUNDS` のsummaryをmock game resultで検証するが、当該CLI結果のaccepted/command_typeは未assert。`test_interact_enemy_presence_rejects_before_target_search` もgame側のenemy presence reason・target/SRS非呼出とCLI行を別々に確認するが、CLI acceptedをassertしない。前述のINT-02をMOVE/EXIT/INTERACTの拒否結果field転送という一つの検証にまとめられる。ゲームの各拒否reasonやtarget選択そのものは既存game testで保持し、同一mock配置の単純再現を別不足としない。
 
-### 判定変更の根拠
+### 過去の判定変更メモ（今回の詳細判定は判定台帳を優先）
 - `test_direction_command_moves_only_srs`: 単一EについてCLI accepted/command_type・両位置とsummary、複数stepのgame結果でchanged flags、実EXITのCLI結果投影を別々に確認。単一Eに同じflags assertionがないだけでは追加の確定不足としない。
 - `test_interact_rejects_out_of_range_and_full_cache` と `test_non_targets_and_distant_pickups_are_excluded`: target選択の5種類は実objectで別テスト、target=NoneのSRS非呼出・満タン拒否はgame test、CLIのno-object拒否と座標は他test。旧と同一mock構成の5回反復は要しない。
 - `test_exit_from_non_center_edge_warp_is_accepted`: 非中央からの実game EXITでaccepted・resultの実座標・known routeを確認し、ゲーム状態のcommitは通常EXIT固定観測で別に保証。旧と同一caseのstate座標を更にassertすることは任意改善。
@@ -84,12 +118,11 @@ PR #91は資料レビュー用、Issue #80の実装・削除・完了を意味�
 - `test_all_symbols_keep_profiles_with_rift_edges`: 現行は8 symbolのdescriptor結果と、SRS全profileの実生成・rift障壁/warpを別々に検証。旧の `create_srs_for_sector` 生成結果の `descriptor.sector_type/rift_blocked_edges` の一致まで他testが保証するかは未確認。全種で同じassertを複製することだけを目的としない。
 
 
-## 未確認・追加調査（不足項目に含めない）
+## 未解決事項・追加検証（ID判定とは区別）
 
-- 統合CLIの5 ID: 8 profile生成後descriptor、ingress時allowed edges、consumed cacheと選択順、`exit x` のraw、decode失敗時の初期画面。対応する旧assert・新assert・解消条件は判定台帳の各行を参照。現行テストを組み合わせた保証が仕様・移管契約を満たすかを判定する。
-- LRSの1 ID: 逆順edge拒否を旧injected・現行generatedで検証する差。共通validatorの現状と一時実測を踏まえ、mode固有の恒久保証が必要かを決める。
-- SRS movement validatorの4 ID: 第一step/途中停止のstate・event、拒否時の各状態とpayload、TURN_ONLYのturn/fuel/event、missing eventの順序・payload。#65対応表の条件と既存の個別test・baselineを個別に照合する。
-- 動的path・外部利用、旧root指定loaderの既存利用、履歴CSVの旧パスを利用する読者への案内は未確認。実行時の全経路や外部利用は静的検索で証明できない。
+- 旧root指定loader: 上記A/B/Cの影響と未確認の外部利用を踏まえ、互換性の受容・周知または方針変更の判断が必要。資源削除は判断・実装ゲートまで保留。
+- 静的検索は動的path、引数、globや外部利用を網羅しない。保持CSVの旧パスの案内、現役文書の参照、削除前後の隔離・wheel検証をIssue #80で完了する必要がある。
+- #65 movementの第一step/途中停止・TURN_ONLYについて指定testと固定旧SHA実装への一時比較を完了した。全fieldを恒久testがassertしたという意味ではない。下記の一時比較記録を参照。
 
 ## 任意の改善案（確定不足に含めない）
 
@@ -2053,3 +2086,218 @@ cases=[(initial,SrsCommand(command_type='MOVE_TO',target=Position(4,1))),(statio
 out=[[s,apply_srs_command(s,c,contracts=contracts)] for s,c in cases]
 print(json.dumps(cv(out),sort_keys=True,ensure_ascii=False))
 ```
+
+
+# SRS movement未確認4 IDの再判定
+
+基点 `7dc2c844e02097c4846b38f7ee977354b84883b1` と移行base `cf5169d0d173a0e66d146de2c1e16c13fbf5ada3`。#65 正本 `docs/design/migration_srs_validator_coverage.md` のRでは旧JSON validator拒否は履歴、指定された現役testの移管とbaseline比較を要求する。自動assertの字面を同じtestで統合する指示ではない。
+
+| 旧ID（`srs.test_validate_phase2_srs_movement.Phase2SrsMovementValidationTests.` を省略） | 判定 | 根拠・必要な保証 |
+|---|---|---|
+| `test_stop_before_first_blocked_no_turn_is_rejected` | 確認済み | 対応表R指定の3 testを確認。旧SHAと現行で同一第一step停止（TURN_ONLYおよびSHARED_FUEL）と途中停止（SHARED_FUEL）の入力・全state/events/payloadを正規化比較し一致。第一stepはturn 0→1・位置(4,0)不変、shared fuel 5→5。 |
+| `test_collision_cell_cost_consumption_is_rejected` | 確認済み | 同3 testと上記全state比較。途中停止は(4,0)→(4,2)、turn 0→1、fuel 5→3、STOP_BEFORE→OBSERVATION×2、raw cost 20・delta -2。旧との全payloadも一致。 |
+| `test_turn_only_fuel_consumption_is_rejected` | 確認済み | 指定 `test_turn_only_does_not_consume_fuel` はfuelとeventのbefore/after/delta、`test_fuel_delta_for_turn_only_is_zero` はraw40を検証。前者の全state/eventと後者のraw40の関数値を旧SHAと同入力で比較し一致（turn 0→1、fuel 7→7、delta 0）。 |
+| `test_missing_log_event_is_rejected` | 確認済み | 指定のMOVE/INTERACT/WARP payload 3 testを確認、`test_run_srs_commands_accumulates_events` はMOVE_ACCEPTED→OBSERVATION_UPDATED→INTERACT_REJECTED順を恒久検証。現行37 fixtureの `fixture_result_to_jsonable` 全結果を正式baseline `srs-results.json` とJSON正規化比較し一致。旧validator required_events JSON拒否は履歴。 |
+
+比較は固定SHA旧実装の追加採取であり、#74に記録されていた同一caseを読み込んだという意味ではない。第一/途中停止の全field・連続eventを同一testが恒久assertするわけではない。自動テストが何をassertするかと今回の手動全field比較を区別し、全fieldの自動assert追加は仕様判断なしに必須不足に格上げしない。どの結果も製品実装の全分岐を証明しない。
+
+## 比較再現
+
+旧SHAは `git archive 7dc2c844e02097c4846b38f7ee977354b84883b1` から `/tmp/ge80-srs-74` に展開。次のscriptを `/tmp/ge80_stop_compare.py` として保存し、それぞれ指定cwdで実行する。旧側 `load_default_contracts(Path.cwd())` は展開した旧resourceを使い、新側はpackage resource。ファイルはbaselineではなく別々の一時出力に書く。
+
+```bash
+cd /tmp/ge80-srs-74
+PYTHONPATH=/tmp/ge80-srs-74 python3 /tmp/ge80_stop_compare.py old > /tmp/ge80-stop-old.json
+cd /tmp/ge80-audit-review
+PYTHONPATH=/tmp/ge80-audit-review/src:/tmp/ge80-audit-review python3 /tmp/ge80_stop_compare.py new > /tmp/ge80-stop-new.json
+cmp /tmp/ge80-stop-old.json /tmp/ge80-stop-new.json
+```
+
+```python
+import dataclasses,enum,json,sys
+from collections.abc import Mapping
+from pathlib import Path
+if sys.argv[1]=='old':
+ from srs.contracts import load_default_contracts
+ from srs.engine import apply_srs_command,fuel_delta_for_movement_raw_cost
+ from srs.model import Direction,SrsCommand,Position,SectorType,SrsTerrainType,SrsObjectType,CostMode
+ from srs.test_engine_movement import make_state,replace_cell_terrain,place_object
+ contracts=load_default_contracts(Path.cwd())
+else:
+ from galactic_exodus.srs.contracts import load_default_contracts
+ from galactic_exodus.srs.engine import apply_srs_command,fuel_delta_for_movement_raw_cost
+ from galactic_exodus.srs.model import Direction,SrsCommand,Position,SectorType,SrsTerrainType,SrsObjectType,CostMode
+ from tests.support.srs_state import make_state,replace_cell_terrain,place_object
+ contracts=load_default_contracts()
+def cv(v):
+ if isinstance(v,enum.Enum):return v.value
+ if dataclasses.is_dataclass(v):return {f.name:cv(getattr(v,f.name)) for f in dataclasses.fields(v)}
+ if isinstance(v,Mapping):return sorted([[cv(k),cv(x)] for k,x in v.items()],key=lambda x:json.dumps(x[0],sort_keys=True))
+ if isinstance(v,(set,frozenset)):return sorted((cv(x) for x in v),key=lambda x:json.dumps(x,sort_keys=True))
+ if isinstance(v,(tuple,list)):return [cv(x) for x in v]
+ if v is None or isinstance(v,(str,int,float,bool)):return v
+ raise TypeError(type(v))
+a=replace_cell_terrain(make_state(sector_type=SectorType.RIFT,entry_edge=Direction.S,blocked_edges=frozenset({Direction.N})),Position(4,1),SrsTerrainType.RIFT_BARRIER)
+b=replace_cell_terrain(make_state(sector_type=SectorType.RIFT,entry_edge=Direction.S,blocked_edges=frozenset({Direction.N}),fuel=5,max_fuel=9),Position(4,1),SrsTerrainType.RIFT_BARRIER)
+c=place_object(make_state(fuel=5,max_fuel=9),Position(4,3),SrsObjectType.STAR,'star-blocker')
+d=make_state(fuel=7,max_fuel=9)
+cases=[(a,SrsCommand(command_type='MOVE_ROUTE',route=(Direction.N,)),None),(b,SrsCommand(command_type='MOVE_ROUTE',route=(Direction.N,)),CostMode.SHARED_FUEL),(c,SrsCommand(command_type='MOVE_ROUTE',route=(Direction.N,Direction.N,Direction.N,Direction.N)),CostMode.SHARED_FUEL),(d,SrsCommand(command_type='MOVE_ROUTE',route=(Direction.N,)),None)]
+out=[]
+for s,cmd,mode in cases:
+ kw={'contracts':contracts}
+ if mode is not None:kw['cost_mode']=mode
+ out.append([s,cmd,mode,apply_srs_command(s,cmd,**kw)])
+out.append(fuel_delta_for_movement_raw_cost(40,cost_mode=CostMode.TURN_ONLY,contracts=contracts))
+print(json.dumps(cv(out),sort_keys=True,ensure_ascii=False))
+```
+
+37 fixtureの比較は `srs-results.json` の全37 keyを取得し、各keyの `tests/fixtures/srs/<key>.json` を `tools.srs.run_fixture.run_fixture` で再生、`fixture_result_to_jsonable` の出力をJSON round-trip後に固定baselineと等値比較した。以前の比較報告の再実行であり、runnerがfixtureを受理したことだけでなく状態・log・eventとsummaryを比較する。
+
+```bash
+cd /tmp/ge80-audit-review
+PYTHONPATH=src python3 - <<'PY'
+import pathlib,json
+from tools.srs.run_fixture import run_fixture,fixture_result_to_jsonable
+base=json.loads(pathlib.Path('docs/evaluations/migration_baseline/srs-results.json').read_text())
+actual={k:fixture_result_to_jsonable(run_fixture(pathlib.Path('tests/fixtures/srs')/(k+'.json'))) for k in base}
+assert json.loads(json.dumps(actual)) == base
+print(len(base), 'fixture full results equal fixed baseline')
+PY
+```
+
+実行結果 `37 fixture full results equal fixed baseline`、exit 0。固定baselineの書換えはしていない。
+
+
+## 履歴除外妥当かつ旧分類が代替/統合の61 ID：再監査
+
+基準はPR #91の`68212f14a96f68d5e5814a3c27ba503b9ec9cc43`、旧testは固定基点208dfbの`obsolete/srs/test_evaluate_policies.py`相当。61件の内訳は旧SRS評価60（#65 C 8、P 42、L 10）、旧README統合1。各旧assertionの出力対象・#65 `migration_srs_evaluation_coverage.md` のC/P/Lを照合し、旧評価器の出力/選択を同値の現役契約にしない。原台帳の代替は関連する現役独立保証の所在で、旧評価APIと同値という意味ではない。
+
+- C 8件: `DefaultEvaluationCasesTests` 5はcaseの数・識別子・選定集合、`EvaluationCaseTests` 3はmetadata/sector descriptor選択edgeの旧評価固有条件。C指定の現役7 test（blocked entry、nebula 3x3、visited非復元、resource consumed復元、TURN_ONLY/SHARED_FUEL、known/persistent復元）は成功した。ただし後述の非空activated IDのrestore後persistent fieldには現役保証不足があり、旧C assertion履歴除外と独立保証完了は同じ判断ではない。
+- P 42件: `KnownStateRoutingHelperTests` 8、`ExitGreedyPolicyTests` 9、`ExploreThenExitPolicyTests` 10、`ObjectGreedyPolicyTests` 15。旧のpolicy戦略・行動順位・探索/同点解決を履歴とする #65 P と `docs/specs/srs_movement.md` MOVE_TOのknown cell・discovered target・安定順序は別。対応先の未知target拒否、known BFS、未観測参照、同known/異なる経路外未知actualの経路選択の4 testを実行し成功。後者の同一known/始点/target、通行可能経路、未知位置(0,0)のみ変更という条件は#65 Pに整合。全地図での正しさをこの4 testだけで証明するわけではない。
+- L 10件: `PolicyRunLoopTests` のoutcome・command_count・policy action抑止は旧評価loop固有で履歴。#65 Lで別途要求の現行WARP/MOVE/INTERACT拒否・event順・turnは、指定の5 testと拒否→WARP受理testの合計6件を実行し成功。なお `test_rejected_command_no_turn_no_observation` はINTERACT missing object、MOVE未知targetはP指定testに含む。WARP連続testはイベント種別・outcome・拒否状態・turnのみ恒久assertし全payload/成功stateを固定しない。旧7dc基点との同一入力のstate/event完全比較が前回の一時実測として別途あり、恒久assertとは区別する。
+- 旧統合1件 `test_integrated_play.IntegratedPlayCliTests.test_readme_mentions_integrated_cli`: 旧 `integrated_play.py` 名称とコマンドは#79入口変更・旧shim廃止の採用判断で履歴。`tests.unit.cli.test_main.CliTests.test_readme_describes_current_entry` が2新入口を確認し、当該testは成功。PR #90の2入口baseline比較も別証拠。
+
+正常testは上記 P4+C7+L6+README1=18件を `/tmp/ge80-audit-review` で `PYTHONPATH=src python3 -m unittest` に完全修飾IDを指定して実行し成功。61旧IDごとの元assertionと現在の参照は `migration_80_assertion_status.tsv` に保持する。61を同値と言い換えず、C独立保証の下記欠落を解消するまで関連する現役契約が完全とは判定しない。
+
+### 必須現役保証の欠落候補：restore後のactivated ID集合
+
+- 該当61群: Cの8 ID全てが同じC現役独立保証を参照する。直接の旧test自身がactivated restoreをassertするとは主張しない。特に既存旧評価case値を新仕様に持ち込まない。
+- 正本 `docs/specs/srs_movement.md` §known / visited / persistent state は `activated_object_ids` と `consumed_object_ids` をpersistentの維持対象として列挙。採用済み `docs/design/migration_srs_evaluation_coverage.md` Cはdiscovered・consumed/activated復元を独立テストで確認すると明記。
+- 現行 `tests.unit.srs.test_restored_state.RestoredStateTests.test_known_and_persistent_state_round_trip` は非空IDをsnapshotしrestore後objectのactivated flagをassertするが、返却stateのpersistent.activated_object_idsは比較しない。`tests.unit.srs.test_observation.SrsObservationTests.test_restore_srs_state_restores_discovered_cells_and_known_cells` はpersistent全体を比較するが非空activated IDの入力ではない。`test_revisit_restores_activated_station_but_keeps_reusable_behavior` も復元object flagと再使用を確認し返却stateのpersistent IDをassertしない。fixture中に非空activated IDから復元する現役例は見つからない。通常操作の `station_refuel_9x9` 等のID検証はrestore条件ではない。
+- 修正先候補: `tests/unit/srs/test_restored_state.py`。station objectを持つpersistent.activated_object_idsに対象IDを設定しsnapshot→restoreし、返却stateの同集合を入力persistentと等値比較、対応objectのactivatedも同一結果で確認。個別 `PYTHONPATH=src python3 -m unittest tests.unit.srs.test_restored_state.RestoredStateTests.test_known_and_persistent_state_round_trip`、両標準discovery。未知の生成・再訪機能を新設しない。
+- 既存INT-04（現行stationの初回/再操作後の記録）と異なり、当該項目は**restore境界の非空activated ID維持**。必要に応じて同じ後続PRで併記できるがテスト責務は別。現行製品の不具合は未発見（現行restoreはpersistentを返す）。
+
+### プロセス内fault injectionによる検出力の確認
+
+製品/テストファイルは変更せず、正しい `restore_srs_state` が返した結果のうち非空 `activated_object_ids` のみ空にした値を返すwrapperを、各test module/fixture runnerのimport参照へ注入した。該当56件の試験で故障を3回注入して全件成功し、この3経路でreturn-stateのactivated ID欠落をassertで検知しないことを確認した。変異された呼出元: `test_restore_srs_state_applies_persistent_consumed_and_activated_flags`, `test_revisit_restores_activated_station_but_keeps_reusable_behavior`, `test_known_and_persistent_state_round_trip`。これは他すべてのテストや潜在的外部利用までの検出不能を証明するものではない。
+
+`/tmp/ge80-audit-review` で実施:
+
+```bash
+PYTHONPATH=src python3 - <<'PY'
+import io, unittest, inspect
+from dataclasses import replace
+from unittest.mock import patch
+from galactic_exodus.srs import engine
+from tests.unit.srs import test_observation, test_restored_state
+from tools.srs import run_fixture
+original = engine.restore_srs_state
+calls = []
+def mutant(*args, **kwargs):
+    result = original(*args, **kwargs)
+    if result.persistent_state.activated_object_ids:
+        calls.append(next((f.function for f in inspect.stack() if f.function.startswith('test_')), 'unknown'))
+        result = replace(result, persistent_state=replace(result.persistent_state, activated_object_ids=frozenset()))
+    return result
+suite = unittest.TestLoader().loadTestsFromNames([
+    'tests.unit.srs.test_observation', 'tests.unit.srs.test_restored_state',
+    'tests.unit.srs.test_fixture_regression'])
+with patch.object(test_observation, 'restore_srs_state', mutant), \
+     patch.object(test_restored_state, 'restore_srs_state', mutant), \
+     patch.object(run_fixture, 'restore_srs_state', mutant):
+    result = unittest.TextTestRunner(stream=io.StringIO()).run(suite)
+print(result.testsRun, result.wasSuccessful(), calls)
+PY
+```
+
+結果: 56, True, 上記3呼出。必要な現役C保証が落ちていないと全体で確定することはできない。C 8 IDの履歴除外自体は旧caseメタデータ等の処置として妥当だが、対応表で併記された現役独立保証について不足ありと別に管理する必要がある。
+
+### 各61旧IDと対応表分類
+- `test_integrated_play.IntegratedPlayCliTests.test_readme_mentions_integrated_cli`: README / #79新入口。旧保証 `self.assertIn('integrated_play.py', readme); self.assertIn('python integrated_play.py --seed 42', readme)`
+- `srs.test_evaluate_policies.DefaultEvaluationCasesTests.test_default_case_ids_are_unique_and_stable`: C / case。旧保証 `self.assertEqual(len(case_ids), len(set(case_ids))); self.assertEqual(case_ids, [case.metadata()['case_id'] for case in self.cases])`
+- `srs.test_evaluate_policies.DefaultEvaluationCasesTests.test_default_cases_are_not_empty`: C / case。旧保証 `self.assertTrue(self.cases)`
+- `srs.test_evaluate_policies.DefaultEvaluationCasesTests.test_default_cases_cover_first_visit_revisit_blocked_edge_and_multiple_exits`: C / case。旧保証 `self.assertIn(RevisitMode.FIRST_VISIT, revisit_modes); self.assertTrue(any((case.revisit_mode is not RevisitMode.FIRST_VISIT for case in self.cases))); self.assertTrue(any((case.blocked_edges for case in self.cases))); self.assertTrue(any((len(case.open_exit_edges()) > 1 for case in self.cases)))`
+- `srs.test_evaluate_policies.DefaultEvaluationCasesTests.test_default_cases_cover_required_sector_categories`: C / case。旧保証 `self.assertTrue({SectorType.NORMAL, SectorType.RESOURCE, SectorType.BASE, SectorType.RIFT}.issubset(sector_types))`
+- `srs.test_evaluate_policies.DefaultEvaluationCasesTests.test_default_cases_include_turn_only_and_shared_fuel`: C / case。旧保証 `self.assertIn(CostMode.TURN_ONLY, cost_modes); self.assertIn(CostMode.SHARED_FUEL, cost_modes)`
+- `srs.test_evaluate_policies.EvaluationCaseTests.test_build_sector_descriptor`: C / case。旧保証 `self.assertEqual(descriptor, SectorDescriptor(sector_id='normal-1001', sector_type=SectorType.NORMAL, sector_seed=1001, spawn_position=Position(4, 0), allowed_exit_edges=frozenset(Direction), board_edge_directions=frozenset(), rift_blocked_edges=frozenset()))`
+- `srs.test_evaluate_policies.EvaluationCaseTests.test_metadata_is_stable_and_jsonable`: C / case。旧保証 `self.assertEqual(metadata, {'case_id': 'normal-turn-only-first-visit', 'sector_id': 'normal-1001', 'sector_type': 'NORMAL', 'sector_seed': 1001, 'entry_edge': 'S', 'blocked_edges': [], 'selected_exit_edge': 'N', 'cost_mode': 'TURN_ONLY', 'initial_fuel': 0, 'max_fuel': 0, 'initial_reveal_mode': 'LOCAL_MOVEMENT', 'revisit_mode': 'FIRST_VISIT'}); self.assertNotIn(str(REPO_ROOT), json.dumps(metadata))`
+- `srs.test_evaluate_policies.EvaluationCaseTests.test_rejects_selected_exit_edge_that_is_blocked`: C / case。旧保証 `self.assertRaisesRegex(EvaluationCaseError, 'selected_exit_edge')`
+- `srs.test_evaluate_policies.ExitGreedyPolicyTests.test_does_not_detour_to_objects_before_exit`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.E,)))`
+- `srs.test_evaluate_policies.ExitGreedyPolicyTests.test_is_deterministic_for_same_input`: P / policy。旧保証 `self.assertEqual(first, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.N,))); self.assertEqual(first, second)`
+- `srs.test_evaluate_policies.ExitGreedyPolicyTests.test_never_returns_move_to`: P / policy。旧保証 `self.assertIsNotNone(command); self.assertNotEqual(command.command_type, 'MOVE_TO')`
+- `srs.test_evaluate_policies.ExitGreedyPolicyTests.test_policy_name_is_stable`: P / policy。旧保証 `self.assertEqual(EXIT_GREEDY_POLICY_NAME, 'EXIT_GREEDY')`
+- `srs.test_evaluate_policies.ExitGreedyPolicyTests.test_returns_no_action_when_known_warp_cell_is_unreachable`: P / policy。旧保証 `self.assertIsNone(choose_exit_greedy_command(state, selected_exit_edge=Direction.N))`
+- `srs.test_evaluate_policies.ExitGreedyPolicyTests.test_returns_no_action_when_selected_exit_warp_cell_is_undiscovered`: P / policy。旧保証 `self.assertIsNone(choose_exit_greedy_command(state, selected_exit_edge=Direction.N))`
+- `srs.test_evaluate_policies.ExitGreedyPolicyTests.test_returns_single_step_move_route_toward_nearest_known_warp_cell`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.E,))); self.assertEqual(command.route, (Direction.E,))`
+- `srs.test_evaluate_policies.ExitGreedyPolicyTests.test_returns_warp_exit_when_current_cell_has_selected_exit`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='WARP_EXIT', exit_direction=Direction.S))`
+- `srs.test_evaluate_policies.ExitGreedyPolicyTests.test_uses_known_state_without_actual_map`: P / policy。旧保証 `self.assertEqual(choose_exit_greedy_command(state, selected_exit_edge=Direction.N), SrsCommand(command_type='MOVE_ROUTE', route=(Direction.E,)))`
+- `srs.test_evaluate_policies.ExploreThenExitPolicyTests.test_falls_back_to_exit_greedy_after_max_explore_steps`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.E,)))`
+- `srs.test_evaluate_policies.ExploreThenExitPolicyTests.test_falls_back_to_exit_greedy_when_no_frontier_exists`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.E,)))`
+- `srs.test_evaluate_policies.ExploreThenExitPolicyTests.test_is_deterministic_for_same_input`: P / policy。旧保証 `self.assertEqual(first, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.S,))); self.assertEqual(first, second)`
+- `srs.test_evaluate_policies.ExploreThenExitPolicyTests.test_never_returns_interact_or_move_to`: P / policy。旧保証 `self.assertIsNotNone(command); self.assertNotIn(command.command_type, {'INTERACT', 'MOVE_TO'})`
+- `srs.test_evaluate_policies.ExploreThenExitPolicyTests.test_policy_name_is_stable`: P / policy。旧保証 `self.assertEqual(EXPLORE_THEN_EXIT_POLICY_NAME, 'EXPLORE_THEN_EXIT')`
+- `srs.test_evaluate_policies.ExploreThenExitPolicyTests.test_returns_no_action_when_frontier_and_exit_are_unreachable`: P / policy。旧保証 `self.assertIsNone(choose_explore_then_exit_command(state, selected_exit_edge=Direction.N))`
+- `srs.test_evaluate_policies.ExploreThenExitPolicyTests.test_returns_single_step_move_route_toward_selected_frontier`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.S,)))`
+- `srs.test_evaluate_policies.ExploreThenExitPolicyTests.test_selected_exit_edge_breaks_unknown_direction_ties`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.E,)))`
+- `srs.test_evaluate_policies.ExploreThenExitPolicyTests.test_steps_into_unknown_when_current_position_is_frontier`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.S,)))`
+- `srs.test_evaluate_policies.ExploreThenExitPolicyTests.test_uses_known_state_without_reading_unknown_cell_contents`: P / policy。旧保証 `self.assertEqual(choose_explore_then_exit_command(state, selected_exit_edge=Direction.N), SrsCommand(command_type='MOVE_ROUTE', route=(Direction.S,)))`
+- `srs.test_evaluate_policies.KnownStateRoutingHelperTests.test_choose_known_target_step_applies_deterministic_tie_breaking`: P / policy。旧保証 `self.assertEqual(choose_known_target_step(Position(4, 0), [Position(4, 1), Position(5, 0), Position(3, 0)], known_cells=state.known_state.known_cells, objects=state.objects), (Position(4, 1), Direction.N)); self.assertEqual(choose_known_target_step(Position(4, 0), [Position(5, 0), Position(3, 0)], known_cells=state.known_state.known_cells, objects=state.objects), (Position(3, 0), Direction.W))`
+- `srs.test_evaluate_policies.KnownStateRoutingHelperTests.test_first_known_route_step_uses_known_state_without_actual_map`: P / policy。旧保証 `self.assertEqual(first_known_route_step(Position(4, 0), Position(4, 2), known_cells=state.known_state.known_cells, objects=state.objects), Direction.N)`
+- `srs.test_evaluate_policies.KnownStateRoutingHelperTests.test_iter_known_cardinal_neighbors_is_stable`: P / policy。旧保証 `self.assertEqual(iter_known_cardinal_neighbors(Position(4, 0)), ((Direction.N, Position(4, 1)), (Direction.E, Position(5, 0)), (Direction.S, Position(4, -1)), (Direction.W, Position(3, 0))))`
+- `srs.test_evaluate_policies.KnownStateRoutingHelperTests.test_known_passable_cell_rejects_impassable_terrain_and_celestial_objects`: P / policy。旧保証 `self.assertFalse(is_known_passable_cell(Position(4, 1), known_cells=state.known_state.known_cells, objects=state.objects)); self.assertFalse(is_known_passable_cell(Position(4, 2), known_cells=state.known_state.known_cells, objects=state.objects)); self.assertFalse(is_known_passable_cell(Position(4, 3), known_cells=state.known_state.known_cells, objects=state.objects)); self.assertFalse(is_known_passable_cell(Position(5, 1), known_cells=state.known_state.known_cells, objects=state.objects)); self.assertTrue(is_known_passable_cell(Position(5, 2), known_cells=state.known_state.known_cells, objects=state.objects))`
+- `srs.test_evaluate_policies.KnownStateRoutingHelperTests.test_known_passable_cell_uses_known_cells_only`: P / policy。旧保証 `self.assertTrue(is_known_passable_cell(Position(4, 1), known_cells=state.known_state.known_cells, objects=state.objects)); self.assertFalse(is_known_passable_cell(Position(4, 2), known_cells=state.known_state.known_cells, objects=state.objects))`
+- `srs.test_evaluate_policies.KnownStateRoutingHelperTests.test_route_on_known_cells_does_not_cross_undiscovered_cells`: P / policy。旧保証 `self.assertEqual(route_on_known_cells(Position(4, 0), Position(5, 2), known_cells=state.known_state.known_cells, objects=state.objects), (Direction.E, Direction.N, Direction.N)); self.assertIsNone(route_on_known_cells(Position(4, 0), Position(4, 2), known_cells=state.known_state.known_cells, objects=state.objects))`
+- `srs.test_evaluate_policies.KnownStateRoutingHelperTests.test_route_on_known_cells_is_deterministic_for_same_input`: P / policy。旧保証 `self.assertEqual(first, (Direction.N, Direction.E)); self.assertEqual(first, second)`
+- `srs.test_evaluate_policies.KnownStateRoutingHelperTests.test_salvage_is_treated_as_known_passable`: P / policy。旧保証 `self.assertTrue(is_known_passable_cell(Position(4, 1), known_cells=state.known_state.known_cells, objects=state.objects))`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_build_candidates_uses_known_cells_only`: P / policy。旧保証 `self.assertEqual(candidates, ())`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_falls_back_to_exit_greedy_when_no_object_candidates_exist`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.N,)))`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_is_deterministic_for_same_input`: P / policy。旧保証 `self.assertEqual(first, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.W,))); self.assertEqual(first, second)`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_known_unactivated_station_is_a_candidate`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='INTERACT', target_object_id='station-1'))`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_known_unconsumed_salvage_is_a_candidate`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.E,)))`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_never_returns_move_to`: P / policy。旧保証 `self.assertIsNotNone(command); self.assertNotEqual(command.command_type, 'MOVE_TO')`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_policy_name_is_stable`: P / policy。旧保証 `self.assertEqual(OBJECT_GREEDY_POLICY_NAME, 'OBJECT_GREEDY')`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_prioritizes_known_unconsumed_resource_cache`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='INTERACT', target_object_id='resource-cache-1'))`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_rejected_object_is_not_retried`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.E,)))`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_resource_cache_is_excluded_at_full_fuel`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.N,)))`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_returns_interact_when_in_interaction_range`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='INTERACT', target_object_id='station-1'))`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_returns_single_step_move_route_when_out_of_range`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.N,))); self.assertEqual(command.route, (Direction.N,))`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_station_is_candidate_for_upgrade_even_when_fuel_is_full`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='INTERACT', target_object_id='station-1'))`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_station_is_excluded_at_full_fuel`: P / policy。旧保証 `self.assertEqual(command, SrsCommand(command_type='MOVE_ROUTE', route=(Direction.E,)))`
+- `srs.test_evaluate_policies.ObjectGreedyPolicyTests.test_uses_known_state_without_actual_map`: P / policy。旧保証 `self.assertEqual(choose_object_greedy_command(state, contracts=self.contracts, selected_exit_edge=Direction.N), SrsCommand(command_type='MOVE_ROUTE', route=(Direction.N,)))`
+- `srs.test_evaluate_policies.PolicyRunLoopTests.test_action_sequence_is_recorded_in_order`: L / evaluation loop。旧保証 `self.assertEqual(result.action_sequence, (first, second)); self.assertEqual(result.command_count, 2)`
+- `srs.test_evaluate_policies.PolicyRunLoopTests.test_classifies_warp_exit_accepted_as_exited`: L / evaluation loop。旧保証 `self.assertEqual(result.outcome, PolicyRunOutcome.EXITED); self.assertEqual(result.command_count, 1); self.assertEqual(result.action_sequence, (SrsCommand(command_type='WARP_EXIT', exit_direction=Direction.S),)); self.assertEqual(result.event_log[0].event_type, WARP_EXIT_ACCEPTED)`
+- `srs.test_evaluate_policies.PolicyRunLoopTests.test_interact_rejected_does_not_end_run`: L / evaluation loop。旧保証 `self.assertEqual(result.outcome, PolicyRunOutcome.EXITED); self.assertEqual(result.event_log[0].event_type, INTERACT_REJECTED); self.assertEqual(result.event_log[-1].event_type, WARP_EXIT_ACCEPTED)`
+- `srs.test_evaluate_policies.PolicyRunLoopTests.test_max_commands_aborts_after_reaching_command_limit`: L / evaluation loop。旧保証 `self.assertEqual(result.outcome, PolicyRunOutcome.ABORTED_TURN_LIMIT); self.assertEqual(result.command_count, 1); self.assertEqual(result.action_sequence, (SrsCommand(command_type='MOVE_ROUTE', route=(Direction.N,)),))`
+- `srs.test_evaluate_policies.PolicyRunLoopTests.test_max_srs_turn_aborts_before_querying_policy`: L / evaluation loop。旧保証 `self.assertEqual(result.outcome, PolicyRunOutcome.ABORTED_TURN_LIMIT); self.assertEqual(result.command_count, 0)`
+- `srs.test_evaluate_policies.PolicyRunLoopTests.test_move_rejected_does_not_end_run`: L / evaluation loop。旧保証 `self.assertEqual(result.outcome, PolicyRunOutcome.EXITED); self.assertEqual(result.event_log[0].event_type, MOVE_REJECTED); self.assertEqual(result.event_log[-1].event_type, WARP_EXIT_ACCEPTED)`
+- `srs.test_evaluate_policies.PolicyRunLoopTests.test_policy_returning_no_action_aborts_run`: L / evaluation loop。旧保証 `self.assertEqual(result.outcome, PolicyRunOutcome.ABORTED_NO_POLICY_ACTION); self.assertEqual(result.command_count, 0); self.assertEqual(result.event_log, ())`
+- `srs.test_evaluate_policies.PolicyRunLoopTests.test_repeated_invalid_action_is_suppressed_as_no_policy_action`: L / evaluation loop。旧保証 `self.assertEqual(result.outcome, PolicyRunOutcome.ABORTED_NO_POLICY_ACTION); self.assertEqual(result.command_count, 1); self.assertEqual(result.event_log[0].event_type, MOVE_REJECTED); self.assertEqual(result.action_sequence, (repeated_command,))`
+- `srs.test_evaluate_policies.PolicyRunLoopTests.test_same_input_produces_same_run_result`: L / evaluation loop。旧保証 `self.assertEqual(first, second)`
+- `srs.test_evaluate_policies.PolicyRunLoopTests.test_warp_exit_rejected_does_not_end_run`: L / evaluation loop。旧保証 `self.assertEqual(result.outcome, PolicyRunOutcome.EXITED); self.assertEqual(result.command_count, 2); self.assertEqual(result.event_log[0].event_type, WARP_EXIT_REJECTED); self.assertEqual(result.event_log[-1].event_type, WARP_EXIT_ACCEPTED)`
+
+
+## 統合CLI 5 ID / LRS 1 ID の再評価
+
+対象: `cf5169d0d173a0e66d146de2c1e16c13fbf5ada3`。旧testの形だけを必須にせず、明示的な正本・採用契約と実際の公開結果の組合せを判断する。今回は静的照合。旧injected負例は既存資料に一時実測があるが、今回新たに動的testは実行していない。
+
+## 確認済み（3 ID）
+
+1. `test_integrated_play.IntegratedPlayCliTests.test_parser_normalizes_commands`: 旧 `exit x` の `raw='EXIT X'` 単独assertがない。現行 `tests.unit.cli.test_main.CliTests.test_parser_normalizes_and_distinguishes_invalid_commands` は `exit x` のkind/directions、`exit e` のnormalized raw、MOVE/UNKNOWNのraw等を確認。`cli/parser.py` では判定前に無条件に同じ正規化を行い、有効/不正方向とも同じEXIT構築分岐が同じ `normalized` をrawに設定する。`docs/specs/integrated_cli.md` command parsing の空白・大小・comma・制御文字の契約はこの分割保証に対応。game/CLI内にcommand.rawの消費もない。旧の個別例のassertを繰り返すことは任意改善。一般化して未知のparser分岐すべてが保証されたとは主張しない。
+2. `test_integrated_play.IntegratedPlayCliTests.test_readline_unicode_decode_error_ends_session_without_traceback`: `tests.regression.test_cli_transcript_baseline.CliTranscriptBaselineTests.test_entrypoints_match_baseline` はseed42 EOFのstdout全文（最初のRESULT/LRS/SRS/HUDとprompt）、stderr・exitを基準と比較。`tests.unit.cli.test_main.CliTests.test_decode_error_exits_cleanly` はUnicodeDecodeErrorの注入時exit=0、stderr正確値、promptを確認。`cli/main.py` は初期画面writeを両ケース共通のreadline呼出前に実行し、decode例外ではstderrだけを書いて終了する。#79「UnicodeDecodeError→中断、stderr旧文面、exit0」、統合CLI画面順は分割テストで同じ意味をカバー。decode時に旧と同じ5つのassertを追加するだけなら任意。ただしその分割保証はread前共通prefixという経路に依存しており、表示出力と例外終了を同じtestで比較していない事実を記録する。
+3. `test_validate_phase1_spec.Phase1SpecValidationTests.test_unsorted_rift_edge_is_rejected`: #65 `docs/design/migration_lrs_coverage.md` fixture validator欄は逆順edge拒否と正規順受理を要求しfixture modeを指定しない。現行 `tests.regression.test_lrs_fixture_validation.LrsFixtureValidationTests.test_unsorted_rift_edge_is_rejected` はgenerated fixtureの逆順edgeで同診断を確認、`tests.regression.test_lrs_reference_replay.Phase1ReferenceReplayTests.test_all_twelve_fixtures_replay_successfully` は正順12 fixtureの受理を確認。`tools/lrs_reference_contract.py` で generated / injected は同一の `validate_injected_map` 分岐を通る。旧injected入力でも現行が拒否する一時実測は別証拠であり恒久testではない。mode固有に拒否テストを追加することは将来分岐への任意強化。固定値だけで全入力を証明したとは主張しない。
+
+## 不足あり（3 ID、INT-06・GAME-01・GAME-02）
+
+4. `test_integrated_play.IntegratedPlayCliTests.test_all_symbols_keep_profiles_with_rift_edges`: #78採用契約は `. / S / H / B / R / N / A / @` のmappingと非通常地形にriftがあってもprofileを変えず、actual topologyから生成する責務を明記。旧は各記号のdescriptorに加え game側生成後 `state.descriptor.sector_type` と `rift_blocked_edges` も確認。現行 `tests.unit.game.test_sector.SectorTests.test_all_symbols_keep_profiles_with_rift_edges` は8記号の生成前descriptorのみ。`tests.unit.srs.test_generate.SrsGenerateTests.test_all_profiles_preserve_objects_with_mixed_boundaries` はSRS直生成でtypeごとのterrain/object/warpを観測するが生成後 `state.descriptor` は検証しない。`tests.unit.game.test_sector_mixed.MixedSectorTests.test_mixed_profile_entry_observation_and_objects` はgame直生成で BASE/RESOURCE/NEBULA を確認し、#74固定観測も少数ケース。game→SRS実生成後のdescriptor保持はSRS engineの `rift_blocked_edges` 使用等に影響し、同じold assertion形式を求めるのではなく実行境界の保証不足。GAME-01としてgame作成経路のprofileとblocked topologyを検証する。対象候補 `tests/unit/game/test_sector.py`。検証: 該当unitと両標準discovery。依存 INT-05（混合sector実EXIT）とは実生成境界を共有するが同義ではない。
+5. `test_integrated_play.IntegratedPlayCliTests.test_descriptors_follow_actual_topology_and_are_symmetric`: #78は「allowed/board/rift方向はactual topologyから構成し対称性」を採用、#79/architectureはEXIT時entryと表示を維持。旧は境界sectorでingress Sの `allowed_exit_edges` が同一座標のingress省略時と等しいことを確認。新 `tests.unit.game.test_sector.SectorTests.test_descriptors_follow_actual_topology_and_are_symmetric` はingressなしで全actual edge、`test_generation_observation_reproducibility_and_ship_carryover` はS/E/W/Nでspawnのみ、固定game観測はW ingressのみ。`sector_descriptor` の現行実装ではentry引数はspawnだけだが、恒久testは例えばS入口でallowed_exit_edgesが誤変更される回帰を検出できない。ユーザー操作可能なsector接続に係る統合契約であり、単に旧と同一fixture/構文を再現する要請ではない。対象 `tests/unit/game/test_sector.py`、非中央/境界含む実topologyでentryの違いがallowed/board/riftへ影響しないことをassert、対象単体＋両discovery。GAME-02として管理。INT-05と隣接するがdescriptor作成層の異なる不変条件。
+6. `test_integrated_play.IntegratedPlayCliTests.test_interact_candidate_order_and_consumed_no_fallback`: `docs/specs/integrated_cli.md`「統合CLIの対象選択・拒否契約」は消費済み候補も対象・fallback禁止と、拒否時のLRS/SRS state不変を要求。旧は同一状態に消費済cacheと隣接stationを置き実CLI拒否の前後SRS全stateを比較。現行 `tests.unit.cli.test_main.CliTests.test_consumed_candidate_rejection_contains_identity` は同競合の実CLI拒否/ID文言のみ、`tests.integration.test_game.IntegratedGameTests.test_interact_selects_consumed_same_cell_before_stations_without_fallback` は対象選択と一回呼出を確認するがSRS応答をmock、`tests.unit.srs.test_engine_interaction.SrsEngineInteractionTests.test_resource_cache_revisit_remains_consumed` はSRS単体の実拒否全state不変（競合stationなし）。分割証拠ではgame/CLIの対象競合下で拒否後にstateを書き換える回帰は検出できない。既存 `INT-06`（実CLI操作後のgame state不変）へ対象を追加することを推奨。対象 `tests/unit/cli/test_main.py` または `tests/integration/test_game.py`、実cache+station配置でaccepted=false、対象ID・fallbackなし、全LRS/SRS state前後不変を検証。対象testと両discoveryを実行。2 station逆順は3 station正逆と2 station正順がカバーする決定順序保証の任意強化であり、同形再現だけを不足としない。
