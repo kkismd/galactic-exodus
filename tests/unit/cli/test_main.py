@@ -1,3 +1,4 @@
+import copy
 import io
 import json
 import unittest
@@ -14,6 +15,7 @@ from galactic_exodus.game import commands, engine, sector
 from galactic_exodus.game.model import GameEvent, IntegratedCommandResult, IntegratedGameState
 from galactic_exodus.lrs.topology import normalize_edge
 from tests.support.lrs_state import filled_cells, make_actual_map, make_state
+from tests.support.game_state import assert_game_state, game_state_snapshot
 from galactic_exodus.srs import contracts, engine as srs_engine, generate, model
 
 BASELINE = Path(__file__).resolve().parents[3] / 'docs/evaluations/migration_baseline/integrated-observations.json'
@@ -60,6 +62,7 @@ class CliTests(unittest.TestCase):
                 self.assertTrue(all(part in result.summary_lines[0] for part in ('N/E/S/W', 'EXIT <dir>', 'INTERACT')))
             if text == 'BOGUS':
                 self.assertEqual(result.summary_lines, ('COMMAND rejected: unknown command',))
+                self.assertEqual(result.command_type, 'UNKNOWN')
 
     def test_fixed_game_observation_summaries(self):
         for index, kind in ((1, 'reject_exit'), (3, 'exit'), (4, 'no_object'),
@@ -82,17 +85,24 @@ class CliTests(unittest.TestCase):
                     state.srs_state = replace(state.srs_state, player_position=pos,
                                               fuel=3 if kind == 'resource' else 2, max_fuel=9)
                 session = CliSession(state, self.contracts, record['before']['last_event_summary'])
+                assert_game_state(self, session.game, record['before'])
                 c = record['command']
                 command = commands.IntegratedCommand(c['kind'], tuple(c['directions']), c['raw'])
                 if kind == 'failure':
+                    before = game_state_snapshot(session.game)
+                    previous_summary = session.last_event_summary
                     with patch.object(generate, 'create_sector', side_effect=ValueError('generation failed')):
                         with self.assertRaisesRegex(ValueError, '^generation failed$'):
                             execute_command(session, command)
+                    assert_game_state(self, session.game, record['after'])
+                    self.assertEqual(game_state_snapshot(session.game), before)
+                    self.assertEqual(session.last_event_summary, previous_summary)
                 else:
                     result = execute_command(session, command)
                     actual = asdict(result)
                     actual['summary_lines'] = list(actual['summary_lines'])
                     self.assertEqual(actual, record['result'])
+                    assert_game_state(self, session.game, record['after'])
                 self.assertEqual(session.last_event_summary, record['after']['last_event_summary'])
 
     def test_rejections_and_empty_events(self):
@@ -153,14 +163,24 @@ class CliTests(unittest.TestCase):
     def test_exit_rejection_messages_with_real_game(self):
         for direction in ('S', 'W'):
             session = create_session(42, contracts=self.contracts)
+            before = game_state_snapshot(session.game)
             result = execute_command(session, parse_integrated_command('EXIT ' + direction))
             self.assertFalse(result.accepted)
+            self.assertEqual(result.command_type, 'EXIT')
             self.assertIn('no ' + direction + ' warp point', result.summary_lines[0])
+            self.assertFalse(result.changed_lrs_position)
+            self.assertFalse(result.changed_srs_position)
+            self.assertEqual(game_state_snapshot(session.game), before)
         session = self.topology_session((8, 8))
         session.game.srs_state = replace(session.game.srs_state, player_position=model.Position(8, 4))
+        before = game_state_snapshot(session.game)
         result = execute_command(session, parse_integrated_command('EXIT E'))
         self.assertFalse(result.accepted)
+        self.assertEqual(result.command_type, 'EXIT')
         self.assertIn('no E warp point', result.summary_lines[0])
+        self.assertFalse(result.changed_lrs_position)
+        self.assertFalse(result.changed_srs_position)
+        self.assertEqual(game_state_snapshot(session.game), before)
         for bypass in (False, True):
             session = self.topology_session((4, 4))
             session.game.srs_state = replace(session.game.srs_state, player_position=model.Position(4, 8), fuel=7)
@@ -172,6 +192,65 @@ class CliTests(unittest.TestCase):
                 result = execute_command(session, parse_integrated_command('EXIT N'))
             self.assertFalse(result.accepted)
             self.assertIn('blocked by RIFT' if bypass else 'no N warp point', result.summary_lines[0])
+        session = create_session(42, contracts=self.contracts)
+        session.game.lrs_state.player_position = (8, 8)
+        accepted_warp = model.SrsCommandResult(
+            session.game.srs_state,
+            (model.SrsTurnEvent(0, 'WARP_EXIT_ACCEPTED', {}),),
+        )
+        before = game_state_snapshot(session.game)
+        with patch.object(srs_engine, 'apply_srs_command', return_value=accepted_warp), \
+                patch.object(sector, 'create_srs_for_sector') as generate_sector:
+            result = execute_command(session, parse_integrated_command('EXIT E'))
+        self.assertFalse(result.accepted)
+        self.assertEqual(result.command_type, 'EXIT')
+        self.assertFalse(result.changed_lrs_position)
+        self.assertFalse(result.changed_srs_position)
+        self.assertIn('would leave LRS map', result.summary_lines[0])
+        self.assertEqual(game_state_snapshot(session.game), before)
+        generate_sector.assert_not_called()
+
+    def test_invalid_direction_results_preserve_cli_positions(self):
+        for raw, kind in (('MOVE X', 'MOVE'), ('EXIT X', 'EXIT')):
+            with self.subTest(command=raw):
+                session = create_session(42, contracts=self.contracts)
+                lrs_before = session.game.lrs_state.player_position
+                srs_before = session.game.srs_state.player_position
+                result = execute_command(session, parse_integrated_command(raw))
+                self.assertFalse(result.accepted)
+                self.assertEqual(result.command_type, kind)
+                self.assertFalse(result.changed_lrs_position)
+                self.assertFalse(result.changed_srs_position)
+                self.assertEqual(session.game.lrs_state.player_position, lrs_before)
+                self.assertEqual(session.game.srs_state.player_position, srs_before)
+                self.assertIn('invalid direction', result.summary_lines[0])
+
+    def test_repeated_cli_moves_are_accepted_and_advance_only_srs(self):
+        session = create_session(42, contracts=self.contracts)
+        lrs_before = copy.deepcopy(session.game.lrs_state)
+        srs_positions = [session.game.srs_state.player_position]
+        results = []
+        for _ in range(2):
+            result = execute_command(session, parse_integrated_command('E'))
+            results.append(result)
+            srs_positions.append(session.game.srs_state.player_position)
+        self.assertTrue(all(result.accepted for result in results))
+        self.assertEqual(srs_positions, [model.Position(0, 0), model.Position(1, 0), model.Position(2, 0)])
+        self.assertEqual(session.game.lrs_state, lrs_before)
+
+    def test_enemy_interaction_rejection_projects_result_fields(self):
+        session = create_session(42, contracts=self.contracts)
+        state = session.game.srs_state
+        enemy = model.SrsEnemyCombatState('enemy', model.SrsEnemyTier.TIER1, model.Position(0, 0), 1, 1, 1)
+        session.game.srs_state = replace(state, combat_state=model.SrsCombatState(enemies={'enemy': enemy}))
+        before = game_state_snapshot(session.game)
+        result = execute_command(session, parse_integrated_command('INTERACT'))
+        self.assertFalse(result.accepted)
+        self.assertEqual(result.command_type, 'INTERACT')
+        self.assertFalse(result.changed_lrs_position)
+        self.assertFalse(result.changed_srs_position)
+        self.assertEqual(game_state_snapshot(session.game), before)
+        self.assertIn('enemy presence', result.summary_lines[0])
 
     def test_mixed_sector_entry_hides_unknown_rift(self):
         for source in ((3, 4), (5, 4), (3, 6)):
@@ -179,6 +258,33 @@ class CliTests(unittest.TestCase):
             session.game.srs_state = replace(session.game.srs_state, player_position=model.Position(8, 4))
             result = execute_command(session, parse_integrated_command('EXIT E'))
             self.assertTrue(result.accepted)
+            destination, sector_type, object_id = {
+                (3, 4): ((4, 4), model.SectorType.BASE, 'station-1'),
+                (5, 4): ((6, 4), model.SectorType.RESOURCE, 'resource-cache-1'),
+                (3, 6): ((4, 6), model.SectorType.NEBULA, None),
+            }[source]
+            lrs = session.game.lrs_state
+            srs = session.game.srs_state
+            self.assertEqual(lrs.player_position, destination)
+            if sector_type in (model.SectorType.BASE, model.SectorType.RESOURCE):
+                north_edge = normalize_edge(destination, (destination[0], destination[1] + 1))
+                self.assertIn(north_edge, lrs.actual_map.rift_edges)
+                self.assertNotIn(north_edge, lrs.known_routes)
+            self.assertEqual(srs.descriptor.sector_type, sector_type)
+            self.assertEqual(srs.persistent_state.sector_type, sector_type)
+            self.assertEqual(srs.player_position, model.Position(0, 4))
+            self.assertIn(model.Direction.W, srs.descriptor.allowed_exit_edges)
+            self.assertIn(model.Direction.W, srs.actual_map.cell_at(srs.player_position).warp_flags)
+            if sector_type in (model.SectorType.BASE, model.SectorType.RESOURCE):
+                self.assertIn(model.Direction.N, srs.descriptor.rift_blocked_edges)
+            self.assertEqual(srs.known_state.discovered_cells, srs.persistent_state.discovered_cells)
+            self.assertEqual(srs.known_state.visited_cells, frozenset({srs.player_position}))
+            self.assertNotIn(model.Position(4, 8), srs.known_state.discovered_cells)
+            self.assertEqual(srs.known_state.discovered_cells,
+                             srs_engine.observation_area(srs.actual_map, center=srs.player_position, size=5))
+            if object_id is not None:
+                self.assertIn(object_id, srs.objects)
+                self.assertEqual(srs.actual_map.cell_at(srs.objects[object_id].position).object_id, object_id)
             rendered = render_integrated_response(session, result)
             self.assertIn('SENSOR=5x5', rendered)
             self.assertNotIn('blocked by RIFT', rendered)
@@ -203,10 +309,13 @@ class CliTests(unittest.TestCase):
                              activated_object_ids=frozenset(), celestial_body_positions={})
         session.game.srs_state = replace(state, actual_map=actual, known_state=known,
             persistent_state=persistent, objects={obj.object_id: obj for obj in objects}, player_position=center)
+        before = game_state_snapshot(session.game)
         result = execute_command(session, parse_integrated_command('INTERACT'))
         self.assertFalse(result.accepted)
+        self.assertEqual(result.command_type, 'INTERACT')
         self.assertIn('already consumed', result.summary_lines[0])
         self.assertIn('cache', result.summary_lines[0])
+        self.assertEqual(game_state_snapshot(session.game), before)
 
     def test_generated_interactions_display_lifecycle(self):
         for position, kind in (((6, 4), model.SrsObjectType.RESOURCE_CACHE),
@@ -225,17 +334,29 @@ class CliTests(unittest.TestCase):
                 state = srs_engine.reveal_observation(state, center=obj.position, contracts=self.contracts)
                 session.game.srs_state = replace(state, player_position=pos, player_state=player, fuel=8, max_fuel=10,
                     combat_state=model.SrsCombatState(player=player))
+                initial_player = player
                 result = execute_command(session, parse_integrated_command('INTERACT'))
                 self.assertTrue(result.accepted)
                 self.assertIn(obj.object_id, result.summary_lines[0])
                 if kind == model.SrsObjectType.STATION:
                     self.assertIn('activated reusable', result.summary_lines[-1])
                     current = session.game.srs_state
+                    expected_player = replace(initial_player, durability=100, energy=6, photon_torpedo_ammo=6)
+                    self.assertEqual(current.player_state, expected_player)
+                    self.assertEqual(current.combat_state.player, expected_player)
+                    self.assertTrue(current.objects[obj.object_id].activated)
+                    self.assertIn(obj.object_id, current.persistent_state.activated_object_ids)
                     damaged = replace(current.player_state, durability=40, energy=1, photon_torpedo_ammo=2)
                     session.game.srs_state = replace(current, fuel=3, player_state=damaged,
                         combat_state=replace(current.combat_state, player=damaged))
                     again = execute_command(session, parse_integrated_command('INTERACT'))
+                    self.assertTrue(again.accepted)
                     self.assertIn('activated reusable', again.summary_lines[-1])
+                    restored = session.game.srs_state
+                    self.assertEqual(restored.player_state, expected_player)
+                    self.assertEqual(restored.combat_state.player, expected_player)
+                    self.assertTrue(restored.objects[obj.object_id].activated)
+                    self.assertIn(obj.object_id, restored.persistent_state.activated_object_ids)
                 else:
                     if kind == model.SrsObjectType.RESOURCE_CACHE:
                         self.assertIn('fuel +2 -> 10', result.summary_lines[-1])
@@ -252,6 +373,7 @@ class CliTests(unittest.TestCase):
                         cells = render_display_map(replace(current, player_position=moved)).splitlines()[8 - obj.position.y].split()
                         self.assertEqual(cells[obj.position.x + 1], 's')
                     again = execute_command(session, parse_integrated_command('INTERACT'))
+                    self.assertFalse(again.accepted)
                     self.assertIn('already consumed', again.summary_lines[0])
 
     def test_salvage_display_and_enemy_drop_values(self):

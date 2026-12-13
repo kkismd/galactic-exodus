@@ -1,58 +1,17 @@
 """Compare the migrated game against the fixed #74 typed observations."""
 from __future__ import annotations
 
-import dataclasses
-import enum
 import json
 import unittest
-from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
 from galactic_exodus.game import commands, engine, sector
 from galactic_exodus.srs import contracts, engine as srs_engine, generate, model
+from tests.support.game_state import assert_game_state, cv
 
 BASELINE = Path(__file__).resolve().parents[2] / 'docs/evaluations/migration_baseline/integrated-observations.json'
-
-
-def canonical(value):
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
-
-
-def key(value):
-    if isinstance(value, enum.Enum):
-        return ['enum', type(value).__module__.removeprefix('galactic_exodus.') + '.' + type(value).__qualname__, cv(value.value)]
-    if dataclasses.is_dataclass(value) and not isinstance(value, type):
-        return ['dataclass', type(value).__module__.removeprefix('galactic_exodus.') + '.' + type(value).__qualname__,
-                [[f.name, cv(getattr(value, f.name))] for f in dataclasses.fields(value)]]
-    if isinstance(value, tuple):
-        return ['tuple', [key(x) for x in value]]
-    if isinstance(value, frozenset):
-        return ['frozenset', sorted((key(x) for x in value), key=canonical)]
-    if value is None:
-        return ['none']
-    if type(value) in (str, int, float, bool):
-        return [type(value).__name__, value]
-    raise TypeError(type(value))
-
-
-def cv(value):
-    if isinstance(value, enum.Enum):
-        return value.value
-    if dataclasses.is_dataclass(value) and not isinstance(value, type):
-        return {f.name: cv(getattr(value, f.name)) for f in dataclasses.fields(value)}
-    if isinstance(value, Mapping):
-        entries = [[key(k), cv(v)] for k, v in value.items()]
-        entries.sort(key=lambda item: canonical(item[0]))
-        return {'__mapping_entries__': entries}
-    if isinstance(value, (set, frozenset)):
-        return sorted((cv(x) for x in value), key=canonical)
-    if isinstance(value, (list, tuple)):
-        return [cv(x) for x in value]
-    if isinstance(value, (str, int, float, bool)) or value is None:
-        return value
-    raise TypeError(type(value))
 
 
 class IntegratedBaselineTests(unittest.TestCase):
@@ -63,8 +22,7 @@ class IntegratedBaselineTests(unittest.TestCase):
 
     def compare_state(self, state, recorded):
         # last_event_summary belongs to the future CLI, not the migrated game.
-        self.assertEqual(cv(state.lrs_state), recorded['lrs_state'])
-        self.assertEqual(cv(state.srs_state), recorded['srs_state'])
+        assert_game_state(self, state, recorded)
 
     def compare_result(self, result, old, before, after):
         for field in ('accepted', 'command_type', 'changed_lrs_position', 'changed_srs_position'):

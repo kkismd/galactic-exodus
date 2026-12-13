@@ -1,8 +1,8 @@
 # #80 削除前の旧テスト保証監査
 
-## 最新の判定（2026-12-08）
+## 最新の判定（2026-12-13）
 
-**監査は未完了、削除保留。** 監査対象は旧732 ID。判定の正本は [判定台帳](migration_80_assertion_status.tsv)、資産・参照の調査は [資産台帳](migration_80_inventory.tsv)。判定件数は確認済み544、履歴除外妥当169、不足あり19、未確認0（合計732）。不足あり19 IDは確定不足10項目に対応し、同じ不足が複数IDに及ぶ。
+**監査は未完了、削除保留。** 監査対象は旧732 ID。判定の正本は [判定台帳](migration_80_assertion_status.tsv)、資産・参照の調査は [資産台帳](migration_80_inventory.tsv)。判定件数は確認済み559、履歴除外妥当169、不足あり4、未確認0（合計732）。#94でINT-01〜06の15旧IDを解消し、残る不足はGAME/G-SRSの4 ID。
 
 同じ旧assert・fixtureを現行に複製する必要性を自動的には仮定しない。採用済み契約に必要な同等の公開保証が分割テストで成立するかを区別する。下記の「過去」「再評価前」「旧暫定」は過去の候補と調査履歴であり、その不足判定・件数は最新判断ではない。最新の確定不足は次節、個別行は判定台帳を優先する。例として旧 `exit x` のrawや2 station逆順を同じ形でassertしない点は直ちに確定不足とせず、意味的な保証を検討したうえで個別判定する。
 
@@ -57,7 +57,7 @@ PR #91は資料レビュー用、Issue #80の実装・削除・完了を意味�
 
 確認対象: 移行base `cf5169d0d173a0e66d146de2c1e16c13fbf5ada3`、旧実装 `obsolete/`、`migration_75_test_ids.tsv`、#65 の3対応表。旧コードを削除せずに実施した静的監査であり、この資料は削除許可ではない。
 
-## 統合CLIの確定不足（INT-01〜06）
+## 統合CLIの当初確定不足（INT-01〜06、#94で解消）
 
 基点 `cf5169d0d173a0e66d146de2c1e16c13fbf5ada3`。旧assertの構造そのものを新テストに強制しない。以下は必要な仕様/移管契約と、現行の自動回帰における観測範囲を対照したもの。旧IDのprefixは `test_integrated_play.IntegratedPlayCliTests.`。未確認・任意案は確定不足に数えない。
 
@@ -123,6 +123,30 @@ PR #91は資料レビュー用、Issue #80の実装・削除・完了を意味�
 - 旧root指定loader: 上記A/B/Cの影響と未確認の外部利用を踏まえ、互換性の受容・周知または方針変更の判断が必要。資源削除は判断・実装ゲートまで保留。
 - 静的検索は動的path、引数、globや外部利用を網羅しない。保持CSVの旧パスの案内、現役文書の参照、削除前後の隔離・wheel検証をIssue #80で完了する必要がある。
 - #65 movementの第一step/途中停止・TURN_ONLYについて指定testと固定旧SHA実装への一時比較を完了した。全fieldを恒久testがassertしたという意味ではない。下記の一時比較記録を参照。
+
+## #94 統合CLI不足15 IDの解消記録（2026-12-13）
+
+対象: `migration_80_assertion_status.tsv` のINT-01〜06、旧15 ID（INT-01/02/03/04/05/06 = 1/4/1/1/1/7）。仕様・製品コード・固定baselineは変更していない。game状態は既存ownerのまま、同じ実CLI操作について結果・イベントsummary・LRS/SRS状態を照合した。比較関数 `tests.support.game_state` を固定baselineテストとCLIテストで共有し、module間のtest importは行わない。
+
+| 旧ID | 不足ID | 現行test ID | 期待値と結果 |
+|---|---|---|---|
+| `test_unknown_command_rejected_without_crash` | INT-01 | `tests.unit.cli.test_main.CliTests.test_cli_owned_commands_do_not_mutate_state_or_summary` | UNKNOWNはaccepted=false、command_type=UNKNOWN、拒否文面・game/summary不変。成功 |
+| `test_move_invalid_direction_rejected_without_changing_positions` | INT-02 | `tests.unit.cli.test_main.CliTests.test_invalid_direction_results_preserve_cli_positions` | MOVE X拒否、command_type=MOVE、両変更flag=false、両座標不変。成功 |
+| `test_exit_invalid_direction_rejected_without_changing_positions` | INT-02 | `tests.unit.cli.test_main.CliTests.test_invalid_direction_results_preserve_cli_positions` | EXIT X拒否、command_type=EXIT、両変更flag=false、両座標不変。成功 |
+| `test_exit_bounds_defense_rejects_even_if_warp_engine_accepts` | INT-02 | `tests.unit.cli.test_main.CliTests.test_exit_rejection_messages_with_real_game` | LRS境界でWARP成功を注入してもCLI拒否、accepted/type/flags/state/生成非呼出を確認。成功 |
+| `test_interact_enemy_presence_rejects_before_target_search` | INT-02 | `tests.unit.cli.test_main.CliTests.test_enemy_interaction_rejection_projects_result_fields` | 敵存在拒否をaccepted/type/両flag/state/summaryで確認。成功 |
+| `test_repeated_direction_commands_never_move_lrs` | INT-03 | `tests.unit.cli.test_main.CliTests.test_repeated_cli_moves_are_accepted_and_advance_only_srs`; `tests.integration.test_game.IntegratedGameTests.test_repeated_moves_never_change_lrs` | 同一sessionのEを2回受理、各SRS進行・LRS不変。gameのE/N/W/S保証も保持。成功 |
+| `test_generated_objects_interaction_lifecycle` | INT-04 | `tests.unit.cli.test_main.CliTests.test_generated_interactions_display_lifecycle`; `tests.integration.test_game.IntegratedGameTests.test_generated_objects_lifecycle_and_default_choices` | station初回/再操作のaccepted、全player field、object/persistent activated、combat同期を確認。salvage再操作拒否も確認。成功 |
+| `test_mixed_profile_entry_observation_and_hidden_rift` | INT-05 | `tests.unit.cli.test_main.CliTests.test_mixed_sector_entry_hides_unknown_rift`; `tests.unit.game.test_sector_mixed.MixedSectorTests.test_mixed_profile_entry_observation_and_objects` | BASE/RESOURCE/NEBULA実EXIT後のdestination/type/entry/allowed/warp/object/観測/visited/persistentを同じstateで確認。未知RIFT隠蔽を保持。成功 |
+| `test_exit_accepted_moves_lrs_east_and_enters_new_srs_from_west` | INT-06 | `tests.unit.cli.test_main.CliTests.test_fixed_game_observation_summaries` | 同一CLI操作後のLRS/SRS全state・結果・summaryを固定観測と照合。成功 |
+| `test_exit_preserves_ship_state_and_generation_failure_is_atomic` | INT-06 | `tests.unit.cli.test_main.CliTests.test_fixed_game_observation_summaries` | 生成例外のValueError伝播、LRS/SRS state・last不変を同一操作で確認。成功 |
+| `test_exit_rejected_without_matching_warp_flag` | INT-06 | `tests.unit.cli.test_main.CliTests.test_fixed_game_observation_summaries` | EXIT拒否後の両state・result・summaryを固定観測と照合。成功 |
+| `test_interact_rejected_without_object_or_position_change` | INT-06 | `tests.unit.cli.test_main.CliTests.test_fixed_game_observation_summaries` | INTERACT拒否後の両state・result・summaryを固定観測と照合。成功 |
+| `test_resource_cache_interact_accepted_without_changing_lrs` | INT-06 | `tests.unit.cli.test_main.CliTests.test_fixed_game_observation_summaries` | cache操作後のLRS/SRS全state・result・summaryを固定観測と照合。成功 |
+| `test_station_interact_accepted_without_changing_lrs` | INT-06 | `tests.unit.cli.test_main.CliTests.test_fixed_game_observation_summaries` | station操作後のLRS/SRS全state・result・summaryを固定観測と照合。成功 |
+| `test_interact_candidate_order_and_consumed_no_fallback` | INT-06 | `tests.unit.cli.test_main.CliTests.test_consumed_candidate_rejection_contains_identity` | 消費済cache＋隣接stationの実CLI拒否でcache ID表示、fallbackなし、両state不変。成功 |
+
+対応表 `migration_75_test_ids.tsv` に3つの新規保証IDを追加し、旧ID参照と判定台帳の現行IDを同期した。元732行・既存新規保証20行を保持。検証結果はPR本文に記録する。
 
 ## 任意の改善案（確定不足に含めない）
 
