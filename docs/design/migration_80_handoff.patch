@@ -1,0 +1,427 @@
+diff --git a/README.md b/README.md
+index d216aca..92b9a9f 100644
+--- a/README.md
++++ b/README.md
+@@ -15 +15 @@ Galactic Exodus is a Python text/ASCII space roguelite under active development.
+-- Phase 1 LRS-only `play.py` and completed evaluation scripts: archived under `archive/evaluation/`
++- Phase 1 LRS-only `play.py` and completed evaluation scripts: available in [Git history](archive/evaluation/README.md)
+@@ -82 +82 @@ python -m tools.srs.run_manual_eval resource_cache_single_9x9.json --output /tmp
+-- [`docs/evaluations/README.md`](docs/evaluations/README.md): historical evaluation evidence. Archived scripts are not current gameplay implementations or specification authorities.
++- [`docs/evaluations/README.md`](docs/evaluations/README.md): historical evaluation evidence. Historical scripts are not current gameplay implementations or specification authorities.
+@@ -122 +122 @@ python -m unittest discover tests
+-- Archived code is historical evaluation support, not current runtime or operator tooling
++- Historical evaluation support is linked from Git history, not current runtime or operator tooling
+@@ -136,2 +136,2 @@ python -m unittest discover tests
+-| `obsolete/` | Temporarily retained migration sources |
+-| `archive/evaluation/` | Completed evaluation support scripts retained for reference |
++| `obsolete/` | Temporarily retained migration sources pending the deletion gate |
++| `archive/evaluation/` | Historical evaluation documentation and links to fixed source revisions |
+diff --git a/archive/README.md b/archive/README.md
+index a23aa4d..9acdf30 100644
+--- a/archive/README.md
++++ b/archive/README.md
+@@ -1 +1 @@
+-# Galactic Exodus code archive
++# Galactic Exodus archive
+@@ -3 +3 @@
+-This archive keeps completed evaluation support scripts as historical reference.
++このディレクトリは履歴資料への入口である。旧評価Pythonは削除前監査中であり、[固定SHAのファイル一覧と復元方法](evaluation/README.md)から参照できる。履歴資料は現役のruntime、仕様正本、運用ツールではない。
+@@ -5,19 +5 @@ This archive keeps completed evaluation support scripts as historical reference.
+-Archived files are not current runtime modules, gameplay specification sources, or active operator-facing tools. They are retained so past evaluation flows can be inspected or reproduced without deleting their implementation history.
+-
+-Current runtime and operator entrypoints remain outside this directory, including:
+-
+-- `experiments/galactic_exodus/integrated_play.py`
+-- `experiments/galactic_exodus/srs/run_manual_eval.py`
+-- `experiments/galactic_exodus/srs/run_fixture.py`
+-
+-Current implementation modules also remain outside this directory, including:
+-
+-- `experiments/galactic_exodus/engine.py`
+-- `experiments/galactic_exodus/display.py`
+-- `experiments/galactic_exodus/event_format.py`
+-- `experiments/galactic_exodus/hud.py`
+-- `experiments/galactic_exodus/simulate.py`
+-
+-`simulate.py` is intentionally not archived because `engine.py` imports it directly for current Phase 1 map generation behavior.
+-
+-See [`evaluation/README.md`](evaluation/README.md) for the archived evaluation file mapping.
++現役のCLI・fixture runnerは[ルートREADME](../README.md)を参照する。
+diff --git a/archive/evaluation/README.md b/archive/evaluation/README.md
+index 9488d4c..0287c75 100644
+--- a/archive/evaluation/README.md
++++ b/archive/evaluation/README.md
+@@ -1 +1 @@
+-# Evaluation support archive
++# 評価支援の履歴
+@@ -3 +3 @@
+-This directory contains completed evaluation support scripts. They were archived after the Python inventory in #1336 and the follow-up decision in #1340.
++このディレクトリには評価資料の案内を保持する。旧評価Python 19件は削除前監査中であり、移植前の固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01` の履歴からも参照できる。これらは現役の製品コードやゲーム仕様ではない。旧TBX時代のissueは `kkismd/tbx#番号` として参照する。
+@@ -5 +5,21 @@ This directory contains completed evaluation support scripts. They were archived
+-The files are kept for past evaluation reproduction and reference only. They are not current runtime modules, current gameplay specification authorities, or active operator-facing tools.
++| 固定SHAのファイル |
++|---|
++| [`archive/evaluation/manual_sessions/create_manual_sessions_csv.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/manual_sessions/create_manual_sessions_csv.py) |
++| [`archive/evaluation/manual_sessions/evaluate_manual_sessions.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/manual_sessions/evaluate_manual_sessions.py) |
++| [`archive/evaluation/manual_sessions/run_manual_sessions.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/manual_sessions/run_manual_sessions.py) |
++| [`archive/evaluation/manual_sessions/test_run_manual_sessions.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/manual_sessions/test_run_manual_sessions.py) |
++| [`archive/evaluation/phase1_lrs/evaluate_policies.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/phase1_lrs/evaluate_policies.py) |
++| [`archive/evaluation/phase1_lrs/fuel_metrics.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/phase1_lrs/fuel_metrics.py) |
++| [`archive/evaluation/phase1_lrs/metrics.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/phase1_lrs/metrics.py) |
++| [`archive/evaluation/phase1_lrs/play.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/phase1_lrs/play.py) |
++| [`archive/evaluation/phase1_lrs/test_play.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/phase1_lrs/test_play.py) |
++| [`archive/evaluation/phase1_lrs/validate_phase1_spec.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/phase1_lrs/validate_phase1_spec.py) |
++| [`archive/evaluation/phase1_lrs/validate_phase1b_results.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/phase1_lrs/validate_phase1b_results.py) |
++| [`archive/evaluation/srs/evaluate_policies.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/srs/evaluate_policies.py) |
++| [`archive/evaluation/srs/validate_phase2_decisions.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/srs/validate_phase2_decisions.py) |
++| [`archive/evaluation/srs/validate_phase2_initial_model.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/srs/validate_phase2_initial_model.py) |
++| [`archive/evaluation/srs/validate_phase2_results.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/srs/validate_phase2_results.py) |
++| [`archive/evaluation/srs/validate_phase2_srs_elements.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/srs/validate_phase2_srs_elements.py) |
++| [`archive/evaluation/srs/validate_phase2_srs_generation.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/srs/validate_phase2_srs_generation.py) |
++| [`archive/evaluation/srs/validate_phase2_srs_movement.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/srs/validate_phase2_srs_movement.py) |
++| [`archive/evaluation/srs/validate_phase2_srs_spec.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/srs/validate_phase2_srs_spec.py) |
+@@ -7 +27 @@ The files are kept for past evaluation reproduction and reference only. They are
+-## File mapping
++履歴の再現は現在のcheckoutを変更せず、別worktreeで行う。
+@@ -9,21 +29,4 @@ The files are kept for past evaluation reproduction and reference only. They are
+-| Original path | Archived path |
+-|---|---|
+-| `experiments/galactic_exodus/create_manual_sessions_csv.py` | `experiments/galactic_exodus/archive/evaluation/manual_sessions/create_manual_sessions_csv.py` |
+-| `experiments/galactic_exodus/evaluate_manual_sessions.py` | `experiments/galactic_exodus/archive/evaluation/manual_sessions/evaluate_manual_sessions.py` |
+-| `experiments/galactic_exodus/run_manual_sessions.py` | `experiments/galactic_exodus/archive/evaluation/manual_sessions/run_manual_sessions.py` |
+-| `experiments/galactic_exodus/test_run_manual_sessions.py` | `experiments/galactic_exodus/archive/evaluation/manual_sessions/test_run_manual_sessions.py` |
+-| `experiments/galactic_exodus/evaluate_policies.py` | `experiments/galactic_exodus/archive/evaluation/phase1_lrs/evaluate_policies.py` |
+-| `experiments/galactic_exodus/fuel_metrics.py` | `experiments/galactic_exodus/archive/evaluation/phase1_lrs/fuel_metrics.py` |
+-| `experiments/galactic_exodus/metrics.py` | `experiments/galactic_exodus/archive/evaluation/phase1_lrs/metrics.py` |
+-| `experiments/galactic_exodus/play.py` | `experiments/galactic_exodus/archive/evaluation/phase1_lrs/play.py` |
+-| `experiments/galactic_exodus/test_play.py` | `experiments/galactic_exodus/archive/evaluation/phase1_lrs/test_play.py` |
+-| `experiments/galactic_exodus/validate_phase1_spec.py` | `experiments/galactic_exodus/archive/evaluation/phase1_lrs/validate_phase1_spec.py` |
+-| `experiments/galactic_exodus/validate_phase1b_results.py` | `experiments/galactic_exodus/archive/evaluation/phase1_lrs/validate_phase1b_results.py` |
+-| `experiments/galactic_exodus/srs/evaluate_policies.py` | `experiments/galactic_exodus/archive/evaluation/srs/evaluate_policies.py` |
+-| `experiments/galactic_exodus/srs/validate_phase2_decisions.py` | `experiments/galactic_exodus/archive/evaluation/srs/validate_phase2_decisions.py` |
+-| `experiments/galactic_exodus/srs/validate_phase2_initial_model.py` | `experiments/galactic_exodus/archive/evaluation/srs/validate_phase2_initial_model.py` |
+-| `experiments/galactic_exodus/srs/validate_phase2_results.py` | `experiments/galactic_exodus/archive/evaluation/srs/validate_phase2_results.py` |
+-| `experiments/galactic_exodus/srs/validate_phase2_srs_elements.py` | `experiments/galactic_exodus/archive/evaluation/srs/validate_phase2_srs_elements.py` |
+-| `experiments/galactic_exodus/srs/validate_phase2_srs_generation.py` | `experiments/galactic_exodus/archive/evaluation/srs/validate_phase2_srs_generation.py` |
+-| `experiments/galactic_exodus/srs/validate_phase2_srs_movement.py` | `experiments/galactic_exodus/archive/evaluation/srs/validate_phase2_srs_movement.py` |
+-| `experiments/galactic_exodus/srs/validate_phase2_srs_spec.py` | `experiments/galactic_exodus/archive/evaluation/srs/validate_phase2_srs_spec.py` |
++```bash
++git worktree add --detach /tmp/galactic-exodus-history 208dfb099e382e695ea1b6797b8e5c12313b6a01
++cd /tmp/galactic-exodus-history
++```
+@@ -31,5 +34 @@ The files are kept for past evaluation reproduction and reference only. They are
+-## Active exclusions
+-
+-`simulate.py` stays in the active tree because it is imported directly by `engine.py`. Moving it would change the current runtime dependency graph and should be handled only by a dedicated refactor that separates map generation from evaluation helpers.
+-
+-`integrated_play.py`, `srs/run_manual_eval.py`, and `srs/run_fixture.py` stay active because they are current operator or fixture entrypoints. `run_manual_sessions.py` moved into this archive because it is coupled to the archived Phase 1 LRS CLI and manual-session evaluation flow.
++現役の起動・fixture runnerは[ルートREADME](../../README.md)を参照する。
+diff --git a/archive/evaluation/manual_sessions/README.md b/archive/evaluation/manual_sessions/README.md
+index b2c2055..7b2f264 100644
+--- a/archive/evaluation/manual_sessions/README.md
++++ b/archive/evaluation/manual_sessions/README.md
+@@ -3 +3 @@
+-This directory contains Phase 1 manual-session evaluation support.
++Phase 1手動評価スクリプトは削除前監査中であり、固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01` のGit履歴に保持する。これらは現役のruntime、仕様、運用ツールではない。
+@@ -5,3 +5 @@ This directory contains Phase 1 manual-session evaluation support.
+-These scripts are retained for historical replay and recovery only. They are not current runtime modules, current gameplay specification sources, or active operator-facing tools.
+-
+-| File | Role |
++| 固定SHAのファイル | 役割 |
+@@ -9,4 +7,4 @@ These scripts are retained for historical replay and recovery only. They are not
+-| `run_manual_sessions.py` | Run archived Phase 1 LRS `play.py`, collect per-seed feedback, and append `prototype_manual_sessions.csv` rows |
+-| `test_run_manual_sessions.py` | Regression tests for the archived manual-session runner |
+-| `evaluate_manual_sessions.py` | Validate historical `prototype_manual_sessions.csv` rows against GameLog v3 JSON logs |
+-| `create_manual_sessions_csv.py` | Rebuild scaffold CSV rows from stored JSON logs |
++| [`run_manual_sessions.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/manual_sessions/run_manual_sessions.py) | 旧Phase 1 CLIのセッション収集 |
++| [`test_run_manual_sessions.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/manual_sessions/test_run_manual_sessions.py) | 旧runnerの回帰テスト |
++| [`evaluate_manual_sessions.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/manual_sessions/evaluate_manual_sessions.py) | 過去のセッション記録とログの照合 |
++| [`create_manual_sessions_csv.py`](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/manual_sessions/create_manual_sessions_csv.py) | 保存ログからCSVの雛形を再作成 |
+@@ -14 +12 @@ These scripts are retained for historical replay and recovery only. They are not
+-`run_manual_sessions.py` defaults to `archive/evaluation/phase1_lrs/play.py`, so it stays archived with the Phase 1 LRS-only CLI rather than remaining as an active operator tool.
++[旧コードの復元手順](../README.md)は別worktreeを使用する。
+diff --git a/docs/archive/phase1_reference_fixture_plan.md b/docs/archive/phase1_reference_fixture_plan.md
+index b1d276b..f76bfda 100644
+--- a/docs/archive/phase1_reference_fixture_plan.md
++++ b/docs/archive/phase1_reference_fixture_plan.md
+@@ -2,0 +3,2 @@
++> 履歴注記: この文書に記載された旧コード・fixtureのパスと実行例は、[固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01`](https://github.com/kkismd/galactic-exodus/tree/208dfb099e382e695ea1b6797b8e5c12313b6a01) のcheckoutに対応する。現行の起動・テスト手順はルートREADMEを参照する。旧TBX issue番号は `kkismd/tbx#番号` を意味する。
++
+diff --git a/docs/archive/phase1_spec.md b/docs/archive/phase1_spec.md
+index a5c992c..6b57652 100644
+--- a/docs/archive/phase1_spec.md
++++ b/docs/archive/phase1_spec.md
+@@ -2,0 +3,2 @@
++> 履歴注記: この文書に記載された旧コード・fixtureのパスと実行例は、[固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01`](https://github.com/kkismd/galactic-exodus/tree/208dfb099e382e695ea1b6797b8e5c12313b6a01) のcheckoutに対応する。現行の起動・テスト手順はルートREADMEを参照する。旧TBX issue番号は `kkismd/tbx#番号` を意味する。
++
+diff --git a/docs/archive/phase2_srs_generation.md b/docs/archive/phase2_srs_generation.md
+index 5695528..5451c0c 100644
+--- a/docs/archive/phase2_srs_generation.md
++++ b/docs/archive/phase2_srs_generation.md
+@@ -2,0 +3,2 @@
++> 履歴注記: この文書に記載された旧コード・fixtureのパスと実行例は、[固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01`](https://github.com/kkismd/galactic-exodus/tree/208dfb099e382e695ea1b6797b8e5c12313b6a01) のcheckoutに対応する。現行の起動・テスト手順はルートREADMEを参照する。旧TBX issue番号は `kkismd/tbx#番号` を意味する。
++
+diff --git a/docs/design/architecture.md b/docs/design/architecture.md
+index e876271..72acb50 100644
+--- a/docs/design/architecture.md
++++ b/docs/design/architecture.md
+@@ -2,0 +3,2 @@
++> 履歴注記: 本文の旧実装・旧fixtureパスと旧実行例は調査時点の記録であり、[移植前の固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01`](https://github.com/kkismd/galactic-exodus/tree/208dfb099e382e695ea1b6797b8e5c12313b6a01) で参照できる。現在の移行進捗・削除ゲートは Issue #72 / #80 を確認する。
++
+diff --git a/docs/design/migration_inventory.md b/docs/design/migration_inventory.md
+index 275bfae..d2e38e8 100644
+--- a/docs/design/migration_inventory.md
++++ b/docs/design/migration_inventory.md
+@@ -2,0 +3,2 @@
++> 履歴注記: 本文の旧実装・旧fixtureパスと旧実行例は調査時点の記録であり、[移植前の固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01`](https://github.com/kkismd/galactic-exodus/tree/208dfb099e382e695ea1b6797b8e5c12313b6a01) で参照できる。現在の移行進捗・削除ゲートは Issue #72 / #80 を確認する。
++
+diff --git a/docs/design/migration_inventory_raw.md b/docs/design/migration_inventory_raw.md
+index 0c643e4..a2222bc 100644
+--- a/docs/design/migration_inventory_raw.md
++++ b/docs/design/migration_inventory_raw.md
+@@ -2,0 +3,2 @@
++> 履歴注記: 本文の旧実装・旧fixtureパスと旧実行例は調査時点の記録であり、[移植前の固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01`](https://github.com/kkismd/galactic-exodus/tree/208dfb099e382e695ea1b6797b8e5c12313b6a01) で参照できる。現在の移行進捗・削除ゲートは Issue #72 / #80 を確認する。
++
+diff --git a/docs/design/migration_plan.md b/docs/design/migration_plan.md
+index 9e23b6f..7fb90c0 100644
+--- a/docs/design/migration_plan.md
++++ b/docs/design/migration_plan.md
+@@ -2,0 +3,2 @@
++> 履歴注記: 本文の旧実装・旧fixtureパスと旧実行例は調査時点の記録であり、[移植前の固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01`](https://github.com/kkismd/galactic-exodus/tree/208dfb099e382e695ea1b6797b8e5c12313b6a01) で参照できる。現在の移行進捗・削除ゲートは Issue #72 / #80 を確認する。
++
+diff --git a/docs/design/migration_srs_evaluation_coverage.md b/docs/design/migration_srs_evaluation_coverage.md
+index a20ef33..7fc6f5a 100644
+--- a/docs/design/migration_srs_evaluation_coverage.md
++++ b/docs/design/migration_srs_evaluation_coverage.md
+@@ -2,0 +3,2 @@
++> 履歴注記: 本文の旧実装・旧fixtureパスと旧実行例は調査時点の記録であり、[移植前の固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01`](https://github.com/kkismd/galactic-exodus/tree/208dfb099e382e695ea1b6797b8e5c12313b6a01) で参照できる。現在の移行進捗・削除ゲートは Issue #72 / #80 を確認する。
++
+diff --git a/docs/evaluations/README.md b/docs/evaluations/README.md
+index f5bc72b..6eb43e8 100644
+--- a/docs/evaluations/README.md
++++ b/docs/evaluations/README.md
+@@ -15 +15 @@
+-   - 主な関連issue: #1067, #1068, #1059
++   - 主な関連issue: kkismd/tbx#1067, kkismd/tbx#1068, kkismd/tbx#1059
+@@ -19 +19 @@
+-   - 主な関連issue: #1039, #1040
++   - 主な関連issue: kkismd/tbx#1039, kkismd/tbx#1040
+@@ -23 +23 @@
+-   - 主な関連issue: #1040
++   - 主な関連issue: kkismd/tbx#1040
+@@ -30 +30 @@
+-   - 主な関連issue: #1162, #1081, #1163
++   - 主な関連issue: kkismd/tbx#1162, kkismd/tbx#1081, kkismd/tbx#1163
+@@ -42 +42 @@
+-- 完了済み評価支援スクリプトは `../../archive/evaluation/` 配下に保持する。
++- 完了済み評価支援スクリプトの旧版は [固定SHAの履歴](../../archive/evaluation/README.md) を参照する。各評価レポートの旧コマンド・パスは固定SHAの旧checkout用であり、現行ツリーでの実行方法ではない。
+diff --git a/docs/evaluations/phase1_fuel_comparison_low_initial_seed_1_1000.md b/docs/evaluations/phase1_fuel_comparison_low_initial_seed_1_1000.md
+index b6b8c40..f847f43 100644
+--- a/docs/evaluations/phase1_fuel_comparison_low_initial_seed_1_1000.md
++++ b/docs/evaluations/phase1_fuel_comparison_low_initial_seed_1_1000.md
+@@ -2,0 +3,2 @@
++> 履歴注記: この文書に記載された旧コード・fixtureのパスと実行例は、[固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01`](https://github.com/kkismd/galactic-exodus/tree/208dfb099e382e695ea1b6797b8e5c12313b6a01) のcheckoutに対応する。現行の起動・テスト手順はルートREADMEを参照する。旧TBX issue番号は `kkismd/tbx#番号` を意味する。
++
+diff --git a/docs/evaluations/phase1_fuel_comparison_seed_1_1000.md b/docs/evaluations/phase1_fuel_comparison_seed_1_1000.md
+index 08c1016..732ef94 100644
+--- a/docs/evaluations/phase1_fuel_comparison_seed_1_1000.md
++++ b/docs/evaluations/phase1_fuel_comparison_seed_1_1000.md
+@@ -2,0 +3,2 @@
++> 履歴注記: この文書に記載された旧コード・fixtureのパスと実行例は、[固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01`](https://github.com/kkismd/galactic-exodus/tree/208dfb099e382e695ea1b6797b8e5c12313b6a01) のcheckoutに対応する。現行の起動・テスト手順はルートREADMEを参照する。旧TBX issue番号は `kkismd/tbx#番号` を意味する。
++
+diff --git a/docs/evaluations/phase1_prototype_playtest.md b/docs/evaluations/phase1_prototype_playtest.md
+index beabe01..0608ce2 100644
+--- a/docs/evaluations/phase1_prototype_playtest.md
++++ b/docs/evaluations/phase1_prototype_playtest.md
+@@ -2,0 +3,2 @@
++> 履歴注記: この文書に記載された旧コード・fixtureのパスと実行例は、[固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01`](https://github.com/kkismd/galactic-exodus/tree/208dfb099e382e695ea1b6797b8e5c12313b6a01) のcheckoutに対応する。現行の起動・テスト手順はルートREADMEを参照する。旧TBX issue番号は `kkismd/tbx#番号` を意味する。
++
+diff --git a/docs/evaluations/phase2_srs_playtest.md b/docs/evaluations/phase2_srs_playtest.md
+index 2ebc254..d78a398 100644
+--- a/docs/evaluations/phase2_srs_playtest.md
++++ b/docs/evaluations/phase2_srs_playtest.md
+@@ -2,0 +3,2 @@
++> 履歴注記: この文書に記載された旧コード・fixtureのパスと実行例は、[固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01`](https://github.com/kkismd/galactic-exodus/tree/208dfb099e382e695ea1b6797b8e5c12313b6a01) のcheckoutに対応する。現行の起動・テスト手順はルートREADMEを参照する。旧TBX issue番号は `kkismd/tbx#番号` を意味する。
++
+diff --git a/docs/python_inventory.md b/docs/python_inventory.md
+index 0052d1e..b5ba779 100644
+--- a/docs/python_inventory.md
++++ b/docs/python_inventory.md
+@@ -2,0 +3,2 @@
++> 履歴注記: この文書に記載された旧コード・fixtureのパスと実行例は、[固定SHA `208dfb099e382e695ea1b6797b8e5c12313b6a01`](https://github.com/kkismd/galactic-exodus/tree/208dfb099e382e695ea1b6797b8e5c12313b6a01) のcheckoutに対応する。現行の起動・テスト手順はルートREADMEを参照する。旧TBX issue番号は `kkismd/tbx#番号` を意味する。
++
+diff --git a/docs/specs/README.md b/docs/specs/README.md
+index 2d94bd3..710093b 100644
+--- a/docs/specs/README.md
++++ b/docs/specs/README.md
+@@ -8 +8 @@ Galactic Exodus では、issue comment、設計メモ、fixtures、snapshots、R
+-今後は、ゲームルールや実装判断の正本を `experiments/galactic_exodus/docs/specs/` に集約し、実装 issue は対応する spec file を `Source of truth` として参照する。
++今後は、ゲームルールや実装判断の正本を `docs/specs/` に集約し、実装 issue は対応する spec file を `Source of truth` として参照する。
+@@ -15,3 +15,3 @@ Galactic Exodus では、issue comment、設計メモ、fixtures、snapshots、R
+-| `experiments/galactic_exodus/docs/specs/` | 仕様正本。実装 issue が参照する source of truth。 |
+-| `experiments/galactic_exodus/docs/evaluations/` | 評価根拠。比較レポート、観察、再現手順を保持するが、現行仕様正本としては扱わない。 |
+-| `experiments/galactic_exodus/docs/design/` | 表示案・比較サンプル・設計メモ。ゲームルール正本としては扱わない。 |
++| `docs/specs/` | 仕様正本。実装 issue が参照する source of truth。 |
++| `docs/evaluations/` | 評価根拠。比較レポート、観察、再現手順を保持するが、現行仕様正本としては扱わない。 |
++| `docs/design/` | 表示案・比較サンプル・設計メモ。ゲームルール正本としては扱わない。 |
+@@ -19 +19 @@ Galactic Exodus では、issue comment、設計メモ、fixtures、snapshots、R
+-| README | 実行方法・ユーザー向け説明。詳細仕様は experiments/galactic_exodus/docs/specs へリンクする。 |
++| README | 実行方法・ユーザー向け説明。詳細仕様は docs/specs へリンクする。 |
+@@ -28 +28 @@ issue comment で仕様を確定してよい。ただし、確定した仕様は
+-### 2. experiments/galactic_exodus/docs/specs が正本
++### 2. docs/specs が正本
+@@ -34 +34 @@ Source of truth:
+-  experiments/galactic_exodus/docs/specs/<spec-file>.md
++  docs/specs/<spec-file>.md
+@@ -43 +43 @@ Implementation PR:
+-### 3. experiments/galactic_exodus/docs/design は正本ではない
++### 3. docs/design は正本ではない
+@@ -45 +45 @@ Implementation PR:
+-`experiments/galactic_exodus/docs/design/galactic_exodus_display_samples.md` のような文書は、表示案や比較サンプルとして扱う。
++`docs/design/galactic_exodus_display_samples.md` のような文書は、表示案や比較サンプルとして扱う。
+@@ -48 +48 @@ Implementation PR:
+-### 3.5. experiments/galactic_exodus/docs/evaluations は評価根拠
++### 3.5. docs/evaluations は評価根拠
+@@ -50,2 +50,2 @@ Implementation PR:
+-`experiments/galactic_exodus/docs/evaluations/` は、採用判断の根拠となる評価結果・比較・観察・再現手順を集約する。
+-この配下の Markdown は現行仕様の正本ではなく、current source は `experiments/galactic_exodus/docs/specs/` を参照する。
++`docs/evaluations/` は、採用判断の根拠となる評価結果・比較・観察・再現手順を集約する。
++この配下の Markdown は現行仕様の正本ではなく、current source は `docs/specs/` を参照する。
+@@ -85 +85 @@ B. spec file 反映用の後続 issue が作成済みで、そのリンクが本
+-#1259 時点では、この README のみを追加し、既存仕様本文の完全移植は後続 issue に分ける。
++kkismd/tbx#1259 時点では、この README のみを追加し、既存仕様本文の完全移植は後続 issue に分ける。
+@@ -89,10 +89,10 @@ B. spec file 反映用の後続 issue が作成済みで、そのリンクが本
+-| [`srs_warp.md`](srs_warp.md) | #1088, #1254, #1255 | #1262 で追加 |
+-| `srs_map_generation.md` | #1085, #1086, #1088 | #1263 / #1264 と連動 |
+-| [`srs_movement.md`](srs_movement.md) | #1083, #1089 | #1267 で追加 |
+-| [`srs_objects.md`](srs_objects.md) | #1266, #1288 | #1288 で追加 |
+-| [`srs_encounter.md`](srs_encounter.md) | #1178, #1194, #1320 | #1320 で追加 |
+-| [`srs_combat.md`](srs_combat.md) | #1178, #1194, #1319 | #1319 で追加 |
+-| [`integrated_cli.md`](integrated_cli.md) | #1241, #1242, #1243, #1244, #1245 | #1268 / #1279 で追加・補完 |
+-| [`display.md`](display.md) | #1076, #1214, #1218, #1230-#1235 | #1322 で追加 |
+-| [`lrs_gameplay.md`](lrs_gameplay.md) | #1040, #1047, #1058, #1323, #1354 | #1323 で追加、#1354 で rename |
+-| `balance.md` | #1178, #1194, #1257 | 後続候補 |
++| [`srs_warp.md`](srs_warp.md) | kkismd/tbx#1088, kkismd/tbx#1254, kkismd/tbx#1255 | kkismd/tbx#1262 で追加 |
++| `srs_map_generation.md` | kkismd/tbx#1085, kkismd/tbx#1086, kkismd/tbx#1088 | kkismd/tbx#1263 / kkismd/tbx#1264 と連動 |
++| [`srs_movement.md`](srs_movement.md) | kkismd/tbx#1083, kkismd/tbx#1089 | kkismd/tbx#1267 で追加 |
++| [`srs_objects.md`](srs_objects.md) | kkismd/tbx#1266, kkismd/tbx#1288 | kkismd/tbx#1288 で追加 |
++| [`srs_encounter.md`](srs_encounter.md) | kkismd/tbx#1178, kkismd/tbx#1194, kkismd/tbx#1320 | kkismd/tbx#1320 で追加 |
++| [`srs_combat.md`](srs_combat.md) | kkismd/tbx#1178, kkismd/tbx#1194, kkismd/tbx#1319 | kkismd/tbx#1319 で追加 |
++| [`integrated_cli.md`](integrated_cli.md) | kkismd/tbx#1241, kkismd/tbx#1242, kkismd/tbx#1243, kkismd/tbx#1244, kkismd/tbx#1245 | kkismd/tbx#1268 / kkismd/tbx#1279 で追加・補完 |
++| [`display.md`](display.md) | kkismd/tbx#1076, kkismd/tbx#1214, kkismd/tbx#1218, kkismd/tbx#1230-kkismd/tbx#1235 | kkismd/tbx#1322 で追加 |
++| [`lrs_gameplay.md`](lrs_gameplay.md) | kkismd/tbx#1040, kkismd/tbx#1047, kkismd/tbx#1058, kkismd/tbx#1323, kkismd/tbx#1354 | kkismd/tbx#1323 で追加、kkismd/tbx#1354 で rename |
++| `balance.md` | kkismd/tbx#1178, kkismd/tbx#1194, kkismd/tbx#1257 | 後続候補 |
+@@ -102 +102 @@ B. spec file 反映用の後続 issue が作成済みで、そのリンクが本
+-#1260 の棚卸し結果に基づき、まず次を優先する。
++kkismd/tbx#1260 の棚卸し結果に基づき、まず次を優先する。
+@@ -105,6 +105,6 @@ B. spec file 反映用の後続 issue が作成済みで、そのリンクが本
+-1. #1088 WARP仕様 -> srs_warp.md
+-2. #1088 terrain-count / generation profile -> srs_map_generation.md または実装follow-up
+-3. #1241 integrated CLI / EXIT -> integrated_cli.md
+-4. #1083/#1089 SRS movement / exploration -> srs_movement.md
+-5. #1178/#1194 encounter / combat / balance -> srs_encounter.md, srs_combat.md, balance.md
+-6. #1076 display baseline -> [`display.md`](display.md)
++1. kkismd/tbx#1088 WARP仕様 -> srs_warp.md
++2. kkismd/tbx#1088 terrain-count / generation profile -> srs_map_generation.md または実装follow-up
++3. kkismd/tbx#1241 integrated CLI / EXIT -> integrated_cli.md
++4. kkismd/tbx#1083/#1089 SRS movement / exploration -> srs_movement.md
++5. kkismd/tbx#1178/#1194 encounter / combat / balance -> srs_encounter.md, srs_combat.md, balance.md
++6. kkismd/tbx#1076 display baseline -> [`display.md`](display.md)
+diff --git a/docs/specs/lrs_gameplay.md b/docs/specs/lrs_gameplay.md
+index 89e4092..1b951ed 100644
+--- a/docs/specs/lrs_gameplay.md
++++ b/docs/specs/lrs_gameplay.md
+@@ -43,3 +43,3 @@ authority 優先順位:
+-- 実装: `experiments/galactic_exodus/engine.py`, `experiments/galactic_exodus/display.py`, `experiments/galactic_exodus/hud.py`, `experiments/galactic_exodus/event_format.py`
+-- archive reference: `experiments/galactic_exodus/archive/evaluation/phase1_lrs/play.py`, `experiments/galactic_exodus/archive/evaluation/phase1_lrs/evaluate_policies.py`
+-- fixture / validator: `experiments/galactic_exodus/fixtures/phase1_reference.json`, `experiments/galactic_exodus/archive/evaluation/phase1_lrs/validate_phase1_spec.py`
++- 実装: `src/galactic_exodus/lrs/engine.py`, `src/galactic_exodus/cli/lrs_render.py`, `src/galactic_exodus/cli/hud.py`, `src/galactic_exodus/cli/lrs_event_format.py`
++- archive reference: [play.py](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/phase1_lrs/play.py)（履歴）, [evaluate_policies.py](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/phase1_lrs/evaluate_policies.py)（履歴）
++- fixture / validator: `tests/fixtures/lrs/phase1_reference.json`, [validate_phase1_spec.py](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/phase1_lrs/validate_phase1_spec.py)（履歴）
+@@ -85,2 +85,2 @@ current implementation が持つ外部契約:
+-- `fixtures/phase1_reference.json` root `schema_version == 1`
+-- `fixtures/phase1_reference.json` root `game_log_schema_version == 3`
++- `tests/fixtures/lrs/phase1_reference.json` root `schema_version == 1`
++- `tests/fixtures/lrs/phase1_reference.json` root `game_log_schema_version == 3`
+@@ -91,2 +91,2 @@ LRS gameplay で参照する入力:
+-- fixture validator: `experiments/galactic_exodus/archive/evaluation/phase1_lrs/validate_phase1_spec.py`
+-- replay fixture: `experiments/galactic_exodus/fixtures/phase1_reference.json`
++- fixture validator: [validate_phase1_spec.py](https://github.com/kkismd/galactic-exodus/blob/208dfb099e382e695ea1b6797b8e5c12313b6a01/archive/evaluation/phase1_lrs/validate_phase1_spec.py)（履歴）
++- replay fixture: `tests/fixtures/lrs/phase1_reference.json`
+@@ -339 +339 @@ comparison policy:
+-- `experiments/galactic_exodus/fixtures/phase1_reference.json` はそのための external contract である
++- `tests/fixtures/lrs/phase1_reference.json` はそのための external contract である
+@@ -459 +459 @@ file:
+-- `experiments/galactic_exodus/fixtures/phase1_reference.json`
++- `tests/fixtures/lrs/phase1_reference.json`
+@@ -498 +498 @@ mandatory scenario inventory:
+-- `fixtures/phase1_reference.json`: cross-implementation state-transition comparison
++- `tests/fixtures/lrs/phase1_reference.json`: cross-implementation state-transition comparison
+diff --git a/docs/specs/srs_combat.md b/docs/specs/srs_combat.md
+index 43dc75a..a41bb6d 100644
+--- a/docs/specs/srs_combat.md
++++ b/docs/specs/srs_combat.md
+@@ -83 +83 @@ authority優先順位:
+-- regression: `experiments/galactic_exodus/srs/test_engine_combat.py`, `experiments/galactic_exodus/srs/test_fixture_regression.py`, `experiments/galactic_exodus/srs/fixtures/combat_*.json`
++- regression: `tests/unit/srs/test_engine_combat.py`, `tests/unit/srs/test_fixture_regression.py`, `tests/fixtures/srs/combat_*.json`
+@@ -586,2 +586,2 @@ Regression test:
+-- `experiments/galactic_exodus/srs/test_engine_combat.py`
+-- `experiments/galactic_exodus/srs/test_fixture_regression.py`
++- `tests/unit/srs/test_engine_combat.py`
++- `tests/unit/srs/test_fixture_regression.py`
+@@ -591,17 +591,17 @@ Fixture:
+-- `experiments/galactic_exodus/srs/fixtures/combat_attack_blocked_los_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_attack_clear_los_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_attack_out_of_range_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_core_state_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_counterattack_salvage_drop_object_tier2_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_enemy_counterattack_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_enemy_counterattack_fallback_energy_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_enemy_defend_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_enemy_movement_tiebreak_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_energy_pressure_danger3_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_energy_pressure_danger4_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_phaser_attack_damage_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_salvage_drop_object_tier3_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_salvage_drop_occupied_cell_skip_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_salvage_drop_then_interact_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_salvage_no_drop_tier1_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_torpedo_destroy_no_counterattack_9x9.json`
++- `tests/fixtures/srs/combat_attack_blocked_los_9x9.json`
++- `tests/fixtures/srs/combat_attack_clear_los_9x9.json`
++- `tests/fixtures/srs/combat_attack_out_of_range_9x9.json`
++- `tests/fixtures/srs/combat_core_state_9x9.json`
++- `tests/fixtures/srs/combat_counterattack_salvage_drop_object_tier2_9x9.json`
++- `tests/fixtures/srs/combat_enemy_counterattack_9x9.json`
++- `tests/fixtures/srs/combat_enemy_counterattack_fallback_energy_9x9.json`
++- `tests/fixtures/srs/combat_enemy_defend_9x9.json`
++- `tests/fixtures/srs/combat_enemy_movement_tiebreak_9x9.json`
++- `tests/fixtures/srs/combat_energy_pressure_danger3_9x9.json`
++- `tests/fixtures/srs/combat_energy_pressure_danger4_9x9.json`
++- `tests/fixtures/srs/combat_phaser_attack_damage_9x9.json`
++- `tests/fixtures/srs/combat_salvage_drop_object_tier3_9x9.json`
++- `tests/fixtures/srs/combat_salvage_drop_occupied_cell_skip_9x9.json`
++- `tests/fixtures/srs/combat_salvage_drop_then_interact_9x9.json`
++- `tests/fixtures/srs/combat_salvage_no_drop_tier1_9x9.json`
++- `tests/fixtures/srs/combat_torpedo_destroy_no_counterattack_9x9.json`
+diff --git a/docs/specs/srs_encounter.md b/docs/specs/srs_encounter.md
+index 523aa8b..3dba488 100644
+--- a/docs/specs/srs_encounter.md
++++ b/docs/specs/srs_encounter.md
+@@ -70 +70 @@ authority の優先順位:
+-- 回帰: `experiments/galactic_exodus/srs/test_encounter.py`, `experiments/galactic_exodus/srs/test_fixtures.py`, `experiments/galactic_exodus/srs/test_fixture_regression.py`, `experiments/galactic_exodus/srs/fixtures/combat_encounter_*.json`
++- 回帰: `tests/unit/srs/test_encounter.py`, `tests/unit/srs/test_fixtures.py`, `tests/unit/srs/test_fixture_regression.py`, `tests/fixtures/srs/combat_encounter_*.json`
+@@ -570,3 +570,3 @@ encounter 後に比較対象として観測される current field:
+-- `experiments/galactic_exodus/srs/test_encounter.py`
+-- `experiments/galactic_exodus/srs/test_fixtures.py`
+-- `experiments/galactic_exodus/srs/test_fixture_regression.py`
++- `tests/unit/srs/test_encounter.py`
++- `tests/unit/srs/test_fixtures.py`
++- `tests/unit/srs/test_fixture_regression.py`
+@@ -576,3 +576,3 @@ fixtures:
+-- `experiments/galactic_exodus/srs/fixtures/combat_encounter_spawn_cap_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_encounter_wait_nebula_9x9.json`
+-- `experiments/galactic_exodus/srs/fixtures/combat_encounter_wait_base_docked_9x9.json`
++- `tests/fixtures/srs/combat_encounter_spawn_cap_9x9.json`
++- `tests/fixtures/srs/combat_encounter_wait_nebula_9x9.json`
++- `tests/fixtures/srs/combat_encounter_wait_base_docked_9x9.json`
